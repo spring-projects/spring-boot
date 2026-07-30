@@ -36,8 +36,6 @@ jobs:
               name: Linux
             java:
               version: 25
-          - os:
-              name: ${{ github.repository == 'spring-projects/spring-boot-commercial' && 'Windows' }}
     steps:
       - name: Prepare Windows runner
         if: ${{ runner.os == 'Windows' }}
