@@ -53,7 +53,7 @@ class TokenValidator {
 		}
 		if (!algorithm.equals("RS256")) {
 			throw new CloudFoundryAuthorizationException(Reason.UNSUPPORTED_TOKEN_SIGNING_ALGORITHM,
-					"Signing algorithm " + algorithm + " not supported");
+					"Signing algorithm must be RS256");
 		}
 	}
 
