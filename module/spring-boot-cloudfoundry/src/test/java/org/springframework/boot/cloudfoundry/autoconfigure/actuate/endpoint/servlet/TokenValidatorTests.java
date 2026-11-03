@@ -145,6 +145,7 @@ class TokenValidatorTests {
 		assertThatExceptionOfType(CloudFoundryAuthorizationException.class)
 			.isThrownBy(
 					() -> this.tokenValidator.validate(new Token(getSignedToken(header.getBytes(), claims.getBytes()))))
+			.withMessage("Signing algorithm must be RS256")
 			.satisfies(reasonRequirement(Reason.UNSUPPORTED_TOKEN_SIGNING_ALGORITHM));
 	}
 

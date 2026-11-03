@@ -193,7 +193,8 @@ class TokenValidatorTests {
 		StepVerifier
 			.create(this.tokenValidator.validate(new Token(getSignedToken(header.getBytes(), claims.getBytes()))))
 			.consumeErrorWith((ex) -> {
-				assertThat(ex).isExactlyInstanceOf(CloudFoundryAuthorizationException.class);
+				assertThat(ex).isExactlyInstanceOf(CloudFoundryAuthorizationException.class)
+					.hasMessage("Signing algorithm must be RS256");
 				assertThat(((CloudFoundryAuthorizationException) ex).getReason())
 					.isEqualTo(Reason.UNSUPPORTED_TOKEN_SIGNING_ALGORITHM);
 			})
