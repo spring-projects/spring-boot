@@ -29,7 +29,8 @@ import static org.assertj.core.api.Assertions.entry;
  * @author Dave Syer
  * @author Stephane Nicoll
  */
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT,
+		properties = "management.endpoint.health.show-details=when-authorized")
 @AutoConfigureRestTestClient
 class SampleActuatorApplicationTests {
 
@@ -102,7 +103,19 @@ class SampleActuatorApplicationTests {
 			.uri("/actuator/health")
 			.exchangeSuccessfully()
 			.expectBody(String.class)
-			.value((body) -> assertThat(body).contains("\"status\":\"UP\"").doesNotContain("\"hello\":\"1\""));
+			.value((body) -> assertThat(body).contains("\"status\":\"UP\"")
+				.doesNotContain("\"hello\":\"1\"")
+				.doesNotContain("\"components\":{"));
+	}
+
+	@Test
+	void healthShowsDetailsWhenAuthorized() {
+		this.restTestClient.get()
+			.uri("/actuator/health")
+			.headers((headers) -> headers.setBasicAuth("user", "password"))
+			.exchangeSuccessfully()
+			.expectBody(String.class)
+			.value((body) -> assertThat(body).contains("\"status\":\"UP\"").contains("\"components\":{"));
 	}
 
 	@Test

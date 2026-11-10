@@ -28,7 +28,9 @@ import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.HttpHandler;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.util.StringUtils;
@@ -50,7 +52,8 @@ class WebFluxEndpointIntegrationTests
 
 	WebFluxEndpointIntegrationTests() {
 		super(WebFluxEndpointIntegrationTests::createApplicationContext,
-				WebFluxEndpointIntegrationTests::applyAuthenticatedConfiguration);
+				WebFluxEndpointIntegrationTests::applyAuthenticatedConfiguration,
+				WebFluxEndpointIntegrationTests::applyAnonymousConfiguration);
 
 	}
 
@@ -62,6 +65,10 @@ class WebFluxEndpointIntegrationTests
 
 	private static void applyAuthenticatedConfiguration(AnnotationConfigReactiveWebServerApplicationContext context) {
 		context.register(AuthenticatedConfiguration.class);
+	}
+
+	private static void applyAnonymousConfiguration(AnnotationConfigReactiveWebServerApplicationContext context) {
+		context.register(AnonymousConfiguration.class);
 	}
 
 	@Test
@@ -147,6 +154,18 @@ class WebFluxEndpointIntegrationTests
 			return (exchange, chain) -> chain.filter(exchange)
 				.contextWrite(ReactiveSecurityContextHolder.withAuthentication(new UsernamePasswordAuthenticationToken(
 						"Alice", "secret", Arrays.asList(new SimpleGrantedAuthority("ROLE_ACTUATOR")))));
+		}
+
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	static class AnonymousConfiguration {
+
+		@Bean
+		WebFilter webFilter() {
+			return (exchange, chain) -> chain.filter(exchange)
+				.contextWrite(ReactiveSecurityContextHolder.withAuthentication(new AnonymousAuthenticationToken("key",
+						"anonymous", AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS"))));
 		}
 
 	}

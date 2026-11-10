@@ -66,10 +66,13 @@ public abstract class AbstractWebEndpointIntegrationTests<T extends Configurable
 
 	private final Consumer<T> authenticatedContextCustomizer;
 
+	private final Consumer<T> anonymousContextCustomizer;
+
 	protected AbstractWebEndpointIntegrationTests(Supplier<T> applicationContextSupplier,
-			Consumer<T> authenticatedContextCustomizer) {
+			Consumer<T> authenticatedContextCustomizer, Consumer<T> anonymousContextCustomizer) {
 		this.applicationContextSupplier = applicationContextSupplier;
 		this.authenticatedContextCustomizer = authenticatedContextCustomizer;
+		this.anonymousContextCustomizer = anonymousContextCustomizer;
 	}
 
 	@Test
@@ -642,6 +645,21 @@ public abstract class AbstractWebEndpointIntegrationTests<T extends Configurable
 					.isOk()
 					.expectBody(String.class)
 					.isEqualTo("None"));
+	}
+
+	@Test
+	void securityContextIsAvailableAndHasNullPrincipalWhenRequestHasAnonymousPrincipal() {
+		load((context) -> {
+			this.anonymousContextCustomizer.accept(context);
+			context.register(SecurityContextEndpointConfiguration.class);
+		}, (client) -> client.get()
+			.uri("/securitycontext")
+			.accept(MediaType.APPLICATION_JSON)
+			.exchange()
+			.expectStatus()
+			.isOk()
+			.expectBody(String.class)
+			.isEqualTo("None"));
 	}
 
 	@Test
