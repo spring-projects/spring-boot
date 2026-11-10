@@ -34,7 +34,8 @@ import static org.assertj.core.api.Assertions.entry;
  * @author Dave Syer
  * @author Stephane Nicoll
  */
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT,
+		properties = "management.endpoint.health.show-details=when-authorized")
 @AutoConfigureTestRestTemplate
 class SampleActuatorApplicationTests {
 
@@ -100,6 +101,17 @@ class SampleActuatorApplicationTests {
 		assertThat(entity.getStatusCode()).isEqualTo(HttpStatus.OK);
 		assertThat(entity.getBody()).contains("\"status\":\"UP\"");
 		assertThat(entity.getBody()).doesNotContain("\"hello\":\"1\"");
+		assertThat(entity.getBody()).doesNotContain("\"components\":{");
+	}
+
+	@Test
+	void healthShowsDetailsWhenAuthorized() {
+		ResponseEntity<String> entity = this.restTemplate.withBasicAuth("user", "password")
+			.getForEntity("/actuator/health", String.class);
+		assertThat(entity.getStatusCode()).isEqualTo(HttpStatus.OK);
+		System.out.println(entity.getBody());
+		assertThat(entity.getBody()).contains("\"status\":\"UP\"");
+		assertThat(entity.getBody()).contains("\"components\":{");
 	}
 
 	@Test
