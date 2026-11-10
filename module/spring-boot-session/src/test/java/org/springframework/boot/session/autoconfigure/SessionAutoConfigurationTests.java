@@ -24,11 +24,15 @@ import org.springframework.boot.web.servlet.AbstractFilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockServletContext;
 import org.springframework.session.MapSessionRepository;
 import org.springframework.session.config.annotation.web.http.EnableSpringHttpSession;
 import org.springframework.session.security.web.authentication.SpringSessionRememberMeServices;
 import org.springframework.session.web.http.CookieHttpSessionIdResolver;
+import org.springframework.session.web.http.CookieSerializer;
+import org.springframework.session.web.http.CookieSerializer.CookieValue;
 import org.springframework.session.web.http.DefaultCookieSerializer;
 import org.springframework.session.web.http.HeaderHttpSessionIdResolver;
 import org.springframework.session.web.http.HttpSessionIdResolver;
@@ -150,11 +154,45 @@ class SessionAutoConfigurationTests {
 				assertThat(cookieSerializer).hasFieldOrPropertyWithValue("domainName", "spring");
 				assertThat(cookieSerializer).hasFieldOrPropertyWithValue("cookiePath", "/test");
 				assertThat(cookieSerializer).hasFieldOrPropertyWithValue("useHttpOnlyCookie", false);
-				assertThat(cookieSerializer).hasFieldOrPropertyWithValue("useSecureCookie", false);
+				assertThat(cookieSerializer).hasFieldOrPropertyWithValue("useSecureCookie", null);
 				assertThat(cookieSerializer).hasFieldOrPropertyWithValue("cookieMaxAge", 10);
 				assertThat(cookieSerializer).hasFieldOrPropertyWithValue("sameSite", "Strict");
 				assertThat(cookieSerializer).hasFieldOrPropertyWithValue("partitioned", true);
+				assertThat(setCookieValue(cookieSerializer, true)).contains("; Secure");
+				assertThat(setCookieValue(cookieSerializer, false)).doesNotContain("; Secure");
 			});
+	}
+
+	@Test
+	void sessionCookieConfigCanEnableSecureCookieAttributeEvenForAnInsecureRequestInAWarDeployment() {
+		MockServletContext servletContext = new MockServletContext();
+		SessionCookieConfig cookie = servletContext.getSessionCookieConfig();
+		cookie.setName("sid");
+		cookie.setDomain("spring");
+		cookie.setPath("/test");
+		cookie.setHttpOnly(false);
+		cookie.setSecure(true);
+		cookie.setMaxAge(10);
+		cookie.setAttribute("SameSite", "Strict");
+		cookie.setAttribute("Partitioned", "true");
+		this.contextRunner.withUserConfiguration(SessionRepositoryConfiguration.class)
+			.withInitializer((context) -> context.setServletContext(servletContext)) // war
+			.run((context) -> {
+				DefaultCookieSerializer cookieSerializer = context.getBean(DefaultCookieSerializer.class);
+				assertThat(cookieSerializer).hasFieldOrPropertyWithValue("useSecureCookie", true);
+				assertThat(setCookieValue(cookieSerializer, true)).contains("; Secure");
+				assertThat(setCookieValue(cookieSerializer, false)).contains("; Secure");
+			});
+	}
+
+	private String setCookieValue(CookieSerializer serializer, boolean secureRequest) {
+		MockHttpServletRequest request = new MockHttpServletRequest();
+		request.setSecure(secureRequest);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		serializer.writeCookieValue(new CookieValue(request, response, "test"));
+		String setCookie = response.getHeader("Set-Cookie");
+		assertThat(setCookie).isNotNull();
+		return setCookie;
 	}
 
 	@Test
