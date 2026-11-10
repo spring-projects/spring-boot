@@ -143,7 +143,7 @@ public final class SessionAutoConfiguration {
 				map.from(cookie::getDomain).to(cookieSerializer::setDomainName);
 				map.from(cookie::getPath).to(cookieSerializer::setCookiePath);
 				map.from(cookie::isHttpOnly).to(cookieSerializer::setUseHttpOnlyCookie);
-				map.from(cookie::isSecure).to(cookieSerializer::setUseSecureCookie);
+				map.from(cookie::isSecure).whenTrue().to(cookieSerializer::setUseSecureCookie);
 				map.from(cookie::getMaxAge).to(cookieSerializer::setCookieMaxAge);
 				map.from(cookie.getAttribute("SameSite")).always().to(cookieSerializer::setSameSite);
 				map.from(cookie.getAttribute("Partitioned")).as(Boolean::valueOf).to(cookieSerializer::setPartitioned);
