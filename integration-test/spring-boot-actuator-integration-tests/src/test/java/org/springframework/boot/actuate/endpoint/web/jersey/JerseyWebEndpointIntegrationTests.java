@@ -37,7 +37,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -57,7 +59,8 @@ class JerseyWebEndpointIntegrationTests
 
 	JerseyWebEndpointIntegrationTests() {
 		super(JerseyWebEndpointIntegrationTests::createApplicationContext,
-				JerseyWebEndpointIntegrationTests::applyAuthenticatedConfiguration);
+				JerseyWebEndpointIntegrationTests::applyAuthenticatedConfiguration,
+				JerseyWebEndpointIntegrationTests::applyAnonymousConfiguration);
 	}
 
 	private static AnnotationConfigServletWebServerApplicationContext createApplicationContext() {
@@ -68,6 +71,10 @@ class JerseyWebEndpointIntegrationTests
 
 	private static void applyAuthenticatedConfiguration(AnnotationConfigServletWebServerApplicationContext context) {
 		context.register(AuthenticatedConfiguration.class);
+	}
+
+	private static void applyAnonymousConfiguration(AnnotationConfigServletWebServerApplicationContext context) {
+		context.register(AnonymousConfiguration.class);
 	}
 
 	@Override
@@ -129,6 +136,33 @@ class JerseyWebEndpointIntegrationTests
 					SecurityContext context = SecurityContextHolder.createEmptyContext();
 					context.setAuthentication(new UsernamePasswordAuthenticationToken("Alice", "secret",
 							Arrays.asList(new SimpleGrantedAuthority("ROLE_ACTUATOR"))));
+					SecurityContextHolder.setContext(context);
+					try {
+						filterChain.doFilter(new SecurityContextHolderAwareRequestWrapper(request, "ROLE_"), response);
+					}
+					finally {
+						SecurityContextHolder.clearContext();
+					}
+				}
+
+			};
+		}
+
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	static class AnonymousConfiguration {
+
+		@Bean
+		Filter securityFilter() {
+			return new OncePerRequestFilter() {
+
+				@Override
+				protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+						FilterChain filterChain) throws ServletException, IOException {
+					SecurityContext context = SecurityContextHolder.createEmptyContext();
+					context.setAuthentication(new AnonymousAuthenticationToken("key", "anonymous",
+							AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS")));
 					SecurityContextHolder.setContext(context);
 					try {
 						filterChain.doFilter(new SecurityContextHolderAwareRequestWrapper(request, "ROLE_"), response);

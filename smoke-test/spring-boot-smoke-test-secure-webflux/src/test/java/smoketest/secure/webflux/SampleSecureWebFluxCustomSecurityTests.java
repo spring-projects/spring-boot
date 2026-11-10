@@ -6,6 +6,7 @@
 package smoketest.secure.webflux;
 
 import java.util.Base64;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
@@ -26,6 +27,7 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.config.Customizer.withDefaults;
 
 /**
@@ -35,7 +37,8 @@ import static org.springframework.security.config.Customizer.withDefaults;
  */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT,
 		classes = { SampleSecureWebFluxCustomSecurityTests.SecurityConfiguration.class,
-				SampleSecureWebFluxApplication.class })
+				SampleSecureWebFluxApplication.class },
+		properties = "management.endpoint.health.show-details=when-authorized")
 @AutoConfigureWebTestClient
 class SampleSecureWebFluxCustomSecurityTests {
 
@@ -53,13 +56,33 @@ class SampleSecureWebFluxCustomSecurityTests {
 	}
 
 	@Test
+	@SuppressWarnings("unchecked")
 	void healthDoesNotRequireAuthentication() {
 		this.webClient.get()
 			.uri("/actuator/health")
 			.accept(MediaType.APPLICATION_JSON)
 			.exchange()
 			.expectStatus()
-			.isOk();
+			.isOk()
+			.expectBody(Map.class)
+			.value((body) -> assertThat(body).hasSize(2).containsEntry("status", "UP").containsKey("groups"));
+	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void healthShowsDetailsWhenAuthorized() {
+		this.webClient.get()
+			.uri("/actuator/health")
+			.accept(MediaType.APPLICATION_JSON)
+			.header("Authorization", getBasicAuthForAdmin())
+			.exchange()
+			.expectStatus()
+			.isOk()
+			.expectBody(Map.class)
+			.value((body) -> assertThat(body).hasSize(3)
+				.containsEntry("status", "UP")
+				.containsKey("groups")
+				.containsKey("components"));
 	}
 
 	@Test
@@ -151,6 +174,7 @@ class SampleSecureWebFluxCustomSecurityTests {
 
 		@Bean
 		SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
+			http.anonymous(withDefaults());
 			http.authorizeExchange((exchanges) -> {
 				exchanges.matchers(EndpointRequest.to("health")).permitAll();
 				exchanges.matchers(EndpointRequest.toAnyEndpoint().excluding(MappingsEndpoint.class))
