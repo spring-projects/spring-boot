@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.BeanFactoryUtils;
 import org.springframework.boot.grpc.server.GrpcServletRegistration;
 import org.springframework.boot.grpc.server.autoconfigure.security.web.servlet.GrpcRequest;
+import org.springframework.boot.grpc.server.autoconfigure.security.web.servlet.GrpcRequest.GrpcServletRequestMatcher;
 import org.springframework.context.ApplicationContext;
 import org.springframework.grpc.server.service.GrpcServiceDiscoverer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -58,16 +59,16 @@ class GrpcDisableCsrfHttpConfigurer extends AbstractHttpConfigurer<GrpcDisableCs
 	}
 
 	private void disable(CsrfConfigurer<HttpSecurity> csrf) {
-		csrf.requireCsrfProtectionMatcher(GrpcCsrfRequestMatcher.INSTANCE);
+		csrf.requireCsrfProtectionMatcher(new GrpcCsrfRequestMatcher());
 	}
 
 	static class GrpcCsrfRequestMatcher implements RequestMatcher {
 
-		static final GrpcCsrfRequestMatcher INSTANCE = new GrpcCsrfRequestMatcher();
+		private final GrpcServletRequestMatcher grpcMatcher = GrpcRequest.toAnyService();
 
 		@Override
 		public boolean matches(HttpServletRequest request) {
-			return CsrfFilter.DEFAULT_CSRF_MATCHER.matches(request) && !GrpcRequest.toAnyService().matches(request);
+			return CsrfFilter.DEFAULT_CSRF_MATCHER.matches(request) && !this.grpcMatcher.matches(request);
 		}
 
 	}

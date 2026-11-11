@@ -36,9 +36,6 @@ public final class GrpcRequest {
 
 	private static final RequestMatcher EMPTY_MATCHER = (request) -> false;
 
-	private static final GrpcServletRequestMatcher TO_ANY_SERVICE = new GrpcServletRequestMatcher(
-			Collections.emptySet());
-
 	private GrpcRequest() {
 	}
 
@@ -53,7 +50,7 @@ public final class GrpcRequest {
 	 * @return the configured {@link RequestMatcher}
 	 */
 	public static GrpcServletRequestMatcher toAnyService() {
-		return TO_ANY_SERVICE;
+		return new GrpcServletRequestMatcher(Collections.emptySet());
 	}
 
 	/**
