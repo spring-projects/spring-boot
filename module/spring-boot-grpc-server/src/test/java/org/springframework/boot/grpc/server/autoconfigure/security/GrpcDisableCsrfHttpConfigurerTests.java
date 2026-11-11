@@ -49,7 +49,7 @@ class GrpcDisableCsrfHttpConfigurerTests {
 		this.configurer.init(http);
 		ArgumentCaptor<RequestMatcher> matcher = ArgumentCaptor.captor();
 		then(csrf).should().requireCsrfProtectionMatcher(matcher.capture());
-		assertThat(matcher.getValue()).isSameAs(GrpcCsrfRequestMatcher.INSTANCE);
+		assertThat(matcher.getValue()).isInstanceOf(GrpcCsrfRequestMatcher.class);
 	}
 
 	@Test
@@ -127,7 +127,7 @@ class GrpcDisableCsrfHttpConfigurerTests {
 		this.configurer.init(http);
 		ArgumentCaptor<RequestMatcher> matcher = ArgumentCaptor.captor();
 		then(csrf).should().requireCsrfProtectionMatcher(matcher.capture());
-		assertThat(matcher.getValue()).isSameAs(GrpcCsrfRequestMatcher.INSTANCE);
+		assertThat(matcher.getValue()).isInstanceOf(GrpcCsrfRequestMatcher.class);
 	}
 
 	@Test
@@ -142,7 +142,7 @@ class GrpcDisableCsrfHttpConfigurerTests {
 		this.configurer.init(http);
 		ArgumentCaptor<RequestMatcher> matcher = ArgumentCaptor.captor();
 		then(csrf).should().requireCsrfProtectionMatcher(matcher.capture());
-		assertThat(matcher.getValue()).isSameAs(GrpcCsrfRequestMatcher.INSTANCE);
+		assertThat(matcher.getValue()).isInstanceOf(GrpcCsrfRequestMatcher.class);
 	}
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })

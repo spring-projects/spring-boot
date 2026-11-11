@@ -43,6 +43,14 @@ class GrpcRequestTests {
 			assertThat(isMatch(matcher, context, "/my-other-service/Other")).isTrue();
 			assertThat(isMatch(matcher, context, "/notaservice")).isFalse();
 		});
+		run(List.of("my-another-service"), (context) -> {
+			GrpcServletRequestMatcher matcher = GrpcRequest.toAnyService();
+			assertThat(isMatch(matcher, context, "/my-another-service/Method")).isTrue();
+			assertThat(isMatch(matcher, context, "/my-service/Method")).isFalse();
+			assertThat(isMatch(matcher, context, "/my-service/Other")).isFalse();
+			assertThat(isMatch(matcher, context, "/my-other-service/Other")).isFalse();
+			assertThat(isMatch(matcher, context, "/notaservice")).isFalse();
+		});
 	}
 
 	@Test
