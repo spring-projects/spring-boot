@@ -10,6 +10,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import io.opentelemetry.api.trace.Span;
+import io.opentelemetry.api.trace.SpanContext;
 import io.opentelemetry.api.trace.propagation.W3CTraceContextPropagator;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.context.ContextKey;
@@ -20,6 +22,8 @@ import io.opentelemetry.extension.trace.propagation.B3Propagator;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InOrder;
 import org.mockito.Mockito;
 
@@ -35,6 +39,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author Scott Frederick
  */
 class CompositeTextMapPropagatorTests {
+
+	private static final String TRACE_ID = "463ac35c9f6413ad48485a3953bb6124";
+
+	private static final String SPAN_ID = "a2fb4a1d1a96d312";
 
 	private ContextKeyRegistry contextKeyRegistry;
 
@@ -95,6 +103,35 @@ class CompositeTextMapPropagatorTests {
 			.create(properties, null);
 		assertThat(propagator.getInjectors()).hasExactlyElementsOfTypes(W3CTraceContextPropagator.class);
 		assertThat(propagator.getExtractors()).hasExactlyElementsOfTypes(B3Propagator.class);
+	}
+
+	@Test
+	void createWhenConsumingBothB3FormatsUsesOneB3Extractor() {
+		Propagation properties = new Propagation();
+		properties.setConsume(List.of(PropagationType.W3C, PropagationType.B3, PropagationType.B3_MULTI));
+		CompositeTextMapPropagator propagator = (CompositeTextMapPropagator) CompositeTextMapPropagator
+			.create(properties, null);
+		assertThat(propagator.getExtractors()).containsExactly(W3CTraceContextPropagator.getInstance(),
+				B3Propagator.injectingSingleHeader());
+		assertThat(propagator.fields()).containsAll(B3Propagator.injectingSingleHeader().fields())
+			.containsAll(B3Propagator.injectingMultiHeaders().fields());
+	}
+
+	@ParameterizedTest
+	@EnumSource(names = { "B3", "B3_MULTI" })
+	void createWhenConsumingOneB3FormatExtractsBothB3Formats(PropagationType type) {
+		Propagation properties = new Propagation();
+		properties.setConsume(List.of(type));
+		TextMapPropagator propagator = CompositeTextMapPropagator.create(properties, null);
+		assertExtractsB3(propagator, Map.of("b3", TRACE_ID + "-" + SPAN_ID + "-1"));
+		assertExtractsB3(propagator, Map.of("X-B3-TraceId", TRACE_ID, "X-B3-SpanId", SPAN_ID, "X-B3-Sampled", "1"));
+	}
+
+	private void assertExtractsB3(TextMapPropagator propagator, Map<String, String> carrier) {
+		Context context = propagator.extract(Context.root(), carrier, new MapTextMapGetter());
+		SpanContext spanContext = Span.fromContext(context).getSpanContext();
+		assertThat(spanContext.getTraceId()).isEqualTo(TRACE_ID);
+		assertThat(spanContext.getSpanId()).isEqualTo(SPAN_ID);
 	}
 
 	private DummyTextMapPropagator field(String field) {

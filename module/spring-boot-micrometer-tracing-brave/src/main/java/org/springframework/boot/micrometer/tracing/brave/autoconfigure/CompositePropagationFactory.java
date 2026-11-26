@@ -4,6 +4,7 @@
 
 package org.springframework.boot.micrometer.tracing.brave.autoconfigure;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -216,6 +217,11 @@ class CompositePropagationFactory extends Propagation.Factory {
 	 */
 	private static class CompositePropagation implements Propagation<String> {
 
+		/**
+		 * The class of Brave's B3 propagation, whichever format it injects.
+		 */
+		private static final Class<?> B3_PROPAGATION_CLASS = B3Propagation.get().getClass();
+
 		private final List<Propagation<String>> injectors;
 
 		private final List<Propagation<String>> extractors;
@@ -224,8 +230,29 @@ class CompositePropagationFactory extends Propagation.Factory {
 
 		CompositePropagation(PropagationFactories injectorFactories, PropagationFactories extractorFactories) {
 			this.injectors = injectorFactories.get();
-			this.extractors = extractorFactories.get();
-			this.keys = Stream.concat(keys(this.injectors), keys(this.extractors)).distinct().toList();
+			List<Propagation<String>> extractors = extractorFactories.get();
+			this.extractors = withoutRedundantB3Extractors(extractors);
+			this.keys = Stream.concat(keys(this.injectors), keys(extractors)).distinct().toList();
+		}
+
+		/**
+		 * Returns the given extractors without any B3 propagation after the first. A B3
+		 * propagation extracts both the single and the multiple headers formats,
+		 * whichever format it injects, so a second one would only repeat the same work.
+		 * @param extractors the extractors
+		 * @return the extractors without redundant B3 propagations
+		 */
+		private static List<Propagation<String>> withoutRedundantB3Extractors(List<Propagation<String>> extractors) {
+			List<Propagation<String>> result = new ArrayList<>(extractors.size());
+			boolean hasB3 = false;
+			for (Propagation<String> extractor : extractors) {
+				boolean isB3 = B3_PROPAGATION_CLASS.isInstance(extractor);
+				if (!isB3 || !hasB3) {
+					result.add(extractor);
+				}
+				hasB3 = hasB3 || isB3;
+			}
+			return Collections.unmodifiableList(result);
 		}
 
 		private Stream<String> keys(List<Propagation<String>> propagations) {
