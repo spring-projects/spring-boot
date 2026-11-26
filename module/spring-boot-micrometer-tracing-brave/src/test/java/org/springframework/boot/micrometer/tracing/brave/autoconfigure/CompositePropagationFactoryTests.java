@@ -5,6 +5,7 @@
 
 package org.springframework.boot.micrometer.tracing.brave.autoconfigure;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -16,7 +17,12 @@ import brave.propagation.TraceContextOrSamplingFlags;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mockito;
+
+import org.springframework.boot.micrometer.tracing.autoconfigure.TracingProperties;
+import org.springframework.boot.micrometer.tracing.autoconfigure.TracingProperties.Propagation.PropagationType;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.entry;
@@ -28,6 +34,10 @@ import static org.mockito.BDDMockito.given;
  * @author Moritz Halbritter
  */
 class CompositePropagationFactoryTests {
+
+	private static final String TRACE_ID = "463ac35c9f6413ad48485a3953bb6124";
+
+	private static final String SPAN_ID = "a2fb4a1d1a96d312";
 
 	@Test
 	void supportsJoin() {
@@ -97,6 +107,36 @@ class CompositePropagationFactoryTests {
 			assertThat(context.context()).isNull();
 		}
 
+		@Test
+		void extractorWhenConsumingBothB3FormatsLooksUpB3HeadersOnce() {
+			TracingProperties.Propagation properties = new TracingProperties.Propagation();
+			properties.setConsume(List.of(PropagationType.W3C, PropagationType.B3, PropagationType.B3_MULTI));
+			Propagation<String> propagation = CompositePropagationFactory.create(properties).get();
+			RecordingMapGetter getter = new RecordingMapGetter();
+			TraceContextOrSamplingFlags context = propagation.extractor(getter).extract(Collections.emptyMap());
+			assertThat(context.context()).isNull();
+			assertThat(getter.lookups).containsOnlyOnce("b3", "X-B3-TraceId");
+			assertThat(propagation.keys()).contains("b3", "X-B3-TraceId", "X-B3-SpanId", "X-B3-Sampled");
+		}
+
+		@ParameterizedTest
+		@EnumSource(names = { "B3", "B3_MULTI" })
+		void extractorWhenConsumingOneB3FormatExtractsBothB3Formats(PropagationType type) {
+			TracingProperties.Propagation properties = new TracingProperties.Propagation();
+			properties.setConsume(List.of(type));
+			Propagation<String> propagation = CompositePropagationFactory.create(properties).get();
+			assertExtractsB3(propagation, Map.of("b3", TRACE_ID + "-" + SPAN_ID + "-1"));
+			assertExtractsB3(propagation,
+					Map.of("X-B3-TraceId", TRACE_ID, "X-B3-SpanId", SPAN_ID, "X-B3-Sampled", "1"));
+		}
+
+		private void assertExtractsB3(Propagation<String> propagation, Map<String, String> request) {
+			TraceContext context = propagation.extractor(new MapGetter()).extract(request).context();
+			assertThat(context).isNotNull();
+			assertThat(context.traceIdString()).isEqualTo(TRACE_ID);
+			assertThat(context.spanIdString()).isEqualTo(SPAN_ID);
+		}
+
 		private static TraceContext context() {
 			return TraceContext.newBuilder().traceId(1).spanId(2).build();
 		}
@@ -120,6 +160,18 @@ class CompositePropagationFactoryTests {
 
 		@Override
 		public @Nullable String get(Map<String, String> request, String key) {
+			return request.get(key);
+		}
+
+	}
+
+	private static final class RecordingMapGetter implements Propagation.Getter<Map<String, String>, String> {
+
+		private final List<String> lookups = new ArrayList<>();
+
+		@Override
+		public @Nullable String get(Map<String, String> request, String key) {
+			this.lookups.add(key);
 			return request.get(key);
 		}
 
