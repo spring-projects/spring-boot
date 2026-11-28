@@ -14,12 +14,20 @@ import io.netty.channel.ChannelOption;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import reactor.core.publisher.Mono;
+import reactor.netty.DisposableServer;
+import reactor.netty.http.Http2SslContextSpec;
+import reactor.netty.http.HttpProtocol;
 import reactor.netty.http.client.HttpClient;
+import reactor.netty.http.server.HttpServer;
 
+import org.springframework.boot.ssl.SslBundle;
+import org.springframework.boot.testsupport.classpath.resources.WithPackageResources;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.ReactorClientHttpRequestFactory;
 import org.springframework.http.client.ReactorResourceFactory;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.client.RestClient;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
@@ -99,6 +107,36 @@ class ReactorClientHttpRequestFactoryBuilderTests
 			.withHttpClientCustomizer(httpClientCustomizer2)
 			.build();
 		assertThat(httpClients).hasSize(2);
+	}
+
+	@Test
+	@WithPackageResources("test.jks")
+	void sslBundleNegotiatesHttp2ConfiguredByCustomizer() {
+		SslBundle sslBundle = sslBundle();
+		DisposableServer server = HttpServer.create()
+			.host("localhost")
+			.port(0)
+			.protocol(HttpProtocol.HTTP11, HttpProtocol.H2)
+			.secure((spec) -> spec
+				.sslContext(Http2SslContextSpec.forServer(sslBundle.getManagers().getKeyManagerFactory())))
+			.handle((request, response) -> response.sendString(Mono.just(request.protocol())))
+			.bindNow();
+		try {
+			ClientHttpRequestFactory factory = ClientHttpRequestFactoryBuilder.reactor()
+				.withHttpClientCustomizer((httpClient) -> httpClient.protocol(HttpProtocol.H2, HttpProtocol.HTTP11))
+				.build(HttpClientSettings.ofSslBundle(sslBundle));
+			String protocol = RestClient.builder()
+				.requestFactory(factory)
+				.build()
+				.get()
+				.uri("https://localhost:{port}", server.port())
+				.retrieve()
+				.body(String.class);
+			assertThat(protocol).isEqualTo("HTTP/2.0");
+		}
+		finally {
+			server.disposeNow();
+		}
 	}
 
 	@Test

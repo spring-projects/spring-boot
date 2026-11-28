@@ -5,17 +5,17 @@
 package org.springframework.boot.http.client;
 
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
-
-import javax.net.ssl.SSLException;
 
 import io.netty.channel.ChannelOption;
 import io.netty.handler.ssl.SslContextBuilder;
 import org.jspecify.annotations.Nullable;
+import reactor.netty.http.Http2SslContextSpec;
+import reactor.netty.http.HttpProtocol;
 import reactor.netty.http.client.HttpClient;
 import reactor.netty.http.client.HttpClientConfig;
-import reactor.netty.tcp.SslProvider.SslContextSpec;
 import reactor.netty.transport.ClientTransport.ResolvedAddressSelector;
 
 import org.springframework.boot.context.properties.PropertyMapper;
@@ -151,10 +151,18 @@ public final class ReactorHttpClientBuilder {
 		if (HttpCookieHandling.ENABLE.equals(settings.cookieHandling())) {
 			throw new IllegalArgumentException("Reactor Netty HTTP client does not support cookie handling");
 		}
-		httpClient = map.from(settings::sslBundle).to(httpClient, this::secure);
+		SslBundle sslBundle = settings.sslBundle();
+		httpClient = map.from(sslBundle).to(httpClient, this::secure);
 		httpClient = map.from(resolvedAddressSelector(settings.inetAddressFilter()))
 			.to(httpClient, HttpClient::resolvedAddressesSelector);
-		return this.customizer.apply(httpClient);
+		HttpClient customized = this.customizer.apply(httpClient);
+		// A protocol-only customizer leaves the SSL provider created from the bundle
+		// intact.
+		if (sslBundle != null && customized.configuration().sslProvider() == httpClient.configuration().sslProvider()
+				&& usesHttp2(customized) != usesHttp2(httpClient)) {
+			customized = secure(customized, sslBundle);
+		}
+		return customized;
 	}
 
 	private @Nullable ResolvedAddressSelector<? super HttpClientConfig> resolvedAddressSelector(
@@ -176,18 +184,31 @@ public final class ReactorHttpClientBuilder {
 	}
 
 	private HttpClient secure(HttpClient httpClient, SslBundle sslBundle) {
-		return httpClient.secure((ThrowingConsumer.of((spec) -> configureSsl(spec, sslBundle))));
+		if (usesHttp2(httpClient)) {
+			Http2SslContextSpec context = Http2SslContextSpec.forClient()
+				.configure((builder) -> configureSsl(builder, sslBundle));
+			return httpClient.secure((spec) -> spec.sslContext(context));
+		}
+		return httpClient.secure(ThrowingConsumer.of((spec) -> {
+			SslContextBuilder builder = SslContextBuilder.forClient();
+			configureSsl(builder, sslBundle);
+			spec.sslContext(builder.build());
+		}));
 	}
 
-	private void configureSsl(SslContextSpec spec, SslBundle sslBundle) throws SSLException {
+	private boolean usesHttp2(HttpClient httpClient) {
+		return Arrays.asList(httpClient.configuration().protocols()).contains(HttpProtocol.H2);
+	}
+
+	private void configureSsl(SslContextBuilder builder, SslBundle sslBundle) {
 		SslOptions options = sslBundle.getOptions();
 		SslManagerBundle managers = sslBundle.getManagers();
-		SslContextBuilder builder = SslContextBuilder.forClient()
-			.keyManager(managers.getKeyManagerFactory())
+		builder.keyManager(managers.getKeyManagerFactory())
 			.trustManager(managers.getTrustManagerFactory())
-			.ciphers(SslOptions.asSet(options.getCiphers()))
 			.protocols(options.getEnabledProtocols());
-		spec.sslContext(builder.build());
+		if (options.getCiphers() != null) {
+			builder.ciphers(SslOptions.asSet(options.getCiphers()));
+		}
 	}
 
 	static HttpClient applySpringDefaults(HttpClient httpClient) {
