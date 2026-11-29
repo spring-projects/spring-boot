@@ -98,7 +98,7 @@ class OriginTrackedPropertiesLoader {
 
 	private void loadKeyAndValue(boolean expandLists, Document document, CharacterReader reader, StringBuilder buffer)
 			throws IOException {
-		String key = loadKey(buffer, reader).trim();
+		String key = loadKey(buffer, reader);
 		if (expandLists && key.endsWith("[]")) {
 			key = key.substring(0, key.length() - 2);
 			int index = 0;
@@ -119,17 +119,14 @@ class OriginTrackedPropertiesLoader {
 
 	private String loadKey(StringBuilder buffer, CharacterReader reader) throws IOException {
 		buffer.setLength(0);
-		boolean previousWhitespace = false;
-		while (!reader.isEndOfLine()) {
-			if (reader.isPropertyDelimiter()) {
-				reader.read();
-				return buffer.toString();
-			}
-			if (!reader.isWhiteSpace() && previousWhitespace) {
-				return buffer.toString();
-			}
-			previousWhitespace = reader.isWhiteSpace();
+		while (!reader.isEndOfLine() && !reader.isWhiteSpace() && !reader.isPropertyDelimiter()) {
 			buffer.append(reader.getCharacter());
+			reader.read();
+		}
+		while (reader.isWhiteSpace()) {
+			reader.read();
+		}
+		if (reader.isPropertyDelimiter()) {
 			reader.read();
 		}
 		return buffer.toString();
