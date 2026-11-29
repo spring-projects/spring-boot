@@ -89,9 +89,8 @@ final class JavaPluginAction implements PluginApplicationAction {
 	}
 
 	private void configureBuildTask(Project project) {
-		project.getTasks()
-			.named(BasePlugin.ASSEMBLE_TASK_NAME)
-			.configure((task) -> task.dependsOn(this.singlePublishedArtifact));
+		Callable<@Nullable TaskProvider<? extends Jar>> archiveTask = this.singlePublishedArtifact::getTaskProvider;
+		project.getTasks().named(BasePlugin.ASSEMBLE_TASK_NAME).configure((task) -> task.dependsOn(archiveTask));
 	}
 
 	private TaskProvider<ResolveMainClassName> configureResolveMainClassNameTask(Project project) {
