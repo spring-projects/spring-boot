@@ -4,6 +4,7 @@
 
 package org.springframework.boot.cli.command.init;
 
+import java.io.File;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
@@ -397,8 +398,7 @@ class ProjectGenerationRequest {
 			return this.artifactId;
 		}
 		if (this.output != null) {
-			int i = this.output.lastIndexOf('.');
-			return (i != -1) ? this.output.substring(0, i) : this.output;
+			return StringUtils.stripFilenameExtension(new File(this.output).getName());
 		}
 		return null;
 	}
