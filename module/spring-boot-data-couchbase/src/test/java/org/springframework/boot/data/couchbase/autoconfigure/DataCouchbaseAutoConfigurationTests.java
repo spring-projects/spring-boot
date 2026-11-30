@@ -24,6 +24,8 @@ import org.springframework.data.couchbase.core.CouchbaseTemplate;
 import org.springframework.data.couchbase.core.convert.CouchbaseCustomConversions;
 import org.springframework.data.couchbase.core.convert.DefaultCouchbaseTypeMapper;
 import org.springframework.data.couchbase.core.convert.MappingCouchbaseConverter;
+import org.springframework.data.couchbase.core.convert.translation.JacksonTranslationService;
+import org.springframework.data.couchbase.core.convert.translation.TranslationService;
 import org.springframework.data.couchbase.core.mapping.CouchbaseMappingContext;
 import org.springframework.data.couchbase.core.mapping.event.ValidatingCouchbaseEventListener;
 import org.springframework.data.domain.ManagedTypes;
@@ -85,6 +87,34 @@ class DataCouchbaseAutoConfigurationTests {
 					template.getConverter().getConversionService().canConvert(CouchbaseProperties.class, Boolean.class))
 				.isTrue();
 		});
+	}
+
+	@Test
+	void shouldUseTranslationServiceBean() {
+		this.contextRunner.withUserConfiguration(CustomTranslationServiceConfig.class).run((context) -> {
+			CouchbaseTemplate template = context.getBean(CouchbaseTemplate.class);
+			assertThat(template.support().getTranslationService()).isSameAs(context.getBean(TranslationService.class));
+		});
+	}
+
+	@Test
+	void shouldDecodeFragment() {
+		this.contextRunner.withUserConfiguration(CouchbaseMockConfiguration.class).run((context) -> {
+			CouchbaseTemplate template = context.getBean(CouchbaseTemplate.class);
+			assertThat(template.support().getTranslationService().decodeFragment("\"test\"", String.class))
+				.isEqualTo("test");
+		});
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	@Import(CouchbaseMockConfiguration.class)
+	static class CustomTranslationServiceConfig {
+
+		@Bean
+		TranslationService myTranslationService() {
+			return new JacksonTranslationService();
+		}
+
 	}
 
 	@Configuration(proxyBeanMethods = false)
