@@ -77,12 +77,15 @@ public final class MessageSourceAutoConfiguration {
 
 	protected static class ResourceBundleCondition extends SpringBootCondition {
 
+		private static final Bindable<List<String>> STRING_LIST = Bindable.listOf(String.class);
+
 		@Override
 		public ConditionOutcome getMatchOutcome(ConditionContext context, AnnotatedTypeMetadata metadata) {
 			ClassLoader classLoader = context.getClassLoader();
-			String basename = StringUtils.collectionToCommaDelimitedString(Binder.get(context.getEnvironment())
-				.bind("spring.messages.basename", Bindable.listOf(String.class))
-				.orElse(List.of("messages")));
+			String basename = Binder.get(context.getEnvironment())
+				.bind("spring.messages.basename", STRING_LIST)
+				.map(StringUtils::collectionToCommaDelimitedString)
+				.orElse("messages");
 			return Cache.forClassLoader(classLoader)
 				.computeIfAbsent(basename, () -> getMatchOutcomeForBasename(classLoader, basename));
 		}
