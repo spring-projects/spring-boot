@@ -347,7 +347,7 @@ To use `h2`, you also need to choose one of the following dependencies, dependin
 [[howto.webserver.configure-http2.netty]]
 === HTTP/2 With Reactor Netty
 
-The `spring-boot-webflux-starter` is using by default Reactor Netty as a server.
+By default, `spring-boot-starter-webflux` uses Reactor Netty as its server.
 Reactor Netty supports `h2c` and `h2` out of the box.
 For optimal runtime performance, this server also supports `h2` with native libraries.
 To enable that, your application needs to have an additional dependency.
