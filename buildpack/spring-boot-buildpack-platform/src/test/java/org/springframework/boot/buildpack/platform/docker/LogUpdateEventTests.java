@@ -53,7 +53,7 @@ class LogUpdateEventTests {
 	void readAllWhenPayloadSizeExceedsIntMaxReturnsErrorEvent() throws IOException {
 		// Docker multiplexed stream header: 1 byte stream type (1=STDOUT),
 		// 3 padding bytes, 4 bytes big-endian size (0xFFFFFFFF = 4294967295)
-		byte[] header = new byte[] { 1, 0, 0, 0, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF };
+		byte[] header = { 1, 0, 0, 0, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF };
 		List<LogUpdateEvent> events = new ArrayList<>();
 		try (InputStream inputStream = new ByteArrayInputStream(header)) {
 			LogUpdateEvent.readAll(inputStream, events::add);

@@ -176,7 +176,7 @@ public class CachingOperationInvoker implements OperationInvoker {
 
 	private static final class CacheKey {
 
-		private static final Class<?>[] CACHEABLE_TYPES = new Class<?>[] { ApiVersion.class, SecurityContext.class,
+		private static final Class<?>[] CACHEABLE_TYPES = { ApiVersion.class, SecurityContext.class,
 				WebServerNamespace.class };
 
 		private final ApiVersion apiVersion;

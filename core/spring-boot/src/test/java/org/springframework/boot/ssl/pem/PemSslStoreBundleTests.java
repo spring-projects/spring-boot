@@ -86,7 +86,7 @@ class PemSslStoreBundleTests {
 			-----END PRIVATE KEY-----
 			""".strip();
 
-	private static final char[] EMPTY_KEY_PASSWORD = new char[] {};
+	private static final char[] EMPTY_KEY_PASSWORD = {};
 
 	@Test
 	void createWithDetailsWhenNullStores() {
