@@ -10,6 +10,8 @@ import java.io.Writer;
 import java.util.Objects;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.springframework.util.ClassUtils;
 
@@ -20,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
  * Tests for {@link StandardStackTracePrinter}.
  *
  * @author Phillip Webb
+ * @author Raunak Kumar Pandey
  */
 class StandardStackTracePrinterTests {
 
@@ -141,6 +144,37 @@ class StandardStackTracePrinterTests {
 		Throwable exception = TestException.create();
 		StandardStackTracePrinter printer = StandardStackTracePrinter.rootFirst().withMaximumLength(14);
 		assertThat(printer.printStackTraceToString(exception)).isEqualTo("java.lang.R...");
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { 0, 1, 2 })
+	void withMaximumLengthWhenStackTraceFitsDoesNotTruncate(int extraLength) {
+		Throwable exception = TestException.create();
+		StandardStackTracePrinter printer = StandardStackTracePrinter.rootLast().withLineSeparator("\n");
+		String complete = printer.printStackTraceToString(exception);
+		String actual = printer.withMaximumLength(complete.length() + extraLength).printStackTraceToString(exception);
+		assertThat(actual).isEqualTo(complete);
+	}
+
+	@Test
+	void withMaximumLengthAtLineBoundaryIndicatesTruncation() {
+		Throwable exception = TestException.create();
+		StandardStackTracePrinter printer = StandardStackTracePrinter.rootLast().withLineSeparator("\n");
+		String complete = printer.printStackTraceToString(exception);
+		int maximumLength = complete.indexOf('\n') + 1 + 3;
+		String actual = printer.withMaximumLength(maximumLength).printStackTraceToString(exception);
+		assertThat(actual).isEqualTo(complete.substring(0, maximumLength - 3) + "...");
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { 1, 2, 3, 4, 14, 32, 100 })
+	void withMaximumLengthIncludesEllipsisWithinLimit(int maximumLength) {
+		Throwable exception = TestException.create();
+		StandardStackTracePrinter printer = StandardStackTracePrinter.rootLast().withLineSeparator("\n");
+		String complete = printer.printStackTraceToString(exception);
+		String expected = (maximumLength <= 3) ? "...".substring(0, maximumLength)
+				: complete.substring(0, maximumLength - 3) + "...";
+		assertThat(printer.withMaximumLength(maximumLength).printStackTraceToString(exception)).isEqualTo(expected);
 	}
 
 	@Test

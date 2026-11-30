@@ -27,6 +27,7 @@ import org.springframework.util.Assert;
  * more customization options.
  *
  * @author Phillip Webb
+ * @author Raunak Kumar Pandey
  * @since 3.5.0
  */
 public final class StandardStackTracePrinter implements StackTracePrinter {
@@ -76,6 +77,7 @@ public final class StandardStackTracePrinter implements StackTracePrinter {
 			Output output = new Output(out);
 			Print print = new Print("", "", output);
 			printFullStackTrace(seen, print, new StackTrace(throwable), null);
+			output.finish();
 		}
 	}
 
@@ -362,19 +364,44 @@ public final class StandardStackTracePrinter implements StackTracePrinter {
 
 		private int remaining;
 
+		private String pending = "";
+
+		private boolean truncated;
+
 		Output(Appendable out) {
 			this.out = out;
-			this.remaining = StandardStackTracePrinter.this.maximumLength - ELLIPSIS.length();
+			this.remaining = StandardStackTracePrinter.this.maximumLength;
 		}
 
 		void println(String indent, String string) throws IOException {
-			if (this.remaining > 0) {
-				String line = indent + string + StandardStackTracePrinter.this.lineSeparator;
-				if (line.length() > this.remaining) {
-					line = line.substring(0, this.remaining) + ELLIPSIS;
-				}
+			if (this.truncated) {
+				return;
+			}
+			String line = indent + string + StandardStackTracePrinter.this.lineSeparator;
+			if (StandardStackTracePrinter.this.maximumLength == UNLIMITED) {
 				this.out.append(line);
+				return;
+			}
+			String content = this.pending + line;
+			if (line.length() > this.remaining) {
+				int ellipsisLength = Math.min(ELLIPSIS.length(), StandardStackTracePrinter.this.maximumLength);
+				this.out.append(content, 0, this.pending.length() + this.remaining - ellipsisLength);
+				this.out.append(ELLIPSIS, 0, ellipsisLength);
+				this.pending = "";
+				this.truncated = true;
+			}
+			else {
+				// Keep the tail until we know whether truncation is needed.
+				int end = Math.max(0, content.length() - ELLIPSIS.length());
+				this.out.append(content, 0, end);
+				this.pending = content.substring(end);
 				this.remaining -= line.length();
+			}
+		}
+
+		void finish() throws IOException {
+			if (!this.pending.isEmpty()) {
+				this.out.append(this.pending);
 			}
 		}
 
