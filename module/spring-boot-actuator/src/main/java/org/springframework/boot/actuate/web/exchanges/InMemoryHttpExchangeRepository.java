@@ -4,6 +4,7 @@
 
 package org.springframework.boot.actuate.web.exchanges;
 
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -28,7 +29,10 @@ public class InMemoryHttpExchangeRepository implements HttpExchangeRepository {
 	 */
 	public void setReverse(boolean reverse) {
 		synchronized (this.httpExchanges) {
-			this.reverse = reverse;
+			if (this.reverse != reverse) {
+				Collections.reverse(this.httpExchanges);
+				this.reverse = reverse;
+			}
 		}
 	}
 
