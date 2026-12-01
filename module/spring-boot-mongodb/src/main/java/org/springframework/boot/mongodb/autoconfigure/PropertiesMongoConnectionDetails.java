@@ -108,7 +108,9 @@ public class PropertiesMongoConnectionDetails implements MongoConnectionDetails 
 		String username = this.properties.getUsername();
 		String authenticationDatabase = this.properties.getAuthenticationDatabase();
 		List<String> options = new ArrayList<>();
-		options.add(StringUtils.hasText(replicaSetName) ? "replicaSet=" + replicaSetName : "");
+		if (StringUtils.hasText(replicaSetName)) {
+			options.add("replicaSet=" + replicaSetName);
+		}
 		if (username != null && authenticationDatabase != null) {
 			options.add("authSource=" + authenticationDatabase);
 		}
