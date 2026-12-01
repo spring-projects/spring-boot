@@ -180,8 +180,10 @@ class TypeElementMembers {
 	}
 
 	private void processField(VariableElement field) {
-		String name = field.getSimpleName().toString();
-		this.fields.putIfAbsent(name, field);
+		if (!field.getModifiers().contains(Modifier.STATIC)) {
+			String name = field.getSimpleName().toString();
+			this.fields.putIfAbsent(name, field);
+		}
 	}
 
 	private void processRecordComponent(RecordComponentElement recordComponent) {
