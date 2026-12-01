@@ -23,6 +23,8 @@ public class LombokSimpleDataProperties {
 
 	private final String id = "super-id";
 
+	private static final List<String> defaults = List.of("sample");
+
 	/**
 	 * Name description.
 	 */
