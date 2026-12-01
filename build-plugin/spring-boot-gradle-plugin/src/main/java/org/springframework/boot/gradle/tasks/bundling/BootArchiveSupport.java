@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  */
 class BootArchiveSupport {
 
-	private static final byte[] ZIP_FILE_HEADER = new byte[] { 'P', 'K', 3, 4 };
+	private static final byte[] ZIP_FILE_HEADER = { 'P', 'K', 3, 4 };
 
 	private static final String UNSPECIFIED_VERSION = "unspecified";
 

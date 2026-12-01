@@ -31,7 +31,7 @@ import static org.mockito.Mockito.spy;
  */
 class PropertiesSslBundleTests {
 
-	private static final char[] EMPTY_KEY_PASSWORD = new char[] {};
+	private static final char[] EMPTY_KEY_PASSWORD = {};
 
 	@Test
 	void pemPropertiesAreMappedToSslBundle() throws Exception {

@@ -168,7 +168,7 @@ class JettyServletWebServerFactoryTests extends AbstractServletWebServerFactoryT
 	@Test
 	void jettyConfigurations() throws Exception {
 		JettyServletWebServerFactory factory = getFactory();
-		Configuration[] configurations = new Configuration[] { mockConfiguration(Configuration1.class),
+		Configuration[] configurations = { mockConfiguration(Configuration1.class),
 				mockConfiguration(Configuration2.class), mockConfiguration(Configuration3.class),
 				mockConfiguration(Configuration4.class) };
 		factory.setConfigurations(Arrays.asList(configurations[0], configurations[1]));

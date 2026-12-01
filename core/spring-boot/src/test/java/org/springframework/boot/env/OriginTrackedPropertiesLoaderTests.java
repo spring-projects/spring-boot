@@ -275,7 +275,7 @@ class OriginTrackedPropertiesLoaderTests {
 
 	@Test
 	void loadWhenMultiDocumentSeparatorPrefixDifferentFromCommentPrefixLoadsMultiDoc() throws IOException {
-		String[] contents = new String[] { "a=a\n# comment\n!---\nb=b", "a=a\n! comment\n#---\nb=b" };
+		String[] contents = { "a=a\n# comment\n!---\nb=b", "a=a\n! comment\n#---\nb=b" };
 		for (String content : contents) {
 			List<Document> loaded = new OriginTrackedPropertiesLoader(new ByteArrayResource(content.getBytes()))
 				.load(null);

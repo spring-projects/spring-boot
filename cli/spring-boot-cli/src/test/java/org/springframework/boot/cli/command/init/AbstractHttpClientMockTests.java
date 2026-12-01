@@ -150,7 +150,7 @@ public abstract class AbstractHttpClientMockTests {
 
 		@Nullable String fileName;
 
-		byte[] content = new byte[] { 0, 0, 0, 0 };
+		byte[] content = { 0, 0, 0, 0 };
 
 		MockHttpProjectGenerationRequest(@Nullable String contentType, @Nullable String fileName) {
 			this(contentType, fileName, new byte[] { 0, 0, 0, 0 });

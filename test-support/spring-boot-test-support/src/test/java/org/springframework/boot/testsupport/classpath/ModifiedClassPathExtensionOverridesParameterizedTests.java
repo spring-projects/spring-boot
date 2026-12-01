@@ -43,7 +43,7 @@ class ModifiedClassPathExtensionOverridesParameterizedTests {
 	}
 
 	static Stream<Arguments> arrayParameter() {
-		Object[] types = new Object[] { ClassWithOverride.class };
+		Object[] types = { ClassWithOverride.class };
 		return Stream.of(Arguments.of(new Object[] { types }));
 	}
 
