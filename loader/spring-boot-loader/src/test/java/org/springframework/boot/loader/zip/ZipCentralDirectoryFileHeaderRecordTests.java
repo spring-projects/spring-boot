@@ -178,7 +178,7 @@ class ZipCentralDirectoryFileHeaderRecordTests {
 
 	@Test
 	void asByteArrayReturnsByteArray() throws Exception {
-		byte[] bytes = new byte[] { //
+		byte[] bytes = { //
 				0x50, 0x4b, 0x01, 0x02, //
 				0x01, 0x00, //
 				0x02, 0x00, //

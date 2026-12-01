@@ -38,7 +38,7 @@ public class FieldValues {
 
 	private static final MimeType DEFAULT_MIME_TYPE = MimeType.valueOf("text/plain");
 
-	private static final String[] STRING_ARRAY_CONST = new String[] { "OK", "KO" };
+	private static final String[] STRING_ARRAY_CONST = { "OK", "KO" };
 
 	private String string = "1";
 
@@ -96,7 +96,7 @@ public class FieldValues {
 
 	private Object objectInstance = new StringBuffer();
 
-	private String[] stringArray = new String[] { "FOO", "BAR" };
+	private String[] stringArray = { "FOO", "BAR" };
 
 	private String[] stringArrayNone;
 
@@ -104,13 +104,13 @@ public class FieldValues {
 
 	private String[] stringArrayConst = STRING_ARRAY_CONST;
 
-	private String[] stringArrayConstElements = new String[] { STRING_CONST };
+	private String[] stringArrayConstElements = { STRING_CONST };
 
-	private Integer[] integerArray = new Integer[] { 42, 24 };
+	private Integer[] integerArray = { 42, 24 };
 
-	private int[] intArrayUnsupportedExpression = new int[] { 10 + 10 };
+	private int[] intArrayUnsupportedExpression = { 10 + 10 };
 
-	private UnknownElementType[] unknownArray = new UnknownElementType[] { new UnknownElementType() };
+	private UnknownElementType[] unknownArray = { new UnknownElementType() };
 
 	private Duration durationNone;
 

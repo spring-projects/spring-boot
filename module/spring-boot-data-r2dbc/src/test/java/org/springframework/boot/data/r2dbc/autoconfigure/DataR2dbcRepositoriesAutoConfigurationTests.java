@@ -117,7 +117,7 @@ class DataR2dbcRepositoriesAutoConfigurationTests {
 		@Autowired
 		void initializeDatabase(ConnectionFactory connectionFactory) {
 			ResourceLoader resourceLoader = new DefaultResourceLoader();
-			Resource[] scripts = new Resource[] { resourceLoader.getResource("classpath:schema.sql"),
+			Resource[] scripts = { resourceLoader.getResource("classpath:schema.sql"),
 					resourceLoader.getResource("classpath:data.sql") };
 			new ResourceDatabasePopulator(scripts).populate(connectionFactory).block();
 		}

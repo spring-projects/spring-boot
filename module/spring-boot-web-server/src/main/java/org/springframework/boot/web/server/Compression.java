@@ -26,7 +26,7 @@ public class Compression {
 	/**
 	 * Comma-separated list of MIME types that should be compressed.
 	 */
-	private String[] mimeTypes = new String[] { "text/html", "text/xml", "text/plain", "text/css", "text/javascript",
+	private String[] mimeTypes = { "text/html", "text/xml", "text/plain", "text/css", "text/javascript",
 			"application/javascript", "application/json", "application/xml" };
 
 	/**

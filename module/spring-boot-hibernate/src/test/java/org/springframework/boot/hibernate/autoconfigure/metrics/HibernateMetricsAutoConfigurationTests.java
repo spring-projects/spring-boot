@@ -177,7 +177,7 @@ class HibernateMetricsAutoConfigurationTests {
 	@Configuration(proxyBeanMethods = false)
 	static class MultipleEntityManagerFactoriesConfiguration {
 
-		private static final Class<?>[] PACKAGE_CLASSES = new Class<?>[] { MyEntity.class };
+		private static final Class<?>[] PACKAGE_CLASSES = { MyEntity.class };
 
 		@Primary
 		@Bean

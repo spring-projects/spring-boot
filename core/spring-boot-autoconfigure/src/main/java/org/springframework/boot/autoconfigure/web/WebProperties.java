@@ -252,7 +252,7 @@ public class WebProperties {
 					/**
 					 * List of patterns to apply to the content Version Strategy.
 					 */
-					private String[] paths = new String[] { "/**" };
+					private String[] paths = { "/**" };
 
 					public boolean isEnabled() {
 						return this.enabled;
@@ -293,7 +293,7 @@ public class WebProperties {
 					/**
 					 * List of patterns to apply to the fixed Version Strategy.
 					 */
-					private String[] paths = new String[] { "/**" };
+					private String[] paths = { "/**" };
 
 					/**
 					 * Version string to use for the fixed Version Strategy.

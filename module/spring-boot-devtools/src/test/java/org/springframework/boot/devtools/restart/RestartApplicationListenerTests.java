@@ -37,7 +37,7 @@ class RestartApplicationListenerTests {
 
 	private static final String ENABLED_PROPERTY = "spring.devtools.restart.enabled";
 
-	private static final String[] ARGS = new String[] { "a", "b", "c" };
+	private static final String[] ARGS = { "a", "b", "c" };
 
 	@BeforeEach
 	@AfterEach

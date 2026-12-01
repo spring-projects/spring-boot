@@ -155,7 +155,7 @@ class QuartzEndpointDocumentationTests extends MockMvcEndpointDocumentationTests
 	private static final List<FieldDescriptor> customTriggerSummary = List
 		.of(fieldWithPath("trigger").description("A toString representation of the custom trigger instance."));
 
-	private static final FieldDescriptor[] commonCronDetails = new FieldDescriptor[] {
+	private static final FieldDescriptor[] commonCronDetails = {
 			fieldWithPath("group").description("Name of the group."),
 			fieldWithPath("name").description("Name of the trigger."),
 			fieldWithPath("description").description("Description of the trigger, if any."),

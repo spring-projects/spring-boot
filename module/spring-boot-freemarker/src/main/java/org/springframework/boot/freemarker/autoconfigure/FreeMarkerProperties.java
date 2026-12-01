@@ -116,7 +116,7 @@ public class FreeMarkerProperties {
 	/**
 	 * List of template paths.
 	 */
-	private String[] templateLoaderPath = new String[] { DEFAULT_TEMPLATE_LOADER_PATH };
+	private String[] templateLoaderPath = { DEFAULT_TEMPLATE_LOADER_PATH };
 
 	/**
 	 * Whether to prefer file system access for template loading to enable hot detection
