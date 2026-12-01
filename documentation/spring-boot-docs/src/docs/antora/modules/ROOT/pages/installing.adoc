@@ -36,6 +36,7 @@ If you do not already have Maven installed, you can follow the instructions at h
 TIP: On many operating systems, Maven can be installed with a package manager.
 If you use OSX Homebrew, try `brew install maven`.
 Ubuntu users can run `sudo apt-get install maven`.
+openSUSE users can run `sudo zypper install maven`.
 Windows users with https://chocolatey.org/[Chocolatey] can run `choco install maven` from an elevated (administrator) prompt.
 
 Spring Boot dependencies use the `org.springframework.boot` group id.
