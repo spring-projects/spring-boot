@@ -248,7 +248,7 @@ public class MappedObject {
 			if (name.startsWith(IS)) {
 				result = new StringBuilder(name.substring(IS.length()));
 			}
-			Assert.state(result.length() >= 0, "Missing name");
+			Assert.state(result.length() > 0, "Missing name");
 			result.setCharAt(0, Character.toLowerCase(result.charAt(0)));
 			return result.toString();
 		}
