@@ -4,6 +4,7 @@
 
 package org.springframework.boot.logging;
 
+import java.io.Closeable;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
@@ -27,11 +28,14 @@ import org.springframework.util.Assert;
  * more customization options.
  *
  * @author Phillip Webb
+ * @author Raunak Kumar Pandey
  * @since 3.5.0
  */
 public final class StandardStackTracePrinter implements StackTracePrinter {
 
 	private static final String DEFAULT_LINE_SEPARATOR = System.lineSeparator();
+
+	private static final String ELLIPSIS = "...";
 
 	private static final ToIntFunction<StackTraceElement> DEFAULT_FRAME_HASHER = (frame) -> Objects
 		.hash(frame.getClassName(), frame.getMethodName(), frame.getLineNumber());
@@ -73,9 +77,9 @@ public final class StandardStackTracePrinter implements StackTracePrinter {
 	public void printStackTrace(Throwable throwable, Appendable out) throws IOException {
 		if (this.filter.test(throwable)) {
 			Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-			Output output = new Output(out);
-			Print print = new Print("", "", output);
-			printFullStackTrace(seen, print, new StackTrace(throwable), null);
+			try (Output output = new Output(out)) {
+				printFullStackTrace(seen, new Print("", "", output), new StackTrace(throwable), null);
+			}
 		}
 	}
 
@@ -164,7 +168,8 @@ public final class StandardStackTracePrinter implements StackTracePrinter {
 	 * @return a new {@link StandardStackTracePrinter} instance
 	 */
 	public StandardStackTracePrinter withMaximumLength(int maximumLength) {
-		Assert.isTrue(maximumLength > 0, "'maximumLength' must be positive");
+		Assert.isTrue(maximumLength >= ELLIPSIS.length(),
+				() -> "'maximumLength' must be " + ELLIPSIS.length() + " or higher");
 		return new StandardStackTracePrinter(this.options, maximumLength, this.lineSeparator, this.filter,
 				this.frameFilter, this.formatter, this.frameFormatter, this.frameHasher);
 	}
@@ -354,28 +359,41 @@ public final class StandardStackTracePrinter implements StackTracePrinter {
 	/**
 	 * Line-by-line output.
 	 */
-	private class Output {
-
-		private static final String ELLIPSIS = "...";
+	private class Output implements Closeable {
 
 		private final Appendable out;
 
 		private int remaining;
 
+		private String pending = "";
+
 		Output(Appendable out) {
 			this.out = out;
-			this.remaining = StandardStackTracePrinter.this.maximumLength - ELLIPSIS.length();
+			this.remaining = StandardStackTracePrinter.this.maximumLength;
 		}
 
 		void println(String indent, String string) throws IOException {
+			if (this.remaining == UNLIMITED) {
+				this.out.append(indent + string + StandardStackTracePrinter.this.lineSeparator);
+				return;
+			}
 			if (this.remaining > 0) {
-				String line = indent + string + StandardStackTracePrinter.this.lineSeparator;
-				if (line.length() > this.remaining) {
-					line = line.substring(0, this.remaining) + ELLIPSIS;
+				String line = this.pending + indent + string + StandardStackTracePrinter.this.lineSeparator;
+				this.pending = "";
+				int remainingWithoutEllipsis = this.remaining - ELLIPSIS.length();
+				boolean limitReached = line.length() > this.remaining;
+				if (line.length() > remainingWithoutEllipsis) {
+					this.pending = (!limitReached) ? line.substring(remainingWithoutEllipsis) : ELLIPSIS;
+					line = line.substring(0, remainingWithoutEllipsis);
 				}
 				this.out.append(line);
-				this.remaining -= line.length();
+				this.remaining = this.remaining - line.length();
 			}
+		}
+
+		@Override
+		public void close() throws IOException {
+			this.out.append(this.pending);
 		}
 
 	}
