@@ -4,6 +4,7 @@
 
 package org.springframework.boot.logging;
 
+import java.io.Closeable;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
@@ -33,6 +34,8 @@ import org.springframework.util.Assert;
 public final class StandardStackTracePrinter implements StackTracePrinter {
 
 	private static final String DEFAULT_LINE_SEPARATOR = System.lineSeparator();
+
+	private static final String ELLIPSIS = "...";
 
 	private static final ToIntFunction<StackTraceElement> DEFAULT_FRAME_HASHER = (frame) -> Objects
 		.hash(frame.getClassName(), frame.getMethodName(), frame.getLineNumber());
@@ -74,10 +77,9 @@ public final class StandardStackTracePrinter implements StackTracePrinter {
 	public void printStackTrace(Throwable throwable, Appendable out) throws IOException {
 		if (this.filter.test(throwable)) {
 			Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-			Output output = new Output(out);
-			Print print = new Print("", "", output);
-			printFullStackTrace(seen, print, new StackTrace(throwable), null);
-			output.finish();
+			try (Output output = new Output(out)) {
+				printFullStackTrace(seen, new Print("", "", output), new StackTrace(throwable), null);
+			}
 		}
 	}
 
@@ -166,7 +168,8 @@ public final class StandardStackTracePrinter implements StackTracePrinter {
 	 * @return a new {@link StandardStackTracePrinter} instance
 	 */
 	public StandardStackTracePrinter withMaximumLength(int maximumLength) {
-		Assert.isTrue(maximumLength > 0, "'maximumLength' must be positive");
+		Assert.isTrue(maximumLength >= ELLIPSIS.length(),
+				() -> "'maximumLength' must be " + ELLIPSIS.length() + " or higher");
 		return new StandardStackTracePrinter(this.options, maximumLength, this.lineSeparator, this.filter,
 				this.frameFilter, this.formatter, this.frameFormatter, this.frameHasher);
 	}
@@ -356,9 +359,7 @@ public final class StandardStackTracePrinter implements StackTracePrinter {
 	/**
 	 * Line-by-line output.
 	 */
-	private class Output {
-
-		private static final String ELLIPSIS = "...";
+	private class Output implements Closeable {
 
 		private final Appendable out;
 
@@ -366,43 +367,33 @@ public final class StandardStackTracePrinter implements StackTracePrinter {
 
 		private String pending = "";
 
-		private boolean truncated;
-
 		Output(Appendable out) {
 			this.out = out;
 			this.remaining = StandardStackTracePrinter.this.maximumLength;
 		}
 
 		void println(String indent, String string) throws IOException {
-			if (this.truncated) {
+			if (this.remaining == UNLIMITED) {
+				this.out.append(indent + string + StandardStackTracePrinter.this.lineSeparator);
 				return;
 			}
-			String line = indent + string + StandardStackTracePrinter.this.lineSeparator;
-			if (StandardStackTracePrinter.this.maximumLength == UNLIMITED) {
-				this.out.append(line);
-				return;
-			}
-			String content = this.pending + line;
-			if (line.length() > this.remaining) {
-				int ellipsisLength = Math.min(ELLIPSIS.length(), StandardStackTracePrinter.this.maximumLength);
-				this.out.append(content, 0, this.pending.length() + this.remaining - ellipsisLength);
-				this.out.append(ELLIPSIS, 0, ellipsisLength);
+			if (this.remaining > 0) {
+				String line = this.pending + indent + string + StandardStackTracePrinter.this.lineSeparator;
 				this.pending = "";
-				this.truncated = true;
-			}
-			else {
-				// Keep the tail until we know whether truncation is needed.
-				int end = Math.max(0, content.length() - ELLIPSIS.length());
-				this.out.append(content, 0, end);
-				this.pending = content.substring(end);
-				this.remaining -= line.length();
+				int remainingWithoutEllipsis = this.remaining - ELLIPSIS.length();
+				boolean limitReached = line.length() > this.remaining;
+				if (line.length() > remainingWithoutEllipsis) {
+					this.pending = (!limitReached) ? line.substring(remainingWithoutEllipsis) : ELLIPSIS;
+					line = line.substring(0, remainingWithoutEllipsis);
+				}
+				this.out.append(line);
+				this.remaining = this.remaining - line.length();
 			}
 		}
 
-		void finish() throws IOException {
-			if (!this.pending.isEmpty()) {
-				this.out.append(this.pending);
-			}
+		@Override
+		public void close() throws IOException {
+			this.out.append(this.pending);
 		}
 
 	}

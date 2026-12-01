@@ -136,7 +136,13 @@ class StandardStackTracePrinterTests {
 	void withMaximumLengthWhenNegativeThrowsException() {
 		assertThatIllegalArgumentException()
 			.isThrownBy(() -> StandardStackTracePrinter.rootFirst().withMaximumLength(0))
-			.withMessage("'maximumLength' must be positive");
+			.withMessage("'maximumLength' must be 3 or higher");
+	}
+
+	@Test
+	void withMaximumLengthWhenLengthIsTooShortThrowsException() {
+		assertThatIllegalArgumentException().isThrownBy(() -> StandardStackTracePrinter.rootLast().withMaximumLength(2))
+			.withMessage("'maximumLength' must be 3 or higher");
 	}
 
 	@Test
@@ -167,13 +173,12 @@ class StandardStackTracePrinterTests {
 	}
 
 	@ParameterizedTest
-	@ValueSource(ints = { 1, 2, 3, 4, 14, 32, 100 })
+	@ValueSource(ints = { 3, 4, 14, 32, 100 })
 	void withMaximumLengthIncludesEllipsisWithinLimit(int maximumLength) {
 		Throwable exception = TestException.create();
 		StandardStackTracePrinter printer = StandardStackTracePrinter.rootLast().withLineSeparator("\n");
 		String complete = printer.printStackTraceToString(exception);
-		String expected = (maximumLength <= 3) ? "...".substring(0, maximumLength)
-				: complete.substring(0, maximumLength - 3) + "...";
+		String expected = complete.substring(0, maximumLength - 3) + "...";
 		assertThat(printer.withMaximumLength(maximumLength).printStackTraceToString(exception)).isEqualTo(expected);
 	}
 
