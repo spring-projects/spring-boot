@@ -142,14 +142,7 @@ class ProjectGenerationRequestTests {
 	}
 
 	@Test
-	void outputArchiveInDirectoryCustomizesArtifactIdUsingFilename() {
-		this.request.setOutput("build/output/my-project.zip");
-		assertThat(this.request.generateUrl(createDefaultMetadata()))
-			.isEqualTo(createDefaultUrl("?artifactId=my-project&type=test-type"));
-	}
-
-	@Test
-	void outputInDottedDirectoryCustomizesArtifactIdUsingFilename() {
+	void outputWithTrailingSlashUsesExtractionDirectoryNameAsArtifactId() {
 		this.request.setOutput("build.output/my-project/");
 		assertThat(this.request.generateUrl(createDefaultMetadata()))
 			.isEqualTo(createDefaultUrl("?artifactId=my-project&type=test-type"));

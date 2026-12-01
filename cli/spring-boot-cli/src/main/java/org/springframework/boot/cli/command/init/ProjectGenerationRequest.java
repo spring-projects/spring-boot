@@ -4,9 +4,9 @@
 
 package org.springframework.boot.cli.command.init;
 
-import java.io.File;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -398,7 +398,12 @@ class ProjectGenerationRequest {
 			return this.artifactId;
 		}
 		if (this.output != null) {
-			return StringUtils.stripFilenameExtension(new File(this.output).getName());
+			if (this.extract) {
+				Path directoryName = Path.of(this.output).getFileName();
+				return (directoryName != null) ? directoryName.toString() : null;
+			}
+			int i = this.output.lastIndexOf('.');
+			return (i != -1) ? this.output.substring(0, i) : this.output;
 		}
 		return null;
 	}

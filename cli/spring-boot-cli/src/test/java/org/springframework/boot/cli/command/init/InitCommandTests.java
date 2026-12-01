@@ -26,6 +26,7 @@ import org.springframework.boot.cli.command.status.ExitStatus;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.assertArg;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.then;
@@ -97,9 +98,12 @@ class InitCommandTests extends AbstractHttpClientMockTests {
 		MockHttpProjectGenerationRequest request = new MockHttpProjectGenerationRequest("application/zip", "demo.zip",
 				archive);
 		mockSuccessfulProjectGeneration(request);
-		assertThat(this.command.run("--extract", tempDir.getAbsolutePath())).isEqualTo(ExitStatus.OK);
-		File archiveFile = new File(tempDir, "test.txt");
-		assertThat(archiveFile).exists();
+		File destination = new File(tempDir, "my.app");
+		assertThat(this.command.run("--extract", destination.getAbsolutePath())).isEqualTo(ExitStatus.OK);
+		then(this.http).should()
+			.executeOpen(any(HttpHost.class), argThat((get) -> get.getRequestUri().contains("artifactId=my.app&")),
+					isNull());
+		assertThat(new File(destination, "test.txt")).hasContent("Fake content");
 	}
 
 	@Test
