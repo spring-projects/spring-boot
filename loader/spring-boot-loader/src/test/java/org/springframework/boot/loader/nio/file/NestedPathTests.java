@@ -190,6 +190,17 @@ class NestedPathTests {
 	}
 
 	@Test
+	void compareToWhenNestedEntryNameIsNull() {
+		NestedPath root = new NestedPath(this.fileSystem, null);
+		NestedPath anotherRoot = new NestedPath(this.fileSystem, "");
+		NestedPath a = new NestedPath(this.fileSystem, "a.jar");
+		assertThat(root.compareTo(anotherRoot)).isZero();
+		assertThat(root.compareTo(a)).isLessThan(0);
+		assertThat(a.compareTo(root)).isGreaterThan(0);
+		assertThat(new TreeSet<>(Set.of(a, root))).containsExactly(root, a);
+	}
+
+	@Test
 	void hashCodeAndEquals() {
 		NestedFileSystem fs2 = new NestedFileSystem(this.provider, new File(this.temp, "test2.jar").toPath());
 		NestedPath p1 = new NestedPath(this.fileSystem, "a.jar");

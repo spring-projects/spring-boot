@@ -17,6 +17,7 @@ import java.nio.file.WatchEvent.Kind;
 import java.nio.file.WatchEvent.Modifier;
 import java.nio.file.WatchKey;
 import java.nio.file.WatchService;
+import java.util.Comparator;
 import java.util.Objects;
 
 import org.springframework.boot.loader.net.protocol.nested.NestedLocation;
@@ -155,7 +156,8 @@ final class NestedPath implements Path {
 	@Override
 	public int compareTo(Path other) {
 		NestedPath otherNestedPath = cast(other);
-		return this.nestedEntryName.compareTo(otherNestedPath.nestedEntryName);
+		return Objects.compare(this.nestedEntryName, otherNestedPath.nestedEntryName,
+				Comparator.nullsFirst(String::compareTo));
 	}
 
 	@Override
