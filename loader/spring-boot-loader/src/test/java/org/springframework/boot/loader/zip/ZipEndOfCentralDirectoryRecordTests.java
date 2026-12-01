@@ -66,7 +66,7 @@ class ZipEndOfCentralDirectoryRecordTests {
 	@Test
 	void loadWhenMultipleBuffersBackLoadsData() throws Exception {
 		byte[] bytes = new byte[ZipEndOfCentralDirectoryRecord.BUFFER_SIZE * 4];
-		byte[] data = new byte[] { //
+		byte[] data = { //
 				0x50, 0x4b, 0x05, 0x06, //
 				0x01, 0x00, //
 				0x02, 0x00, //
@@ -119,7 +119,7 @@ class ZipEndOfCentralDirectoryRecordTests {
 
 	@Test
 	void asByteArrayReturnsByteArray() throws Exception {
-		byte[] bytes = new byte[] { //
+		byte[] bytes = { //
 				0x50, 0x4b, 0x05, 0x06, //
 				0x01, 0x00, //
 				0x02, 0x00, //

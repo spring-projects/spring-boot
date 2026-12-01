@@ -1023,7 +1023,7 @@ public abstract class AbstractServletWebServerFactoryTests {
 
 	@Test
 	void noCompressionForMimeType() throws Exception {
-		String[] mimeTypes = new String[] { "text/html", "text/xml", "text/css" };
+		String[] mimeTypes = { "text/html", "text/xml", "text/css" };
 		assertThat(doTestCompression(10000, mimeTypes, null)).isFalse();
 	}
 
