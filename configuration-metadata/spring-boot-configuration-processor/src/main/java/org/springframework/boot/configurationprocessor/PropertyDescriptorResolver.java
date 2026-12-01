@@ -118,6 +118,9 @@ class PropertyDescriptorResolver {
 		});
 		// Then check for Lombok ones
 		members.getFields().forEach((name, field) -> {
+			if (field.getModifiers().contains(Modifier.STATIC)) {
+				return;
+			}
 			TypeMirror propertyType = field.asType();
 			ExecutableElement getter = members.getPublicGetter(name, propertyType);
 			ExecutableElement setter = members.getPublicSetter(name, propertyType);
