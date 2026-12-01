@@ -80,7 +80,18 @@ public abstract class JarUrlClassLoader extends URLClassLoader {
 	}
 
 	@Override
+	protected Class<?> findClass(String name) throws ClassNotFoundException {
+		if (!LoadableNames.isValidClassName(name)) {
+			throw new ClassNotFoundException(name);
+		}
+		return super.findClass(name);
+	}
+
+	@Override
 	protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+		if (!LoadableNames.isValidClassName(name)) {
+			throw new ClassNotFoundException(name);
+		}
 		if (!this.hasJarUrls) {
 			return super.loadClass(name, resolve);
 		}
