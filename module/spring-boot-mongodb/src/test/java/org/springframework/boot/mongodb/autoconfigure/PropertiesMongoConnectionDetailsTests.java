@@ -111,6 +111,7 @@ class PropertiesMongoConnectionDetailsTests {
 	void databaseHasDefaultWhenNotConfigured() {
 		ConnectionString connectionString = this.connectionDetails.getConnectionString();
 		assertThat(connectionString.getDatabase()).isEqualTo("test");
+		assertThat(connectionString.getConnectionString()).isEqualTo("mongodb://localhost/test");
 	}
 
 	@Test
@@ -127,6 +128,7 @@ class PropertiesMongoConnectionDetailsTests {
 		this.properties.setAuthenticationDatabase("authdb");
 		ConnectionString connectionString = this.connectionDetails.getConnectionString();
 		assertThat(connectionString.getDatabase()).isEqualTo("db");
+		assertThat(connectionString.getConnectionString()).isEqualTo("mongodb://user:@localhost/db?authSource=authdb");
 		MongoCredential credential = connectionString.getCredential();
 		assertThat(credential).isNotNull();
 		assertThat(credential.getSource()).isEqualTo("authdb");
@@ -162,6 +164,7 @@ class PropertiesMongoConnectionDetailsTests {
 		this.properties.setReplicaSetName(null);
 		ConnectionString connectionString = this.connectionDetails.getConnectionString();
 		assertThat(connectionString.getRequiredReplicaSetName()).isNull();
+		assertThat(connectionString.getConnectionString()).isEqualTo("mongodb://localhost/test");
 	}
 
 	@Test
@@ -169,6 +172,7 @@ class PropertiesMongoConnectionDetailsTests {
 		this.properties.setReplicaSetName("");
 		ConnectionString connectionString = this.connectionDetails.getConnectionString();
 		assertThat(connectionString.getRequiredReplicaSetName()).isNull();
+		assertThat(connectionString.getConnectionString()).isEqualTo("mongodb://localhost/test");
 	}
 
 	@Test
