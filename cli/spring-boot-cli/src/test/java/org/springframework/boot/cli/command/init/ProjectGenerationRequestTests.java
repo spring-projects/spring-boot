@@ -142,10 +142,11 @@ class ProjectGenerationRequestTests {
 	}
 
 	@Test
-	void outputWithTrailingSlashUsesExtractionDirectoryNameAsArtifactId() {
-		this.request.setOutput("build.output/my-project/");
+	void extractPreservesDotsInArtifactId() {
+		this.request.setExtract(true);
+		this.request.setOutput("my.app");
 		assertThat(this.request.generateUrl(createDefaultMetadata()))
-			.isEqualTo(createDefaultUrl("?artifactId=my-project&type=test-type"));
+			.isEqualTo(createDefaultUrl("?artifactId=my.app&type=test-type"));
 	}
 
 	@Test

@@ -6,7 +6,6 @@ package org.springframework.boot.cli.command.init;
 
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -397,15 +396,11 @@ class ProjectGenerationRequest {
 		if (this.artifactId != null) {
 			return this.artifactId;
 		}
-		if (this.output != null) {
-			if (this.extract) {
-				Path directoryName = Path.of(this.output).getFileName();
-				return (directoryName != null) ? directoryName.toString() : null;
-			}
+		if (this.output != null && !this.extract) {
 			int i = this.output.lastIndexOf('.');
 			return (i != -1) ? this.output.substring(0, i) : this.output;
 		}
-		return null;
+		return this.output;
 	}
 
 	private static void filter(Map<String, ProjectType> projects, String tag, String tagValue) {
