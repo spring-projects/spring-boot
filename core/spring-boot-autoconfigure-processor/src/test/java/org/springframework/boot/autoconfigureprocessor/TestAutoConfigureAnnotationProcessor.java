@@ -22,7 +22,8 @@ import javax.annotation.processing.SupportedAnnotationTypes;
 		"org.springframework.boot.autoconfigureprocessor.TestAutoConfigureBefore",
 		"org.springframework.boot.autoconfigureprocessor.TestAutoConfigureAfter",
 		"org.springframework.boot.autoconfigureprocessor.TestAutoConfigureOrder",
-		"org.springframework.boot.autoconfigureprocessor.TestAutoConfiguration" })
+		"org.springframework.boot.autoconfigureprocessor.TestAutoConfiguration",
+		"org.springframework.boot.autoconfigureprocessor.TestManagementContextConfiguration" })
 public class TestAutoConfigureAnnotationProcessor extends AutoConfigureAnnotationProcessor {
 
 	public TestAutoConfigureAnnotationProcessor() {
@@ -48,6 +49,8 @@ public class TestAutoConfigureAnnotationProcessor extends AutoConfigureAnnotatio
 			.withAnnotation("TestAutoConfiguration", ValueExtractor.allFrom("after", "afterName")));
 		generators.add(PropertyGenerator.of(annotationPackage, "AutoConfigureOrder")
 			.withAnnotation("TestAutoConfigureOrder", ValueExtractor.allFrom("value")));
+		generators.add(PropertyGenerator.of(annotationPackage, "ManagementContextConfiguration", true)
+			.withAnnotation("TestManagementContextConfiguration", ValueExtractor.allFrom("value")));
 		return generators;
 	}
 

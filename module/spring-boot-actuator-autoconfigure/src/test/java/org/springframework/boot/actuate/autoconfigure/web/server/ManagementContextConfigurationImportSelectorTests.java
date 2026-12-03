@@ -11,11 +11,17 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
+import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.boot.actuate.autoconfigure.web.ManagementContextConfiguration;
 import org.springframework.boot.actuate.autoconfigure.web.ManagementContextType;
+import org.springframework.boot.autoconfigure.condition.ConditionEvaluationReport;
 import org.springframework.boot.context.annotation.ImportCandidates;
+import org.springframework.boot.testsupport.classpath.resources.WithResource;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.type.AnnotationMetadata;
+import org.springframework.mock.env.MockEnvironment;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -53,7 +59,7 @@ class ManagementContextConfigurationImportSelectorTests {
 	@Test
 	void selectImportsLoadsFromResources() {
 		String[] imports = new ManagementContextConfigurationImportSelector(
-				ManagementContextConfigurationImportSelector.class.getClassLoader())
+				ManagementContextConfigurationImportSelector.class.getClassLoader(), null, null, null)
 			.selectImports(AnnotationMetadata.introspect(EnableChildContext.class));
 		Set<String> expected = new HashSet<>();
 		ImportCandidates
@@ -67,13 +73,47 @@ class ManagementContextConfigurationImportSelectorTests {
 		assertThat(imports).containsExactlyInAnyOrderElementsOf(expected);
 	}
 
+	@Test
+	@WithResource(
+			name = "META-INF/spring/org.springframework.boot.actuate.autoconfigure.web.ManagementContextConfiguration.imports",
+			content = """
+					org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextConfigurationImportSelectorTests$ChildOnly
+					com.example.NonExistentManagementContextConfiguration
+					""")
+	@WithResource(name = "META-INF/spring-autoconfigure-metadata.properties",
+			content = """
+					org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextConfigurationImportSelectorTests$ChildOnly=
+					com.example.NonExistentManagementContextConfiguration=
+					com.example.NonExistentManagementContextConfiguration.ConditionalOnClass=com.example.MissingType
+					""")
+	void selectImportsFiltersCandidatesBeforeReadingMetadata() {
+		DefaultListableBeanFactory beanFactory = new DefaultListableBeanFactory();
+		ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+		String[] imports = new ManagementContextConfigurationImportSelector(classLoader, beanFactory,
+				new MockEnvironment(), new DefaultResourceLoader())
+			.selectImports(AnnotationMetadata.introspect(EnableChildContext.class));
+		assertThat(imports).containsExactly(ChildOnly.class.getName());
+		ConditionEvaluationReport report = ConditionEvaluationReport.get(beanFactory);
+		assertThat(report.getConditionAndOutcomesBySource())
+			.containsKey("com.example.NonExistentManagementContextConfiguration");
+	}
+
+	@Test
+	void selectImportsCanBeUsedThroughEnableManagementContext() {
+		try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
+			context.register(EnableChildContext.class);
+			context.refresh();
+			assertThat(context.getBeanDefinitionNames()).isNotEmpty();
+		}
+	}
+
 	private static final class TestManagementContextConfigurationsImportSelector
 			extends ManagementContextConfigurationImportSelector {
 
 		private final List<String> factoryNames;
 
 		private TestManagementContextConfigurationsImportSelector(Class<?>... classes) {
-			super(ManagementContextConfigurationImportSelector.class.getClassLoader());
+			super(ManagementContextConfigurationImportSelector.class.getClassLoader(), null, null, null);
 			this.factoryNames = Stream.of(classes).map(Class::getName).toList();
 		}
 

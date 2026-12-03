@@ -11,13 +11,17 @@ import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
 
+import org.springframework.beans.factory.BeanFactory;
 import org.springframework.boot.actuate.autoconfigure.web.ManagementContextConfiguration;
 import org.springframework.boot.actuate.autoconfigure.web.ManagementContextType;
+import org.springframework.boot.autoconfigure.ConfigurationClassFilter;
 import org.springframework.boot.context.annotation.ImportCandidates;
 import org.springframework.context.annotation.DeferredImportSelector;
 import org.springframework.core.OrderComparator;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.env.Environment;
+import org.springframework.core.io.ResourceLoader;
 import org.springframework.core.type.AnnotationMetadata;
 import org.springframework.core.type.classreading.MetadataReader;
 import org.springframework.core.type.classreading.SimpleMetadataReaderFactory;
@@ -42,8 +46,20 @@ class ManagementContextConfigurationImportSelector implements DeferredImportSele
 
 	private final ClassLoader classLoader;
 
-	ManagementContextConfigurationImportSelector(ClassLoader classLoader) {
+	private final @Nullable BeanFactory beanFactory;
+
+	private final @Nullable Environment environment;
+
+	private final @Nullable ResourceLoader resourceLoader;
+
+	private volatile @Nullable ConfigurationClassFilter configurationClassFilter;
+
+	ManagementContextConfigurationImportSelector(ClassLoader classLoader, @Nullable BeanFactory beanFactory,
+			@Nullable Environment environment, @Nullable ResourceLoader resourceLoader) {
 		this.classLoader = classLoader;
+		this.beanFactory = beanFactory;
+		this.environment = environment;
+		this.resourceLoader = resourceLoader;
 	}
 
 	@Override
@@ -66,12 +82,23 @@ class ManagementContextConfigurationImportSelector implements DeferredImportSele
 	}
 
 	private List<ManagementConfiguration> getConfigurations() {
+		List<String> candidates = getConfigurationClassFilter().filter(loadFactoryNames());
 		SimpleMetadataReaderFactory readerFactory = new SimpleMetadataReaderFactory(this.classLoader);
-		List<ManagementConfiguration> configurations = new ArrayList<>();
-		for (String className : loadFactoryNames()) {
+		List<ManagementConfiguration> configurations = new ArrayList<>(candidates.size());
+		for (String className : candidates) {
 			addConfiguration(readerFactory, configurations, className);
 		}
 		return configurations;
+	}
+
+	protected ConfigurationClassFilter getConfigurationClassFilter() {
+		ConfigurationClassFilter configurationClassFilter = this.configurationClassFilter;
+		if (configurationClassFilter == null) {
+			configurationClassFilter = new ConfigurationClassFilter(this.classLoader, this.beanFactory,
+					this.environment, this.resourceLoader);
+			this.configurationClassFilter = configurationClassFilter;
+		}
+		return configurationClassFilter;
 	}
 
 	private void addConfiguration(SimpleMetadataReaderFactory readerFactory,

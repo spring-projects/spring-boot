@@ -123,6 +123,28 @@ class AutoConfigureAnnotationProcessorTests {
 		});
 	}
 
+	@Test
+	void annotatedClassWithOnlyManagementContextConfiguration() {
+		compile(TestManagementContextOnlyConfiguration.class, (properties) -> {
+			assertThat(properties).containsEntry(
+					"org.springframework.boot.autoconfigureprocessor.TestManagementContextOnlyConfiguration", "");
+			assertThat(properties).doesNotContainKey(
+					"org.springframework.boot.autoconfigureprocessor.TestManagementContextOnlyConfiguration.ManagementContextConfiguration");
+		});
+	}
+
+	@Test
+	void annotatedClassWithManagementContextConfiguration() {
+		compile(TestManagementContextConfigurationConfiguration.class, (properties) -> {
+			assertThat(properties).containsEntry(
+					"org.springframework.boot.autoconfigureprocessor.TestManagementContextConfigurationConfiguration",
+					"");
+			assertThat(properties).containsEntry(
+					"org.springframework.boot.autoconfigureprocessor.TestManagementContextConfigurationConfiguration.ManagementContextConfiguration",
+					"CHILD");
+		});
+	}
+
 	@Test // gh-19370
 	void propertiesAreFullRepeatable() {
 		process(TestOrderedClassConfiguration.class, (firstFile) -> {
