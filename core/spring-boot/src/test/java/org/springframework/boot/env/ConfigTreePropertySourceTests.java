@@ -227,6 +227,13 @@ class ConfigTreePropertySourceTests {
 	}
 
 	@Test
+	void getPropertyAsStringWhenContentIsNotAsciiDecodesUtf8() throws Exception {
+		addProperty("a", "pässwörd€");
+		ConfigTreePropertySource propertySource = new ConfigTreePropertySource("test", this.directory);
+		assertThat(propertySource.getProperty("a")).hasToString("pässwörd€");
+	}
+
+	@Test
 	void getPropertyAsStringWhenMultiLinePropertyReturnsNonTrimmed() throws Exception {
 		addProperty("a", "a\nb\n");
 		ConfigTreePropertySource propertySource = new ConfigTreePropertySource("test", this.directory,
