@@ -211,7 +211,7 @@ final class DockerConfigurationMetadata {
 			super(node, MethodHandles.lookup());
 			String auth = valueAt("/auth", String.class);
 			if (StringUtils.hasLength(auth)) {
-				String[] parts = new String(Base64.getDecoder().decode(auth)).split(":", 2);
+				String[] parts = new String(Base64.getDecoder().decode(auth), StandardCharsets.UTF_8).split(":", 2);
 				Assert.state(parts.length == 2, "Malformed auth in docker configuration metadata");
 				this.username = parts[0];
 				this.password = trim(parts[1], Character.MIN_VALUE);

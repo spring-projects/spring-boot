@@ -103,6 +103,17 @@ class DockerConfigurationMetadataTests extends AbstractJsonTests {
 	}
 
 	@Test
+	void configWithNonAsciiAuthIsDecodedAsUtf8() throws Exception {
+		this.environment.put("DOCKER_CONFIG", pathToResource("with-non-ascii-auth/config.json"));
+		DockerConfigurationMetadata metadata = DockerConfigurationMetadata.from(this.environment::get);
+		DockerConfig configuration = metadata.getConfiguration();
+		assertThat(configuration.getAuths()).hasEntrySatisfying("https://index.docker.io/v1/", (auth) -> {
+			assertThat(auth.getUsername()).isEqualTo("user");
+			assertThat(auth.getPassword()).isEqualTo("pässwörd€");
+		});
+	}
+
+	@Test
 	void configWithAuthIsRead() throws Exception {
 		this.environment.put("DOCKER_CONFIG", pathToResource("with-auth/config.json"));
 		DockerConfigurationMetadata metadata = DockerConfigurationMetadata.from(this.environment::get);
