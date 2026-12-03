@@ -396,11 +396,11 @@ class ProjectGenerationRequest {
 		if (this.artifactId != null) {
 			return this.artifactId;
 		}
-		if (this.output != null) {
+		if (this.output != null && !this.extract) {
 			int i = this.output.lastIndexOf('.');
 			return (i != -1) ? this.output.substring(0, i) : this.output;
 		}
-		return null;
+		return this.output;
 	}
 
 	private static void filter(Map<String, ProjectType> projects, String tag, String tagValue) {

@@ -142,6 +142,14 @@ class ProjectGenerationRequestTests {
 	}
 
 	@Test
+	void extractPreservesDotsInArtifactId() {
+		this.request.setExtract(true);
+		this.request.setOutput("my.app");
+		assertThat(this.request.generateUrl(createDefaultMetadata()))
+			.isEqualTo(createDefaultUrl("?artifactId=my.app&type=test-type"));
+	}
+
+	@Test
 	void outputDoesNotOverrideCustomArtifactId() {
 		this.request.setOutput("my-project");
 		this.request.setArtifactId("my-id");
