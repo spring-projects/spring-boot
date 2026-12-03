@@ -5,12 +5,17 @@
 package org.springframework.boot.logging.java;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Properties;
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.LogManager;
@@ -98,11 +103,21 @@ public class JavaLoggingSystem extends AbstractLoggingSystem {
 			if (logFile != null) {
 				configuration = configuration.replace("${LOG_FILE}", StringUtils.cleanPath(logFile.toString()));
 			}
-			LogManager.getLogManager().readConfiguration(new ByteArrayInputStream(configuration.getBytes()));
+			LogManager.getLogManager().readConfiguration(toInputStream(configuration));
 		}
 		catch (Exception ex) {
 			throw new IllegalStateException("Could not initialize Java logging from " + location, ex);
 		}
+	}
+
+	private InputStream toInputStream(String configuration) throws IOException {
+		// LogManager reads the stream as ISO-8859-1 so we use Properties to escape any
+		// characters that cannot be represented
+		Properties properties = new Properties();
+		properties.load(new StringReader(configuration));
+		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+		properties.store(outputStream, null);
+		return new ByteArrayInputStream(outputStream.toByteArray());
 	}
 
 	@Override
