@@ -7,8 +7,11 @@ The `/cloudfoundryapplication` path provides an alternative secured route to all
 The extended support lets Cloud Foundry management UIs (such as the web application that you can use to view deployed applications) be augmented with Spring Boot actuator information.
 For example, an application status page can include full health information instead of the typical "`running`" or "`stopped`" status.
 
-NOTE: The `/cloudfoundryapplication` path is not directly accessible to regular users.
+WARNING: The `/cloudfoundryapplication` path is not directly accessible to regular users.
 To use the endpoint, you must pass a valid UAA token with the request.
+This path is reserved for Spring Boot's Cloud Foundry support.
+Applications must not map their own endpoints, controllers, servlets, or filters under this path.
+Spring Boot provides no security guarantees for anything served under this path other than its own Cloud Foundry Actuator endpoints.
 
 
 
