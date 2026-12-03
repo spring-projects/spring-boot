@@ -49,7 +49,8 @@ import javax.tools.StandardLocation;
 		"org.springframework.boot.autoconfigure.AutoConfigureBefore",
 		"org.springframework.boot.autoconfigure.AutoConfigureAfter",
 		"org.springframework.boot.autoconfigure.AutoConfigureOrder",
-		"org.springframework.boot.autoconfigure.AutoConfiguration" })
+		"org.springframework.boot.autoconfigure.AutoConfiguration",
+		"org.springframework.boot.actuate.autoconfigure.web.ManagementContextConfiguration" })
 public class AutoConfigureAnnotationProcessor extends AbstractProcessor {
 
 	protected static final String PROPERTIES_PATH = "META-INF/spring-autoconfigure-metadata.properties";
@@ -66,6 +67,7 @@ public class AutoConfigureAnnotationProcessor extends AbstractProcessor {
 		List<PropertyGenerator> generators = new ArrayList<>();
 		addConditionPropertyGenerators(generators);
 		addAutoConfigurePropertyGenerators(generators);
+		addManagementContextPropertyGenerators(generators);
 		return generators;
 	}
 
@@ -90,6 +92,12 @@ public class AutoConfigureAnnotationProcessor extends AbstractProcessor {
 			.withAnnotation(ValueExtractor.allFrom("value", "name"))
 			.withAnnotation("AutoConfiguration", ValueExtractor.allFrom("after", "afterName")));
 		generators.add(PropertyGenerator.of(annotationPackage, "AutoConfigureOrder")
+			.withAnnotation(ValueExtractor.allFrom("value")));
+	}
+
+	private void addManagementContextPropertyGenerators(List<PropertyGenerator> generators) {
+		generators.add(PropertyGenerator
+			.of("org.springframework.boot.actuate.autoconfigure.web", "ManagementContextConfiguration", true)
 			.withAnnotation(ValueExtractor.allFrom("value")));
 	}
 
