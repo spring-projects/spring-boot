@@ -65,9 +65,9 @@ tasks.register("fullJar", Jar) {
 	}
 	from {
 		zipTree(configurations.loader.singleFile).matching {
-			exclude "META-INF/LICENSE.txt"
-			exclude "META-INF/NOTICE.txt"
-			exclude "META-INF/spring-boot.properties"
+			exclude("META-INF/LICENSE")
+			exclude("META-INF/NOTICE")
+			exclude("META-INF/spring-boot.properties")
 		}
 	}
 	manifest {
@@ -94,6 +94,7 @@ def configureArchive(archive) {
 	archive.from(file("src/main/executablecontent")) {
 		filePermissions { unix(0755) }
 	}
+	archive.from(legalResources)
 }
 
 tasks.register("zip", Zip) {
