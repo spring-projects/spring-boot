@@ -4,6 +4,7 @@
 
 package org.springframework.boot.jersey.autoconfigure.metrics;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.observation.ObservationRegistry;
 import org.glassfish.jersey.micrometer.server.JerseyObservationConvention;
 import org.glassfish.jersey.micrometer.server.ObservationApplicationEventListener;
@@ -22,6 +23,7 @@ import org.springframework.boot.micrometer.metrics.MaximumAllowableTagsMeterFilt
 import org.springframework.boot.micrometer.metrics.autoconfigure.MetricsProperties;
 import org.springframework.boot.micrometer.observation.autoconfigure.ObservationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 
 /**
@@ -31,14 +33,15 @@ import org.springframework.core.annotation.Order;
  * @author Michael Simons
  * @author Andy Wilkinson
  * @author Moritz Halbritter
+ * @author WooSeung Kim
  * @since 4.0.0
  */
 @AutoConfiguration(
 		afterName = "org.springframework.boot.micrometer.observation.autoconfigure.ObservationAutoConfiguration")
 @ConditionalOnWebApplication(type = Type.SERVLET)
-@ConditionalOnClass({ ResourceConfig.class, ObservationApplicationEventListener.class })
+@ConditionalOnClass({ ResourceConfig.class, ObservationApplicationEventListener.class, ObservationProperties.class })
 @ConditionalOnBean({ ResourceConfig.class, ObservationRegistry.class })
-@EnableConfigurationProperties({ MetricsProperties.class, ObservationProperties.class })
+@EnableConfigurationProperties(ObservationProperties.class)
 public final class JerseyServerMetricsAutoConfiguration {
 
 	private final ObservationProperties observationProperties;
@@ -55,12 +58,20 @@ public final class JerseyServerMetricsAutoConfiguration {
 				jerseyObservationConvention.getIfAvailable()));
 	}
 
-	@Bean
-	@Order(0)
-	MaximumAllowableTagsMeterFilter jerseyMetricsUriTagFilter(MetricsProperties metricsProperties) {
-		String meterNamePrefix = this.observationProperties.getHttp().getServer().getRequests().getName();
-		int maxUriTags = metricsProperties.getWeb().getServer().getMaxUriTags();
-		return new MaximumAllowableTagsMeterFilter(meterNamePrefix, "uri", maxUriTags);
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnClass({ MeterRegistry.class, MetricsProperties.class })
+	@EnableConfigurationProperties(MetricsProperties.class)
+	static class MeterFilterConfiguration {
+
+		@Bean
+		@Order(0)
+		MaximumAllowableTagsMeterFilter jerseyMetricsUriTagFilter(ObservationProperties observationProperties,
+				MetricsProperties metricsProperties) {
+			String meterNamePrefix = observationProperties.getHttp().getServer().getRequests().getName();
+			int maxUriTags = metricsProperties.getWeb().getServer().getMaxUriTags();
+			return new MaximumAllowableTagsMeterFilter(meterNamePrefix, "uri", maxUriTags);
+		}
+
 	}
 
 }
