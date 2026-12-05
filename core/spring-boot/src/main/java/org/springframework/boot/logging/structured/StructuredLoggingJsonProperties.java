@@ -85,10 +85,30 @@ record StructuredLoggingJsonProperties(Set<String> include, Set<String> exclude,
 	 * @param maxThrowableDepth the maximum throwable depth to print
 	 * @param includeCommonFrames whether common frames should be included
 	 * @param includeHashes whether stack trace hashes should be included
+	 * @param frameFilter prefixes of stack trace frames that should be excluded
 	 */
 	record StackTrace(@Nullable String printer, @Nullable Root root, @Nullable Integer maxLength,
 			@Nullable Integer maxThrowableDepth, @Nullable Boolean includeCommonFrames,
-			@Nullable Boolean includeHashes) {
+			@Nullable Boolean includeHashes, Set<String> frameFilter) {
+
+		StackTrace(@Nullable String printer, @Nullable Root root, @Nullable Integer maxLength,
+				@Nullable Integer maxThrowableDepth, @Nullable Boolean includeCommonFrames,
+				@Nullable Boolean includeHashes, @Nullable Set<String> frameFilter) {
+			this.printer = printer;
+			this.root = root;
+			this.maxLength = maxLength;
+			this.maxThrowableDepth = maxThrowableDepth;
+			this.includeCommonFrames = includeCommonFrames;
+			this.includeHashes = includeHashes;
+			this.frameFilter = (frameFilter != null) ? frameFilter : Collections.emptySet();
+		}
+
+		StackTrace(@Nullable String printer, @Nullable Root root, @Nullable Integer maxLength,
+				@Nullable Integer maxThrowableDepth, @Nullable Boolean includeCommonFrames,
+				@Nullable Boolean includeHashes) {
+			this(printer, root, maxLength, maxThrowableDepth, includeCommonFrames, includeHashes,
+					Collections.emptySet());
+		}
 
 		@Nullable StackTracePrinter createPrinter(Environment environment) {
 			String name = sanitizePrinter();
@@ -120,7 +140,7 @@ record StructuredLoggingJsonProperties(Set<String> include, Set<String> exclude,
 
 		private boolean hasAnyOtherProperty() {
 			return Stream.of(root(), maxLength(), maxThrowableDepth(), includeCommonFrames(), includeHashes())
-				.anyMatch(Objects::nonNull);
+				.anyMatch(Objects::nonNull) || (this.frameFilter != null && !this.frameFilter.isEmpty());
 		}
 
 		private StandardStackTracePrinter createStandardPrinter() {
@@ -133,7 +153,31 @@ record StructuredLoggingJsonProperties(Set<String> include, Set<String> exclude,
 			printer = map.from(this::includeCommonFrames)
 				.to(printer, apply(StandardStackTracePrinter::withCommonFrames));
 			printer = map.from(this::includeHashes).to(printer, apply(StandardStackTracePrinter::withHashes));
+			printer = applyFrameFilter(printer);
 			return printer;
+		}
+
+		private StandardStackTracePrinter applyFrameFilter(StandardStackTracePrinter printer) {
+			StandardStackTracePrinter result = printer;
+			Set<String> filter = this.frameFilter;
+			if (filter != null) {
+				for (String prefix : filter) {
+					if (prefix != null && !prefix.isEmpty()) {
+						result = result.withFrameFilter((index, element) -> !matchesFramePrefix(element, prefix));
+					}
+				}
+			}
+			return result;
+		}
+
+		private boolean matchesFramePrefix(StackTraceElement element, String prefix) {
+			String className = element.getClassName();
+			String signature = className + "." + element.getMethodName();
+			return matchesPrefix(className, prefix) || matchesPrefix(signature, prefix);
+		}
+
+		private boolean matchesPrefix(String value, String prefix) {
+			return value.equals(prefix) || value.startsWith(prefix + ".") || value.startsWith(prefix + "$");
 		}
 
 		private BiFunction<StandardStackTracePrinter, Boolean, StandardStackTracePrinter> apply(

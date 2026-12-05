@@ -354,6 +354,11 @@
       "description": "Whether common frames should be included."
     },
     {
+      "name": "logging.structured.json.stacktrace.frame-filter",
+      "type": "java.util.Set<java.lang.String>",
+      "description": "Prefixes of stack trace frames to exclude. A prefix can match a package, class, or fully-qualified method name."
+    },
+    {
       "name": "logging.structured.json.stacktrace.include-hashes",
       "type": "java.lang.Boolean",
       "description": "Whether stack trace hashes should be included."
