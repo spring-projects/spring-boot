@@ -132,17 +132,17 @@ spring:
     url: "jdbc:mysql://localhost/first"
     username: "dbuser"
     password: "dbpass"
-    configuration:
+    hikari:
       maximum-pool-size: 30
 app:
   datasource:
-    url: "jdbc:mysql://localhost/second"
+    jdbc-url: "jdbc:mysql://localhost/second"
     username: "dbuser"
     password: "dbpass"
-    max-total: 30
+    maximum-pool-size: 30
 ----
 
-More advanced, implementation-specific, configuration of the auto-configured javadoc:javax.sql.DataSource[] is available through the `spring.datasource.configuration.*` properties.
+More advanced, implementation-specific, configuration of the auto-configured javadoc:javax.sql.DataSource[] is available through the `spring.datasource.hikari.*` properties.
 You can apply the same concept to the additional javadoc:javax.sql.DataSource[] as well, as shown in the following example:
 
 include-code::MyCompleteAdditionalDataSourceConfiguration[]
