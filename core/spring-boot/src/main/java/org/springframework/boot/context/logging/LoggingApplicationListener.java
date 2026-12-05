@@ -20,6 +20,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent;
 import org.springframework.boot.context.event.ApplicationFailedEvent;
 import org.springframework.boot.context.event.ApplicationPreparedEvent;
+import org.springframework.boot.context.event.ApplicationShutdownEvent;
 import org.springframework.boot.context.event.ApplicationStartingEvent;
 import org.springframework.boot.context.properties.bind.Bindable;
 import org.springframework.boot.context.properties.bind.Binder;
@@ -36,7 +37,6 @@ import org.springframework.context.ApplicationEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.SmartLifecycle;
-import org.springframework.context.event.ContextClosedEvent;
 import org.springframework.context.event.GenericApplicationListener;
 import org.springframework.core.Ordered;
 import org.springframework.core.ResolvableType;
@@ -78,6 +78,7 @@ import org.springframework.util.StringUtils;
  * @author Andy Wilkinson
  * @author Madhura Bhave
  * @author HaiTao Zhang
+ * @author Michal Domagala
  * @since 2.0.0
  * @see LoggingSystem#get(ClassLoader)
  */
@@ -162,7 +163,7 @@ public class LoggingApplicationListener implements GenericApplicationListener {
 	}
 
 	private static final Class<?>[] EVENT_TYPES = { ApplicationStartingEvent.class,
-			ApplicationEnvironmentPreparedEvent.class, ApplicationPreparedEvent.class, ContextClosedEvent.class,
+			ApplicationEnvironmentPreparedEvent.class, ApplicationPreparedEvent.class, ApplicationShutdownEvent.class,
 			ApplicationFailedEvent.class };
 
 	private static final Class<?>[] SOURCE_TYPES = { SpringApplication.class, ApplicationContext.class };
@@ -215,8 +216,8 @@ public class LoggingApplicationListener implements GenericApplicationListener {
 		else if (event instanceof ApplicationPreparedEvent preparedEvent) {
 			onApplicationPreparedEvent(preparedEvent);
 		}
-		else if (event instanceof ContextClosedEvent contextClosedEvent) {
-			onContextClosedEvent(contextClosedEvent);
+		else if (event instanceof ApplicationShutdownEvent shutdownEvent) {
+			onApplicationShutdownEvent(shutdownEvent);
 		}
 		else if (event instanceof ApplicationFailedEvent) {
 			onApplicationFailedEvent();
@@ -254,9 +255,9 @@ public class LoggingApplicationListener implements GenericApplicationListener {
 		}
 	}
 
-	private void onContextClosedEvent(ContextClosedEvent event) {
+	private void onApplicationShutdownEvent(ApplicationShutdownEvent event) {
 		ApplicationContext applicationContext = event.getApplicationContext();
-		if (applicationContext.getParent() != null || applicationContext.containsBean(LOGGING_LIFECYCLE_BEAN_NAME)) {
+		if (applicationContext.containsBean(LOGGING_LIFECYCLE_BEAN_NAME)) {
 			return;
 		}
 		cleanupLoggingSystem();

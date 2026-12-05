@@ -41,6 +41,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.bootstrap.DefaultBootstrapContext;
 import org.springframework.boot.context.event.ApplicationFailedEvent;
+import org.springframework.boot.context.event.ApplicationShutdownEvent;
 import org.springframework.boot.context.event.ApplicationStartingEvent;
 import org.springframework.boot.context.properties.bind.BindException;
 import org.springframework.boot.context.properties.source.ConfigurationPropertySources;
@@ -65,7 +66,6 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.event.ContextClosedEvent;
 import org.springframework.context.event.SimpleApplicationEventMulticaster;
 import org.springframework.context.support.GenericApplicationContext;
 import org.springframework.core.env.ConfigurableEnvironment;
@@ -88,6 +88,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
  * @author Fahim Farook
  * @author Eddú Meléndez
  * @author Jonatan Ivanov
+ * @author Michal Domagala
  */
 @ExtendWith(OutputCaptureExtension.class)
 @ClassPathExclusions("log4j*.jar")
@@ -399,7 +400,7 @@ class LoggingApplicationListenerTests {
 	@Test
 	void bridgeHandlerLifecycle() {
 		assertThat(bridgeHandlerInstalled()).isTrue();
-		multicastEvent(new ContextClosedEvent(this.context));
+		multicastEvent(new ApplicationShutdownEvent(this.context));
 		assertThat(bridgeHandlerInstalled()).isFalse();
 	}
 
@@ -459,25 +460,8 @@ class LoggingApplicationListenerTests {
 				"loggingSystem");
 		assertThat(loggingSystem).isNotNull();
 		assertThat(loggingSystem.cleanedUp).isFalse();
-		multicastEvent(new ContextClosedEvent(this.context));
+		multicastEvent(new ApplicationShutdownEvent(this.context));
 		assertThat(loggingSystem.cleanedUp).isTrue();
-	}
-
-	@Test
-	void closingChildContextDoesNotCleanUpLoggingSystem() {
-		System.setProperty(LoggingSystem.SYSTEM_PROPERTY, TestCleanupLoggingSystem.class.getName());
-		multicastEvent(new ApplicationStartingEvent(this.bootstrapContext, this.springApplication, new String[0]));
-		TestCleanupLoggingSystem loggingSystem = (TestCleanupLoggingSystem) ReflectionTestUtils.getField(this.listener,
-				"loggingSystem");
-		assertThat(loggingSystem).isNotNull();
-		assertThat(loggingSystem.cleanedUp).isFalse();
-		GenericApplicationContext childContext = new GenericApplicationContext();
-		childContext.setParent(this.context);
-		multicastEvent(new ContextClosedEvent(childContext));
-		assertThat(loggingSystem.cleanedUp).isFalse();
-		multicastEvent(new ContextClosedEvent(this.context));
-		assertThat(loggingSystem.cleanedUp).isTrue();
-		childContext.close();
 	}
 
 	@Test
