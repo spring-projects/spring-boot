@@ -14,8 +14,13 @@ import io.netty.channel.ChannelOption;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import reactor.netty.http.Http2SslContextSpec;
+import reactor.netty.http.HttpProtocol;
 import reactor.netty.http.client.HttpClient;
+import reactor.netty.tcp.SslProvider;
 
+import org.springframework.boot.ssl.SslBundle;
+import org.springframework.boot.ssl.SslStoreBundle;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.ReactorClientHttpRequestFactory;
 import org.springframework.http.client.ReactorResourceFactory;
@@ -125,6 +130,36 @@ class ReactorClientHttpRequestFactoryBuilderTests
 	void throwsWhenCookieHandlingEnabled() {
 		assertThatIllegalArgumentException().isThrownBy(() -> ClientHttpRequestFactoryBuilder.reactor()
 			.build(HttpClientSettings.defaults().withCookieHandling(HttpCookieHandling.ENABLE)));
+	}
+
+	@Test
+	void sslBundleWithHttp2ProtocolNegotiatesAlpn() {
+		HttpClient httpClient = new ReactorHttpClientBuilder()
+			.withHttpClientCustomizer((client) -> client.protocol(HttpProtocol.H2, HttpProtocol.HTTP11))
+			.build(HttpClientSettings.defaults().withSslBundle(SslBundle.of(SslStoreBundle.NONE)));
+		assertThat(alpnProtocols(httpClient)).containsExactly("h2", "http/1.1");
+	}
+
+	@Test
+	void sslBundleWithoutHttp2ProtocolDoesNotNegotiateAlpn() {
+		HttpClient httpClient = new ReactorHttpClientBuilder()
+			.build(HttpClientSettings.defaults().withSslBundle(SslBundle.of(SslStoreBundle.NONE)));
+		assertThat(alpnProtocols(httpClient)).isEmpty();
+	}
+
+	@Test
+	void sslConfiguredByCustomizerIsNotReplacedByBundle() {
+		HttpClient httpClient = new ReactorHttpClientBuilder()
+			.withHttpClientCustomizer(
+					(client) -> client.secure((spec) -> spec.sslContext(Http2SslContextSpec.forClient())))
+			.build(HttpClientSettings.defaults().withSslBundle(SslBundle.of(SslStoreBundle.NONE)));
+		assertThat(alpnProtocols(httpClient)).containsExactly("h2", "http/1.1");
+	}
+
+	private List<String> alpnProtocols(HttpClient httpClient) {
+		SslProvider sslProvider = httpClient.configuration().sslProvider();
+		assertThat(sslProvider).isNotNull();
+		return sslProvider.getSslContext().applicationProtocolNegotiator().protocols();
 	}
 
 	@Override
