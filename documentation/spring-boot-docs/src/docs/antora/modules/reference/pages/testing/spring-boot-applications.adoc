@@ -75,6 +75,35 @@ Therefore, as long as your tests share the same configuration (no matter how it 
 
 
 
+[[testing.spring-boot-applications.test-hierarchies]]
+== Using `@SpringBootTest` in Test Hierarchies
+
+When javadoc:org.springframework.boot.test.context.SpringBootTest[format=annotation] is declared on a superclass or enclosing class, only the declaration closest to the test class is used.
+Its `classes`, `properties`, `args`, and `webEnvironment` attributes are not merged with declarations on superclasses or enclosing classes.
+
+Classes declared through javadoc:org.springframework.boot.test.context.SpringBootTest[format=annotation] are loaded before classes declared through javadoc:org.springframework.test.context.ContextConfiguration[format=annotation].
+The latter is inherited from superclasses and enclosing classes as usual.
+
+[source,java]
+----
+@SpringBootTest(classes = App.class)
+@ContextConfiguration(classes = BaseConfig.class)
+class BaseTests {
+}
+
+@SpringBootTest(classes = OtherApp.class)
+@ContextConfiguration(classes = SubConfig.class)
+class SubTests extends BaseTests {
+}
+----
+
+In this example, `SubTests` loads `OtherApp`, `BaseConfig`, and `SubConfig`.
+It does not inherit `App` from `BaseTests`.
+
+If classes are declared through javadoc:org.springframework.boot.test.context.SpringBootTest[format=annotation], static nested javadoc:org.springframework.context.annotation.Configuration[format=annotation] classes are not detected as the default configuration.
+
+A javadoc:org.springframework.test.context.NestedTestConfiguration[format=annotation] `OVERRIDE` declaration on a `@Nested` test class also prevents it from inheriting javadoc:org.springframework.boot.test.context.SpringBootTest[format=annotation] from its enclosing class.
+
 [[testing.spring-boot-applications.using-main]]
 == Using the Test Configuration Main Method
 
