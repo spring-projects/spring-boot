@@ -5,7 +5,6 @@
 package org.springframework.boot.build;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -99,8 +98,8 @@ import org.springframework.util.StringUtils;
  * <li>Enable {@code unchecked}, {@code deprecation}, {@code rawtypes}, and
  * {@code varargs} warnings
  * </ul>
- * <li>{@link Jar} tasks are configured to produce jars with LICENSE.txt and NOTICE.txt
- * files and the following manifest entries:
+ * <li>{@link Jar} tasks are configured to produce jars with LICENSE and NOTICE files and
+ * the following manifest entries:
  * <ul>
  * <li>{@code Automatic-Module-Name}
  * <li>{@code Build-Jdk-Spec}
@@ -145,13 +144,14 @@ class JavaConventions {
 
 	void apply(Project project) {
 		project.getPlugins().withType(JavaBasePlugin.class, (java) -> {
+			TaskProvider<LegalResources> legalResource = configureLegalResources(project);
 			project.getPlugins().apply(TestFailuresPlugin.class);
 			project.getPlugins().apply(ArchitecturePlugin.class);
 			configureSpringJavaFormat(project);
 			configureJavaConventions(project);
 			configureJavadocConventions(project);
 			configureTestConventions(project);
-			configureJarManifestConventions(project);
+			configureJarManifestConventions(project, legalResource);
 			configureDependencyManagement(project);
 			configureToolchain(project);
 			configureProhibitedDependencyChecks(project);
@@ -161,18 +161,15 @@ class JavaConventions {
 		});
 	}
 
-	private void configureJarManifestConventions(Project project) {
+	private TaskProvider<LegalResources> configureLegalResources(Project project) {
 		BuildType buildType = BuildProperties.get(project).buildType();
-		String license = (buildType == BuildType.OPEN_SOURCE) ? "Apache License, Version 2.0"
-				: "Broadcom Foundation License";
-		TaskProvider<ExtractResources> extractLegalResources = project.getTasks()
-			.register("extractLegalResources", ExtractResources.class, (task) -> {
-				task.getPackageName().set("org.springframework.boot.build.legal");
-				task.getDestinationDirectory().set(project.getLayout().getBuildDirectory().dir("legal"));
-				task.getResourceNames().set(Arrays.asList("LICENSE.txt", "NOTICE.txt"));
-				task.getProperties().put("version", project.getVersion().toString());
-				task.getProperties().put("license", license);
-			});
+		return project.getTasks().register("legalResources", LegalResources.class, (task) -> {
+			task.getBuildType().set(buildType);
+			task.getDestinationDirectory().set(project.getLayout().getBuildDirectory().dir("legal"));
+		});
+	}
+
+	private void configureJarManifestConventions(Project project, TaskProvider<LegalResources> legalResource) {
 		SourceSetContainer sourceSets = project.getExtensions().getByType(SourceSetContainer.class);
 		Set<String> sourceJarTaskNames = sourceSets.stream()
 			.map(SourceSet::getSourcesJarTaskName)
@@ -181,7 +178,7 @@ class JavaConventions {
 			.map(SourceSet::getJavadocJarTaskName)
 			.collect(Collectors.toSet());
 		project.getTasks().withType(Jar.class, (jar) -> project.afterEvaluate((evaluated) -> {
-			jar.metaInf((metaInf) -> metaInf.from(extractLegalResources));
+			jar.metaInf((metaInf) -> metaInf.from(legalResource));
 			jar.manifest((manifest) -> {
 				Map<String, Object> attributes = new TreeMap<>();
 				attributes.put("Automatic-Module-Name", project.getName().replace("-", "."));
