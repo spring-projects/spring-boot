@@ -1716,7 +1716,7 @@ bom {
 			}
 		}
 	}
-	library("Micrometer Tracing", "1.7.3") {
+	library("Micrometer Tracing", "1.7.4-SNAPSHOT") {
 		firstParty()
 		group("io.micrometer") {
 			bom("micrometer-tracing-bom")
