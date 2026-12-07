@@ -1587,7 +1587,7 @@ bom {
 			releaseNotes("https://github.com/apache/maven-war-plugin/releases/tag/maven-war-plugin-{version}")
 		}
 	}
-	library("Micrometer", "1.16.10-INTERNAL-SNAPSHOT") {
+	library("Micrometer", "1.16.10") {
 		firstParty()
 		group("io.micrometer") {
 			modules = [
