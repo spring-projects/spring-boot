@@ -2516,7 +2516,7 @@ bom {
 			releaseNotes("https://github.com/spring-projects/spring-amqp/releases/tag/v{version}")
 		}
 	}
-	library("Spring Batch", "6.0.6") {
+	library("Spring Batch", "6.0.7-SNAPSHOT") {
 		firstParty()
 		group("org.springframework.batch") {
 			bom("spring-batch-bom")
