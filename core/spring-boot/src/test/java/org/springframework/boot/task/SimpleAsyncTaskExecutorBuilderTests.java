@@ -7,7 +7,9 @@ package org.springframework.boot.task;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.Set;
+import java.util.function.Consumer;
 
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledForJreRange;
 import org.junit.jupiter.api.condition.JRE;
@@ -15,6 +17,7 @@ import org.junit.jupiter.api.condition.JRE;
 import org.springframework.boot.testsupport.assertj.SimpleAsyncTaskExecutorAssert;
 import org.springframework.core.task.SimpleAsyncTaskExecutor;
 import org.springframework.core.task.TaskDecorator;
+import org.springframework.util.ConcurrencyThrottleSupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
@@ -56,7 +59,8 @@ class SimpleAsyncTaskExecutorBuilderTests {
 	@Test
 	void rejectTasksWhenLimitReachedShouldApply() {
 		SimpleAsyncTaskExecutor executor = this.builder.rejectTasksWhenLimitReached(true).build();
-		assertThat(executor).extracting("rejectTasksWhenLimitReached").isEqualTo(true);
+		assertConcurrencyThrottle(executor, (concurrencyThrottle) -> assertThat(concurrencyThrottle)
+			.hasFieldOrPropertyWithValue("concurrencyAccessTimeout", 0L));
 	}
 
 	@Test
@@ -154,6 +158,13 @@ class SimpleAsyncTaskExecutorBuilderTests {
 	void taskTerminationTimeoutShouldApply() {
 		SimpleAsyncTaskExecutor executor = this.builder.taskTerminationTimeout(Duration.ofSeconds(1)).build();
 		assertThat(executor).extracting("taskTerminationTimeout").isEqualTo(1000L);
+	}
+
+	private void assertConcurrencyThrottle(SimpleAsyncTaskExecutor executor,
+			Consumer<ConcurrencyThrottleSupport> assertions) {
+		assertThat(executor).extracting("concurrencyThrottle")
+			.asInstanceOf(InstanceOfAssertFactories.type(ConcurrencyThrottleSupport.class))
+			.satisfies(assertions);
 	}
 
 }

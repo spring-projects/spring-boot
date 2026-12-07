@@ -52,6 +52,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
+import org.springframework.util.ConcurrencyThrottleSupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -90,7 +91,8 @@ class TaskExecutionAutoConfigurationTests {
 					"spring.task.execution.shutdown.await-termination-period=30s")
 			.run(assertSimpleAsyncTaskExecutor((taskExecutor) -> {
 				assertThat(taskExecutor).hasFieldOrPropertyWithValue("cancelRemainingTasksOnClose", true);
-				assertThat(taskExecutor).hasFieldOrPropertyWithValue("rejectTasksWhenLimitReached", true);
+				assertConcurrencyThrottle(taskExecutor, (concurrencyThrottle) -> assertThat(concurrencyThrottle)
+					.hasFieldOrPropertyWithValue("concurrencyAccessTimeout", 0L));
 				assertThat(taskExecutor.getConcurrencyLimit()).isEqualTo(1);
 				assertThat(taskExecutor.getThreadNamePrefix()).isEqualTo("mytest-");
 				assertThat(taskExecutor).hasFieldOrPropertyWithValue("taskTerminationTimeout", 30000L);
@@ -598,6 +600,13 @@ class TaskExecutionAutoConfigurationTests {
 			SimpleAsyncTaskExecutorBuilder builder = context.getBean(SimpleAsyncTaskExecutorBuilder.class);
 			taskExecutor.accept(builder.build());
 		};
+	}
+
+	private void assertConcurrencyThrottle(SimpleAsyncTaskExecutor executor,
+			Consumer<ConcurrencyThrottleSupport> assertions) {
+		assertThat(executor).extracting("concurrencyThrottle")
+			.asInstanceOf(InstanceOfAssertFactories.type(ConcurrencyThrottleSupport.class))
+			.satisfies(assertions);
 	}
 
 	private String virtualThreadName(SimpleAsyncTaskExecutor taskExecutor) throws InterruptedException {
