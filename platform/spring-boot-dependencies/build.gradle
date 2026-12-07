@@ -2906,7 +2906,7 @@ bom {
 			releaseNotes("https://github.com/spring-projects/spring-kafka/releases/tag/v{version}")
 		}
 	}
-	library("Spring LDAP", "4.2.0") {
+	library("Spring LDAP", "4.2.1-SNAPSHOT") {
 		firstParty()
 		group("org.springframework.ldap") {
 			modules = [
