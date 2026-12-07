@@ -2078,7 +2078,7 @@ bom {
 			]
 		}
 	}
-	library("Reactor Bom", "2025.0.9") {
+	library("Reactor Bom", "2025.0.10-SNAPSHOT") {
 		firstParty()
 		calendarName = "Reactor"
 		group("io.projectreactor") {
