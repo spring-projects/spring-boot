@@ -1627,7 +1627,7 @@ bom {
 			}
 		}
 	}
-	library("Micrometer Tracing", "1.6.9") {
+	library("Micrometer Tracing", "1.6.10-SNAPSHOT") {
 		firstParty()
 		alignWith {
 			dependencyManagementDeclaredIn("io.micrometer:micrometer-tracing-bom") {
