@@ -2975,7 +2975,7 @@ bom {
 			releaseNotes("https://github.com/spring-projects/spring-session/releases/tag/{version}")
 		}
 	}
-	library("Spring WS", "5.0.5-SNAPSHOT") {
+	library("Spring WS", "5.0.5") {
 		firstParty()
 		group("org.springframework.ws") {
 			bom("spring-ws-bom")
