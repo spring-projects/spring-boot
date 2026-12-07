@@ -2824,7 +2824,7 @@ bom {
 			releaseNotes("https://github.com/spring-projects/spring-framework/releases/tag/v{version}")
 		}
 	}
-	library("Spring GraphQL", "2.1.1-SNAPSHOT") {
+	library("Spring GraphQL", "2.1.1") {
 		firstParty()
 		group("org.springframework.graphql") {
 			modules = [
