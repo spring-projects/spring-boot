@@ -6,10 +6,13 @@
 package org.springframework.boot.build.bom.bomr;
 
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
@@ -39,6 +42,9 @@ class MoveToSnapshotsTests {
 
 	private static final BiFunction<Library, DependencyVersion, VersionOption> ACCEPT_ALL = (library,
 			version) -> new VersionOption.ResolvedVersionOption(version, Collections.emptyList());
+
+	private static final Function<Library, Collection<DependencyVersion>> RELEASE_TRAIN = (
+			library) -> Stream.of("7.0.12", "7.0.12.1", "7.1.1", "7.1.1.1").map(DependencyVersion::parse).toList();
 
 	@Test
 	void commercialSnapshotOfScheduledEnterpriseReleaseUpgradesToRelease() {
@@ -105,15 +111,48 @@ class MoveToSnapshotsTests {
 	@Test
 	void versionRejectedByDelegateIsIgnored() {
 		Library library = library("Spring Framework", "6.1.24");
-		BiFunction<Library, DependencyVersion, VersionOption> resolver = MoveToSnapshots
-			.createVersionOptionResolver((candidate, version) -> null, scheduledReleases(BuildType.COMMERCIAL), END);
+		BiFunction<Library, DependencyVersion, VersionOption> resolver = MoveToSnapshots.createVersionOptionResolver(
+				(candidate, version) -> null,
+				MoveToSnapshots.scheduledReleases(scheduledReleases(BuildType.COMMERCIAL)), "test");
 		assertThat(resolver.apply(library, DependencyVersion.parse("6.1.25-SNAPSHOT"))).isNull();
 	}
 
+	@Test
+	void snapshotOfReleaseInReleaseTrainUpgradesToRelease() {
+		Upgrade upgrade = resolveUpgrade(RELEASE_TRAIN, "Spring Framework", "7.0.11", "7.0.12-SNAPSHOT");
+		assertThat(upgrade).isNotNull();
+		assertThat(upgrade.to().getNameAndVersion()).isEqualTo("Spring Framework 7.0.12-SNAPSHOT");
+		assertThat(upgrade.toRelease().getNameAndVersion()).isEqualTo("Spring Framework 7.0.12");
+	}
+
+	@Test
+	void snapshotOfHotfixReleaseInReleaseTrainUpgradesToRelease() {
+		Upgrade upgrade = resolveUpgrade(RELEASE_TRAIN, "Spring Framework", "7.0.12", "7.0.12.1-SNAPSHOT");
+		assertThat(upgrade).isNotNull();
+		assertThat(upgrade.to().getNameAndVersion()).isEqualTo("Spring Framework 7.0.12.1-SNAPSHOT");
+		assertThat(upgrade.toRelease().getNameAndVersion()).isEqualTo("Spring Framework 7.0.12.1");
+	}
+
+	@Test
+	void snapshotOfReleaseNotInReleaseTrainIsIgnored() {
+		assertThat(resolveUpgrade(RELEASE_TRAIN, "Spring Framework", "7.0.12", "7.0.13-SNAPSHOT")).isNull();
+	}
+
+	@Test
+	void snapshotOfHotfixReleaseNotInReleaseTrainIsIgnored() {
+		assertThat(resolveUpgrade(RELEASE_TRAIN, "Spring Framework", "7.0.12", "7.0.12.2-SNAPSHOT")).isNull();
+	}
+
 	private Upgrade resolveUpgrade(BuildType buildType, String name, String version, String candidate) {
+		return resolveUpgrade(MoveToSnapshots.scheduledReleases(scheduledReleases(buildType)), name, version,
+				candidate);
+	}
+
+	private Upgrade resolveUpgrade(Function<Library, Collection<DependencyVersion>> upcomingReleases, String name,
+			String version, String candidate) {
 		Library library = library(name, version);
 		BiFunction<Library, DependencyVersion, VersionOption> resolver = MoveToSnapshots
-			.createVersionOptionResolver(ACCEPT_ALL, scheduledReleases(buildType), END);
+			.createVersionOptionResolver(ACCEPT_ALL, upcomingReleases, "test");
 		VersionOption versionOption = resolver.apply(library, DependencyVersion.parse(candidate));
 		if (versionOption == null) {
 			return null;
