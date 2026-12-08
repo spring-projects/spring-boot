@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 
 import org.gradle.api.DefaultTask;
 import org.gradle.api.Task;
@@ -38,23 +37,21 @@ public abstract class LegalResources extends DefaultTask {
 	void extractResources() throws IOException {
 		Path destination = getDestinationDirectory().get().getAsFile().toPath();
 		Path root = getProject().getRootDir().toPath();
-		StandardCopyOption[] copyOptions = { StandardCopyOption.REPLACE_EXISTING };
-		switch (getBuildType().get()) {
-			case OPEN_SOURCE -> {
-				Files.copy(root.resolve("LICENSE"), destination.resolve("LICENSE"), copyOptions);
-				Files.copy(root.resolve("NOTICE"), destination.resolve("NOTICE"), copyOptions);
-			}
-			case COMMERCIAL -> {
-				Path commercialAssets = root.resolve(".build").resolve("commercial");
-				Files.copy(commercialAssets.resolve("foundation-agreement"), destination.resolve("LICENSE"),
-						copyOptions);
-				String notice = Files.readString(root.resolve("NOTICE"), StandardCharsets.UTF_8);
-				String noticePreamble = Files.readString(commercialAssets.resolve("notice-preamble"),
-						StandardCharsets.UTF_8);
-				notice = notice.replaceFirst("(?s)^.*\\(https://spring.io/\\)\\.\n", noticePreamble);
-				Files.writeString(destination.resolve("NOTICE"), notice, StandardCharsets.UTF_8);
-			}
+		String notice = readString(root.resolve("NOTICE"));
+		String license = readString(root.resolve("LICENSE"));
+		if (getBuildType().get() == BuildType.COMMERCIAL) {
+			Path commercialAssets = root.resolve(".build").resolve("commercial");
+			license = readString(commercialAssets.resolve("foundation-agreement"));
+			String noticePreamble = Files.readString(commercialAssets.resolve("notice-preamble"),
+					StandardCharsets.UTF_8);
+			notice = notice.replaceFirst("(?s)^.*\\(https://spring.io/\\)\\.\n", noticePreamble);
 		}
+		Files.writeString(destination.resolve("LICENSE"), license, StandardCharsets.UTF_8);
+		Files.writeString(destination.resolve("NOTICE"), notice, StandardCharsets.UTF_8);
+	}
+
+	private String readString(Path path) throws IOException {
+		return Files.readString(path, StandardCharsets.UTF_8).replaceAll("\r\n", "\n");
 	}
 
 }
