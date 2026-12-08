@@ -1,272 +1,428 @@
 [
     {
         "allDay": true,
-        "start": "2023-09-22",
-        "title": "Spring Modulith 1.0.1",
-        "url": "https://github.com/spring-projects/spring-modulith/milestone/15"
+        "start": "2026-02-10",
+        "title": "Reactor 2024.0.15",
+        "url": "https://github.com/reactor/reactor/milestone/130"
     },
     {
         "allDay": true,
-        "start": "2023-09-22",
-        "title": "Spring Modulith 1.1 M1",
-        "url": "https://github.com/spring-projects/spring-modulith/milestone/16"
+        "start": "2026-02-10",
+        "title": "Reactor 2025.0.3",
+        "url": "https://github.com/reactor/reactor/milestone/131"
     },
     {
         "allDay": true,
-        "start": "2023-09-12",
-        "title": "Reactor 2020.0.36",
-        "url": "https://github.com/reactor/reactor/milestone/51"
+        "start": "2026-02-10",
+        "title": "Reactor 2020.0.50 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/reactor"
     },
     {
         "allDay": true,
-        "start": "2023-09-12",
-        "title": "Reactor 2022.0.11",
-        "url": "https://github.com/reactor/reactor/milestone/52"
+        "start": "2026-02-10",
+        "title": "Reactor 2023.0.23 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/reactor"
     },
     {
         "allDay": true,
-        "start": "2023-09-12",
-        "title": "Reactor 2023.0.0-M3",
-        "url": "https://github.com/reactor/reactor/milestone/53"
+        "start": "2026-02-10",
+        "title": "Reactor Core 3.8.3",
+        "url": "https://github.com/reactor/reactor-core/milestone/239"
     },
     {
         "allDay": true,
-        "start": "2023-09-12",
-        "title": "Reactor Core 3.4.33",
-        "url": "https://github.com/reactor/reactor-core/milestone/158"
+        "start": "2026-02-10",
+        "title": "Reactor Core 3.4.43 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/reactor-core"
     },
     {
         "allDay": true,
-        "start": "2023-09-12",
-        "title": "Reactor Core 3.5.10",
-        "url": "https://github.com/reactor/reactor-core/milestone/159"
+        "start": "2026-02-10",
+        "title": "Reactor Core 3.6.21 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/reactor-core"
     },
     {
         "allDay": true,
-        "start": "2023-09-12",
-        "title": "Reactor Core 3.6.0-M3",
-        "url": "https://github.com/reactor/reactor-core/milestone/160"
+        "start": "2026-02-18",
+        "title": "Spring Batch 5.1.5 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-batch"
     },
     {
         "allDay": true,
-        "start": "2023-09-13",
-        "title": "Sts4 4.20.0.RELEASE",
-        "url": "https://github.com/spring-projects/sts4/milestone/66"
+        "start": "2026-02-17",
+        "title": "Spring Integration 7.1.0-M2",
+        "url": "https://github.com/spring-projects/spring-integration/milestone/383"
     },
     {
         "allDay": true,
-        "start": "2023-09-20",
-        "title": "Spring Batch 5.1.0-M3",
-        "url": "https://github.com/spring-projects/spring-batch/milestone/150"
+        "start": "2026-02-17",
+        "title": "Spring Integration 6.5.7",
+        "url": "https://github.com/spring-projects/spring-integration/milestone/387"
     },
     {
         "allDay": true,
-        "start": "2023-09-19",
-        "title": "Spring Integration 6.2.0-M3",
-        "url": "https://github.com/spring-projects/spring-integration/milestone/306"
+        "start": "2026-02-17",
+        "title": "Spring Integration 6.3.14 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-integration"
     },
     {
         "allDay": true,
-        "start": "2023-09-19",
-        "title": "Spring Integration 5.5.19",
-        "url": "https://github.com/spring-projects/spring-integration/milestone/309"
+        "start": "2026-02-17",
+        "title": "Spring Integration 6.4.11 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-integration"
     },
     {
         "allDay": true,
-        "start": "2023-09-19",
-        "title": "Spring Integration 6.1.3",
-        "url": "https://github.com/spring-projects/spring-integration/milestone/310"
+        "start": "2026-02-17",
+        "title": "Spring Session 4.0.2",
+        "url": "https://github.com/spring-projects/spring-session/milestone/197"
     },
     {
         "allDay": true,
-        "start": "2023-09-15",
-        "title": "Spring Data Release 2023.1.0-M3",
-        "url": "https://github.com/spring-projects/spring-data-release/milestone/30"
+        "start": "2026-02-17",
+        "title": "Spring Session 3.4.8",
+        "url": "https://github.com/spring-projects/spring-session/milestone/198"
     },
     {
         "allDay": true,
-        "start": "2023-09-15",
-        "title": "Spring Data Release 2021.2.16",
-        "url": "https://github.com/spring-projects/spring-data-release/milestone/39"
+        "start": "2026-02-17",
+        "title": "Spring Session 3.5.5",
+        "url": "https://github.com/spring-projects/spring-session/milestone/199"
     },
     {
         "allDay": true,
-        "start": "2023-09-15",
-        "title": "Spring Data Release 2022.0.10",
-        "url": "https://github.com/spring-projects/spring-data-release/milestone/40"
+        "start": "2026-02-17",
+        "title": "Spring Session 4.1.0-M1",
+        "url": "https://github.com/spring-projects/spring-session/milestone/200"
     },
     {
         "allDay": true,
-        "start": "2023-09-15",
-        "title": "Spring Data Release 2023.0.4",
-        "url": "https://github.com/spring-projects/spring-data-release/milestone/41"
+        "start": "2026-02-17",
+        "title": "Spring Session 3.2.10 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-session"
     },
     {
         "allDay": true,
-        "start": "2023-09-19",
-        "title": "Spring Graphql 1.0.5",
-        "url": "https://github.com/spring-projects/spring-graphql/milestone/27"
+        "start": "2026-02-17",
+        "title": "Spring Session 3.3.10 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-session"
     },
     {
         "allDay": true,
-        "start": "2023-09-19",
-        "title": "Spring Graphql 1.1.6",
-        "url": "https://github.com/spring-projects/spring-graphql/milestone/33"
+        "start": "2026-02-13",
+        "title": "Spring Data Release 2026.0.0-M1",
+        "url": "https://github.com/spring-projects/spring-data-release/milestone/121"
     },
     {
         "allDay": true,
-        "start": "2023-09-19",
-        "title": "Spring Graphql 1.2.3",
-        "url": "https://github.com/spring-projects/spring-graphql/milestone/34"
+        "start": "2026-02-13",
+        "title": "Spring Data Release 2025.0.9",
+        "url": "https://github.com/spring-projects/spring-data-release/milestone/124"
     },
     {
         "allDay": true,
-        "start": "2023-09-19",
-        "title": "Spring Authorization Server 1.2.0-M1",
-        "url": "https://github.com/spring-projects/spring-authorization-server/milestone/34"
+        "start": "2026-02-13",
+        "title": "Spring Data Release 2025.1.3",
+        "url": "https://github.com/spring-projects/spring-data-release/milestone/125"
     },
     {
         "allDay": true,
-        "start": "2023-09-18",
-        "title": "Spring Kafka 3.1.0-M1",
-        "url": "https://github.com/spring-projects/spring-kafka/milestone/225"
+        "start": "2026-02-13",
+        "title": "Spring Data Release 2024.0.16 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-data-release"
     },
     {
         "allDay": true,
-        "start": "2023-09-14",
-        "title": "Spring Cloud Dataflow 2.11.0",
-        "url": "https://github.com/spring-cloud/spring-cloud-dataflow/milestone/159"
+        "start": "2026-02-13",
+        "title": "Spring Data Release 2024.1.14 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-data-release"
     },
     {
         "allDay": true,
-        "start": "2023-09-11",
-        "title": "Micrometer 1.9.15",
-        "url": "https://github.com/micrometer-metrics/micrometer/milestone/217"
+        "start": "2026-02-17",
+        "title": "Spring Graphql 1.4.5",
+        "url": "https://github.com/spring-projects/spring-graphql/milestone/74"
     },
     {
         "allDay": true,
-        "start": "2023-09-11",
-        "title": "Micrometer 1.10.11",
-        "url": "https://github.com/micrometer-metrics/micrometer/milestone/218"
+        "start": "2026-02-17",
+        "title": "Spring Graphql 1.3.8 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-graphql"
     },
     {
         "allDay": true,
-        "start": "2023-09-11",
-        "title": "Micrometer 1.11.4",
-        "url": "https://github.com/micrometer-metrics/micrometer/milestone/219"
+        "start": "2026-02-17",
+        "title": "Spring Authorization Server 1.5.6",
+        "url": "https://github.com/spring-projects/spring-authorization-server/milestone/99"
     },
     {
         "allDay": true,
-        "start": "2023-09-11",
-        "title": "Micrometer 1.12.0-M3",
-        "url": "https://github.com/micrometer-metrics/micrometer/milestone/220"
+        "start": "2026-02-17",
+        "title": "Spring Authorization Server 1.2.12 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-authorization-server"
     },
     {
         "allDay": true,
-        "start": "2023-09-11",
-        "title": "Tracing 1.0.10",
-        "url": "https://github.com/micrometer-metrics/tracing/milestone/33"
+        "start": "2026-02-17",
+        "title": "Spring Authorization Server 1.3.10 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-authorization-server"
     },
     {
         "allDay": true,
-        "start": "2023-09-11",
-        "title": "Tracing 1.1.5",
-        "url": "https://github.com/micrometer-metrics/tracing/milestone/34"
+        "start": "2026-02-17",
+        "title": "Spring Grpc 1.1.0-M1",
+        "url": "https://github.com/spring-projects/spring-grpc/milestone/19"
     },
     {
         "allDay": true,
-        "start": "2023-09-26",
-        "title": "Spring Cloud Release 2023.0.0-M2",
-        "url": "https://github.com/spring-cloud/spring-cloud-release/milestone/134"
+        "start": "2026-02-16",
+        "title": "Spring Kafka 4.0.3",
+        "url": "https://github.com/spring-projects/spring-kafka/milestone/285"
     },
     {
         "allDay": true,
-        "start": "2023-09-11",
-        "title": "Context Propagation 1.0.6",
-        "url": "https://github.com/micrometer-metrics/context-propagation/milestone/19"
+        "start": "2026-02-16",
+        "title": "Spring Kafka 4.1.0-M1",
+        "url": "https://github.com/spring-projects/spring-kafka/milestone/287"
     },
     {
         "allDay": true,
-        "start": "2023-09-14",
-        "title": "Spring Ldap 3.2.0-M3",
-        "url": "https://github.com/spring-projects/spring-ldap/milestone/63"
+        "start": "2026-02-09",
+        "title": "Micrometer 1.15.9",
+        "url": "https://github.com/micrometer-metrics/micrometer/milestone/325"
     },
     {
         "allDay": true,
-        "start": "2023-09-21",
-        "title": "Spring Boot 3.2.0-M3",
-        "url": "https://github.com/spring-projects/spring-boot/milestone/306"
+        "start": "2026-02-09",
+        "title": "Micrometer 1.16.3",
+        "url": "https://github.com/micrometer-metrics/micrometer/milestone/326"
     },
     {
         "allDay": true,
-        "start": "2023-09-21",
-        "title": "Spring Boot 2.7.16",
-        "url": "https://github.com/spring-projects/spring-boot/milestone/315"
+        "start": "2026-02-09",
+        "title": "Micrometer 1.17.0-M2",
+        "url": "https://github.com/micrometer-metrics/micrometer/milestone/328"
     },
     {
         "allDay": true,
-        "start": "2023-09-21",
-        "title": "Spring Boot 3.0.11",
-        "url": "https://github.com/spring-projects/spring-boot/milestone/316"
+        "start": "2026-02-09",
+        "title": "Micrometer 1.13.18 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/micrometer"
     },
     {
         "allDay": true,
-        "start": "2023-09-21",
-        "title": "Spring Boot 3.1.4",
-        "url": "https://github.com/spring-projects/spring-boot/milestone/317"
+        "start": "2026-02-09",
+        "title": "Micrometer 1.14.15 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/micrometer"
     },
     {
         "allDay": true,
-        "start": "2023-09-14",
-        "title": "Spring Cloud Deployer 2.9.0",
-        "url": "https://github.com/spring-cloud/spring-cloud-deployer/milestone/116"
+        "start": "2026-02-12",
+        "title": "Spring Ldap 3.3.6",
+        "url": "https://github.com/spring-projects/spring-ldap/milestone/109"
     },
     {
         "allDay": true,
-        "start": "2023-09-12",
-        "title": "Reactor Kafka 1.3.21",
-        "url": "https://github.com/reactor/reactor-kafka/milestone/38"
+        "start": "2026-02-12",
+        "title": "Spring Ldap 4.0.2",
+        "url": "https://github.com/spring-projects/spring-ldap/milestone/110"
     },
     {
         "allDay": true,
-        "start": "2023-09-18",
-        "title": "Spring Security 6.2.0-M3",
-        "url": "https://github.com/spring-projects/spring-security/milestone/308"
+        "start": "2026-02-12",
+        "title": "Spring Ldap 4.1.0-M1",
+        "url": "https://github.com/spring-projects/spring-ldap/milestone/111"
     },
     {
         "allDay": true,
-        "start": "2023-09-22",
-        "title": "Stream Applications 4.0.0",
-        "url": "https://github.com/spring-cloud/stream-applications/milestone/7"
+        "start": "2026-02-12",
+        "title": "Spring Ldap 3.2.17 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-ldap"
     },
     {
         "allDay": true,
-        "start": "2023-09-12",
-        "title": "Reactor Netty 1.1.11",
-        "url": "https://github.com/reactor/reactor-netty/milestone/153"
+        "start": "2026-02-17",
+        "title": "Spring Ws 4.0.18 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-ws"
     },
     {
         "allDay": true,
-        "start": "2023-09-12",
-        "title": "Reactor Netty 1.0.36",
-        "url": "https://github.com/reactor/reactor-netty/milestone/154"
+        "start": "2026-02-09",
+        "title": "Micrometer Tracing 1.5.9",
+        "url": "https://github.com/micrometer-metrics/tracing/milestone/130"
     },
     {
         "allDay": true,
-        "start": "2023-09-14",
-        "title": "Spring Framework 6.0.12",
-        "url": "https://github.com/spring-projects/spring-framework/milestone/331"
+        "start": "2026-02-09",
+        "title": "Micrometer Tracing 1.6.3",
+        "url": "https://github.com/micrometer-metrics/tracing/milestone/132"
     },
     {
         "allDay": true,
-        "start": "2023-09-14",
-        "title": "Spring Framework 5.3.30",
-        "url": "https://github.com/spring-projects/spring-framework/milestone/332"
+        "start": "2026-02-09",
+        "title": "Micrometer Tracing 1.7.0-M3",
+        "url": "https://github.com/micrometer-metrics/tracing/milestone/134"
     },
     {
         "allDay": true,
-        "start": "2023-09-14",
-        "title": "Spring Framework 6.1.0-RC1",
-        "url": "https://github.com/spring-projects/spring-framework/milestone/333"
+        "start": "2026-02-09",
+        "title": "Micrometer Tracing 1.3.16 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/micrometer-tracing"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-09",
+        "title": "Micrometer Tracing 1.4.14 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/micrometer-tracing"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-19",
+        "title": "Spring Boot 4.1.0-M2",
+        "url": "https://github.com/spring-projects/spring-boot/milestone/410"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-19",
+        "title": "Spring Boot 3.5.11",
+        "url": "https://github.com/spring-projects/spring-boot/milestone/414"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-19",
+        "title": "Spring Boot 4.0.3",
+        "url": "https://github.com/spring-projects/spring-boot/milestone/415"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-19",
+        "title": "Spring Boot 2.7.31 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-boot"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-19",
+        "title": "Spring Boot 3.3.17 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-boot"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-19",
+        "title": "Spring Boot 3.4.14 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-boot"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-10",
+        "title": "Reactor Pool 1.1.8",
+        "url": "https://github.com/reactor/reactor-pool/milestone/79"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-10",
+        "title": "Reactor Pool 1.2.3",
+        "url": "https://github.com/reactor/reactor-pool/milestone/81"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-16",
+        "title": "Spring Amqp 4.1.0-M2",
+        "url": "https://github.com/spring-projects/spring-amqp/milestone/265"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-13",
+        "title": "Spring Release Actions 0.0.2",
+        "url": "https://github.com/spring-io/spring-release-actions/milestone/2"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-16",
+        "title": "Spring Security 7.0.3",
+        "url": "https://github.com/spring-projects/spring-security/milestone/413"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-16",
+        "title": "Spring Security 7.1.0-M2",
+        "url": "https://github.com/spring-projects/spring-security/milestone/415"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-16",
+        "title": "Spring Security 5.7.21 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-security"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-16",
+        "title": "Spring Security 5.8.23 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-security"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-16",
+        "title": "Spring Security 6.3.14 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-security"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-16",
+        "title": "Spring Security 6.4.14 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-security"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-17",
+        "title": "Spring Pulsar 2.0.3",
+        "url": "https://github.com/spring-projects/spring-pulsar/milestone/68"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-17",
+        "title": "Spring Pulsar 1.2.15",
+        "url": "https://github.com/spring-projects/spring-pulsar/milestone/69"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-10",
+        "title": "Reactor Netty 1.3.3",
+        "url": "https://github.com/reactor/reactor-netty/milestone/222"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-10",
+        "title": "Reactor Netty 1.2.15",
+        "url": "https://github.com/reactor/reactor-netty/milestone/223"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-10",
+        "title": "Reactor Netty 1.0.51 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/reactor-netty"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-10",
+        "title": "Reactor Netty 1.1.35 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/reactor-netty"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-12",
+        "title": "Spring Framework 6.2.16",
+        "url": "https://github.com/spring-projects/spring-framework/milestone/424"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-12",
+        "title": "Spring Framework 7.0.4",
+        "url": "https://github.com/spring-projects/spring-framework/milestone/425"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-12",
+        "title": "Spring Framework 6.1.25 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-framework"
     }
 ]

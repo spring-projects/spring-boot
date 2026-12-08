@@ -12,6 +12,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.boot.build.bom.bomr.ReleaseSchedule.Release;
+import org.springframework.boot.build.properties.BuildType;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -32,20 +33,30 @@ class ReleaseScheduleTests {
 
 	private final MockRestServiceServer server = MockRestServiceServer.bindTo(this.restBuilder).build();
 
-	private final ReleaseSchedule releaseSchedule = new ReleaseSchedule(this.restBuilder.build());
+	@Test
+	void openSourceReleasesBetween() {
+		this.server
+			.expect(requestTo("https://calendar.spring.io/releases?start=2026-02-03T00:00Z&end=2026-02-19T23:59Z"))
+			.andRespond(withSuccess(new ClassPathResource("releases.json"), MediaType.APPLICATION_JSON));
+		Map<String, List<Release>> releases = new ReleaseSchedule(BuildType.OPEN_SOURCE, this.restBuilder.build())
+			.releasesBetween(OffsetDateTime.parse("2026-02-03T00:00Z"), OffsetDateTime.parse("2026-02-19T23:59Z"));
+		assertThat(releases).hasSize(20);
+		assertThat(releases.get("Spring Framework")).hasSize(2);
+		assertThat(releases.get("Spring Boot")).hasSize(3);
+		assertThat(releases.get("spring graphql")).hasSize(1);
+	}
 
 	@Test
-	void releasesBetween() {
+	void commercialReleasesBetween() {
 		this.server
-			.expect(requestTo("https://calendar.spring.io/releases?start=2023-09-01T00:00Z&end=2023-09-21T23:59Z"))
+			.expect(requestTo("https://calendar.spring.io/releases?start=2026-02-03T00:00Z&end=2026-02-19T23:59Z"))
 			.andRespond(withSuccess(new ClassPathResource("releases.json"), MediaType.APPLICATION_JSON));
-		Map<String, List<Release>> releases = this.releaseSchedule
-			.releasesBetween(OffsetDateTime.parse("2023-09-01T00:00Z"), OffsetDateTime.parse("2023-09-21T23:59Z"));
-		assertThat(releases).hasSize(23);
+		Map<String, List<Release>> releases = new ReleaseSchedule(BuildType.COMMERCIAL, this.restBuilder.build())
+			.releasesBetween(OffsetDateTime.parse("2026-02-03T00:00Z"), OffsetDateTime.parse("2026-02-19T23:59Z"));
+		assertThat(releases).hasSize(22);
 		assertThat(releases.get("Spring Framework")).hasSize(3);
-		assertThat(releases.get("Spring Boot")).hasSize(4);
-		assertThat(releases.get("Spring Modulith")).hasSize(1);
-		assertThat(releases.get("spring graphql")).hasSize(3);
+		assertThat(releases.get("Spring Boot")).hasSize(6);
+		assertThat(releases.get("spring graphql")).hasSize(2);
 	}
 
 }

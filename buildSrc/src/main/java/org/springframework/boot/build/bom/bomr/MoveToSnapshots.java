@@ -75,20 +75,27 @@ public abstract class MoveToSnapshots extends UpgradeDependencies {
 
 	@Override
 	protected BiFunction<Library, DependencyVersion, VersionOption> createVersionOptionResolver(Milestone milestone) {
-		return switch (this.buildType) {
-			case OPEN_SOURCE -> createOpenSourceVersionOptionResolver(milestone);
-			case COMMERCIAL -> super.createVersionOptionResolver(milestone);
-		};
-	}
-
-	private BiFunction<Library, DependencyVersion, VersionOption> createOpenSourceVersionOptionResolver(
-			Milestone milestone) {
 		OffsetDateTime releaseDate = (milestone.getDueOn() != null) ? milestone.getDueOn() : releaseTrainDate();
 		Assert.state(releaseDate != null,
 				() -> "No release date available. Schedule the %s milestone or use --release-train to provide a release date"
 					.formatted(milestone.getName()));
-		Map<String, List<Release>> scheduledReleases = getScheduledOpenSourceReleases(releaseDate);
-		BiFunction<Library, DependencyVersion, VersionOption> resolver = super.createVersionOptionResolver(milestone);
+		Map<String, List<Release>> scheduledReleases = getScheduledReleases(releaseDate);
+		return createVersionOptionResolver(super.createVersionOptionResolver(milestone), scheduledReleases,
+				releaseDate);
+	}
+
+	/**
+	 * Create a version option resolver that only accepts snapshots of a release that is
+	 * scheduled, offering a {@link VersionOption.SnapshotVersionOption} so that the
+	 * resulting {@link Upgrade} refers to the scheduled release.
+	 * @param resolver the resolver to delegate to
+	 * @param scheduledReleases the scheduled releases, keyed by calendar name
+	 * @param releaseDate the release date (for logging purposes)
+	 * @return the version option resolver
+	 */
+	static BiFunction<Library, DependencyVersion, VersionOption> createVersionOptionResolver(
+			BiFunction<Library, DependencyVersion, VersionOption> resolver,
+			Map<String, List<Release>> scheduledReleases, OffsetDateTime releaseDate) {
 		return (library, dependencyVersion) -> {
 			VersionOption versionOption = resolver.apply(library, dependencyVersion);
 			if (versionOption != null) {
@@ -118,8 +125,8 @@ public abstract class MoveToSnapshots extends UpgradeDependencies {
 			.getOrNull();
 	}
 
-	private Map<String, List<Release>> getScheduledOpenSourceReleases(OffsetDateTime releaseDate) {
-		ReleaseSchedule releaseSchedule = new ReleaseSchedule();
+	private Map<String, List<Release>> getScheduledReleases(OffsetDateTime releaseDate) {
+		ReleaseSchedule releaseSchedule = new ReleaseSchedule(this.buildType);
 		return releaseSchedule.releasesBetween(OffsetDateTime.now(), releaseDate);
 	}
 
