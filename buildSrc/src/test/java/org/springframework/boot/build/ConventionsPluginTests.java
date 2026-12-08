@@ -211,7 +211,7 @@ class ConventionsPluginTests {
 				(https://spring.io/).
 
 				This product includes the following third-party components, which are
-				""");
+				""".replaceAll("\r\n", "\n"));
 	}
 
 	private void assertThatCommercialLicenseIsPresent(JarFile jar) throws IOException {
@@ -235,7 +235,7 @@ class ConventionsPluginTests {
 				Copyright 2012-present the original author or authors.
 
 				This product includes the following third-party components, which are
-				""");
+				""".replaceAll("\r\n", "\n"));
 	}
 
 	@Test
