@@ -116,6 +116,11 @@ class ArtifactVersionDependencyVersionTests {
 		assertThat(version("1.10.1-M1").isSnapshotFor(version("1.10.1"))).isFalse();
 	}
 
+	@Test
+	void isSnapshotForWhenSnapshotForMultipleComponentsReleaseShouldReturnFalse() {
+		assertThat(version("1.10.2-SNAPSHOT").isSnapshotFor(DependencyVersion.parse("1.10.2.1"))).isFalse();
+	}
+
 	private ArtifactVersionDependencyVersion version(String version) {
 		return ArtifactVersionDependencyVersion.parse(version);
 	}

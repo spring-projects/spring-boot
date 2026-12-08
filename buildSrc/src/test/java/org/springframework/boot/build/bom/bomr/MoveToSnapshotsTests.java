@@ -50,11 +50,33 @@ class MoveToSnapshotsTests {
 	}
 
 	@Test
+	void commercialSnapshotOfScheduledEnterpriseHotfixReleaseUpgradesToRelease() {
+		Upgrade upgrade = resolveUpgrade(BuildType.COMMERCIAL, "Spring Framework", "7.0.3", "7.0.3.1-SNAPSHOT");
+		assertThat(upgrade).isNotNull();
+		assertThat(upgrade.from().getNameAndVersion()).isEqualTo("Spring Framework 7.0.3");
+		assertThat(upgrade.to().getNameAndVersion()).isEqualTo("Spring Framework 7.0.3.1-SNAPSHOT");
+		assertThat(upgrade.toRelease().getNameAndVersion()).isEqualTo("Spring Framework 7.0.3.1");
+	}
+
+	@Test
+	void commercialSnapshotOfUnscheduledEnterpriseHotfixReleaseIsIgnored() {
+		assertThat(resolveUpgrade(BuildType.COMMERCIAL, "Spring Framework", "7.0.4", "7.0.4.1-SNAPSHOT")).isNull();
+	}
+
+	@Test
 	void commercialSnapshotOfScheduledOpenSourceReleaseUpgradesToRelease() {
 		Upgrade upgrade = resolveUpgrade(BuildType.COMMERCIAL, "Spring Framework", "6.2.15", "6.2.16-SNAPSHOT");
 		assertThat(upgrade).isNotNull();
 		assertThat(upgrade.to().getNameAndVersion()).isEqualTo("Spring Framework 6.2.16-SNAPSHOT");
 		assertThat(upgrade.toRelease().getNameAndVersion()).isEqualTo("Spring Framework 6.2.16");
+	}
+
+	@Test
+	void commercialSnapshotOfScheduledOpenSourceReleaseWithScheduledHotfixUpgradesToRelease() {
+		Upgrade upgrade = resolveUpgrade(BuildType.COMMERCIAL, "Spring Framework", "7.0.3.1", "7.0.4-SNAPSHOT");
+		assertThat(upgrade).isNotNull();
+		assertThat(upgrade.to().getNameAndVersion()).isEqualTo("Spring Framework 7.0.4-SNAPSHOT");
+		assertThat(upgrade.toRelease().getNameAndVersion()).isEqualTo("Spring Framework 7.0.4");
 	}
 
 	@Test
@@ -73,6 +95,11 @@ class MoveToSnapshotsTests {
 	@Test
 	void openSourceSnapshotOfScheduledEnterpriseReleaseIsIgnored() {
 		assertThat(resolveUpgrade(BuildType.OPEN_SOURCE, "Spring Framework", "6.1.24", "6.1.25-SNAPSHOT")).isNull();
+	}
+
+	@Test
+	void openSourceSnapshotOfScheduledEnterpriseHotfixReleaseIsIgnored() {
+		assertThat(resolveUpgrade(BuildType.OPEN_SOURCE, "Spring Framework", "7.0.3", "7.0.3.1-SNAPSHOT")).isNull();
 	}
 
 	@Test
