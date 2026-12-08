@@ -5,14 +5,14 @@
 
 package org.springframework.boot.build.bom.bomr;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import javax.inject.Inject;
 
@@ -75,54 +75,63 @@ public abstract class MoveToSnapshots extends UpgradeDependencies {
 
 	@Override
 	protected BiFunction<Library, DependencyVersion, VersionOption> createVersionOptionResolver(Milestone milestone) {
-		OffsetDateTime releaseDate = (milestone.getDueOn() != null) ? milestone.getDueOn() : releaseTrainDate();
-		Assert.state(releaseDate != null,
-				() -> "No release date available. Schedule the %s milestone or use --release-train to provide a release date"
-					.formatted(milestone.getName()));
-		Map<String, List<Release>> scheduledReleases = getScheduledReleases(releaseDate);
-		return createVersionOptionResolver(super.createVersionOptionResolver(milestone), scheduledReleases,
-				releaseDate);
+		BiFunction<Library, DependencyVersion, VersionOption> resolver = super.createVersionOptionResolver(milestone);
+		ReleaseTrain releaseTrain = loadReleaseTrain();
+		if (releaseTrain != null) {
+			return createVersionOptionResolver(resolver, releaseTrain::getVersions,
+					"in release train " + releaseTrain.getName());
+		}
+		OffsetDateTime dueOn = milestone.getDueOn();
+		Assert.state(dueOn != null, () -> "No release date available. Schedule the %s milestone or use --release-train"
+			.formatted(milestone.getName()));
+		return createVersionOptionResolver(resolver, scheduledReleases(getScheduledReleases(dueOn)),
+				"scheduled before " + dueOn);
 	}
 
 	/**
-	 * Create a version option resolver that only accepts snapshots of a release that is
-	 * scheduled, offering a {@link VersionOption.SnapshotVersionOption} so that the
-	 * resulting {@link Upgrade} refers to the scheduled release.
+	 * Create a version option resolver that only accepts snapshots of an upcoming
+	 * release, offering a {@link VersionOption.SnapshotVersionOption} so that the
+	 * resulting {@link Upgrade} refers to that release.
 	 * @param resolver the resolver to delegate to
-	 * @param scheduledReleases the scheduled releases, keyed by calendar name
-	 * @param releaseDate the release date (for logging purposes)
+	 * @param upcomingReleases the upcoming release versions of a library
+	 * @param upcomingReleasesDescription a description of the upcoming releases (for
+	 * logging purposes)
 	 * @return the version option resolver
 	 */
 	static BiFunction<Library, DependencyVersion, VersionOption> createVersionOptionResolver(
 			BiFunction<Library, DependencyVersion, VersionOption> resolver,
-			Map<String, List<Release>> scheduledReleases, OffsetDateTime releaseDate) {
+			Function<Library, Collection<DependencyVersion>> upcomingReleases, String upcomingReleasesDescription) {
 		return (library, dependencyVersion) -> {
 			VersionOption versionOption = resolver.apply(library, dependencyVersion);
 			if (versionOption != null) {
-				List<Release> releases = scheduledReleases.get(library.getCalendarName());
-				if (releases != null) {
-					List<Release> matches = releases.stream()
-						.filter((release) -> dependencyVersion.isSnapshotFor(release.getVersion()))
-						.toList();
-					if (!matches.isEmpty()) {
-						return new VersionOption.SnapshotVersionOption(versionOption.getVersion(),
-								matches.get(0).getVersion());
-					}
+				Optional<DependencyVersion> match = upcomingReleases.apply(library)
+					.stream()
+					.filter(dependencyVersion::isSnapshotFor)
+					.findFirst();
+				if (match.isPresent()) {
+					return new VersionOption.SnapshotVersionOption(versionOption.getVersion(), match.get());
 				}
 				if (logger.isInfoEnabled()) {
-					logger.info("Ignoring {}. No release of {} scheduled before {}", dependencyVersion,
-							library.getName(), releaseDate);
+					logger.info("Ignoring {}. No release of {} {}", dependencyVersion, library.getName(),
+							upcomingReleasesDescription);
 				}
 			}
 			return null;
 		};
 	}
 
-	private OffsetDateTime releaseTrainDate() {
-		return getReleaseTrain()
-			.map((releaseTrain) -> LocalDate.parse(releaseTrain, DateTimeFormatter.ofPattern("yyyy.MM.dd")))
-			.map((date) -> OffsetDateTime.of(date, LocalTime.of(23, 59, 59), ZoneOffset.UTC))
-			.getOrNull();
+	/**
+	 * Return a function that provides the upcoming release versions of a library based on
+	 * the specified scheduled releases.
+	 * @param scheduledReleases the scheduled releases, keyed by calendar name
+	 * @return the upcoming releases function
+	 */
+	static Function<Library, Collection<DependencyVersion>> scheduledReleases(
+			Map<String, List<Release>> scheduledReleases) {
+		return (library) -> scheduledReleases.getOrDefault(library.getCalendarName(), Collections.emptyList())
+			.stream()
+			.map(Release::getVersion)
+			.toList();
 	}
 
 	private Map<String, List<Release>> getScheduledReleases(OffsetDateTime releaseDate) {

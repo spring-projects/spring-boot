@@ -205,6 +205,16 @@ public abstract class UpgradeDependencies extends DefaultTask {
 		return issueLabels;
 	}
 
+	/**
+	 * Load the {@link ReleaseTrain} specified by {@code --release-train}, if any.
+	 * @return the release train or {@code null} if no release train was specified
+	 */
+	protected ReleaseTrain loadReleaseTrain() {
+		String releaseTrain = getReleaseTrain().getOrNull();
+		return (releaseTrain != null) ? new ReleaseTrain(createGitHub("bomr.github.release-train-token"), releaseTrain)
+				: null;
+	}
+
 	protected GitHub createGitHub(String passwordProperty) {
 		Properties bomrProperties = new Properties();
 		try (Reader reader = new FileReader(new File(System.getProperty("user.home"), ".bomr.properties"))) {
