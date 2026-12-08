@@ -50,6 +50,7 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.slf4j.bridge.SLF4JBridgeHandler;
 
+import org.springframework.aot.AotDetector;
 import org.springframework.beans.factory.aot.BeanFactoryInitializationAotContribution;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.boot.convert.ApplicationConversionService;
@@ -1068,6 +1069,59 @@ class LogbackLoggingSystemTests extends AbstractLoggingSystemTests {
 	}
 
 	@Test
+	@WithResource(name = "logging-on-start-appender.xml",
+			content = """
+					<configuration>
+						<appender name="LOGGING" class="org.springframework.boot.logging.logback.LogbackLoggingSystemTests$LoggingOnStartAppender"/>
+						<appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+							<encoder>
+								<pattern>%msg%n</pattern>
+							</encoder>
+						</appender>
+						<root level="INFO">
+							<appender-ref ref="LOGGING"/>
+							<appender-ref ref="CONSOLE"/>
+						</root>
+					</configuration>
+					""")
+	void initializeFromAotGeneratedArtifactsDoesNotCauseUnwantedStatusWarnings(CapturedOutput output) {
+		LogbackLoggingSystem aotLoggingSystem = new LogbackLoggingSystem(getClass().getClassLoader()) {
+
+			@Override
+			SpringBootJoranConfigurator createJoranConfigurator(LoggingInitializationContext initializationContext) {
+				return new SpringBootJoranConfigurator(initializationContext) {
+
+					@Override
+					boolean configureUsingAotGeneratedArtifacts() {
+						try {
+							doConfigure(Thread.currentThread()
+								.getContextClassLoader()
+								.getResource("logging-on-start-appender.xml"));
+							return true;
+						}
+						catch (Exception ex) {
+							throw new RuntimeException(ex);
+						}
+					}
+
+				};
+			}
+
+		};
+		System.setProperty(AotDetector.AOT_ENABLED, "true");
+		try {
+			aotLoggingSystem.beforeInitialize();
+			aotLoggingSystem.initialize(this.initializationContext, null, null);
+			this.logger.info("Hello world");
+		}
+		finally {
+			System.clearProperty(AotDetector.AOT_ENABLED);
+			aotLoggingSystem.cleanUp();
+		}
+		assertThat(output).doesNotContain("No appenders present").doesNotContain("WARN").contains("Hello world");
+	}
+
+	@Test
 	void applicationGroupLoggingToConsoleWhenHasApplicationGroup(CapturedOutput output) {
 		this.environment.setProperty("spring.application.group", "mygroup");
 		initialize(this.initializationContext, null, null);
@@ -1184,6 +1238,20 @@ class LogbackLoggingSystemTests extends AbstractLoggingSystemTests {
 		@Override
 		protected void append(ILoggingEvent eventObject) {
 			throw new RuntimeException("Always Fail Appender");
+		}
+
+	}
+
+	public static final class LoggingOnStartAppender extends AppenderBase<ILoggingEvent> {
+
+		@Override
+		public void start() {
+			super.start();
+			LoggerFactory.getLogger(LoggingOnStartAppender.class).info("Starting appender");
+		}
+
+		@Override
+		protected void append(ILoggingEvent eventObject) {
 		}
 
 	}
