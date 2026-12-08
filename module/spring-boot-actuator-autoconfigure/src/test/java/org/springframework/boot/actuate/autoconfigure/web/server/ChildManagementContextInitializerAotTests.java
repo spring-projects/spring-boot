@@ -5,6 +5,7 @@
 
 package org.springframework.boot.actuate.autoconfigure.web.server;
 
+import java.io.IOException;
 import java.util.function.Consumer;
 
 import org.apache.commons.logging.Log;
@@ -13,7 +14,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.springframework.aot.AotDetector;
+import org.springframework.aot.generate.GeneratedFiles.Kind;
 import org.springframework.aot.test.generate.TestGenerationContext;
+import org.springframework.beans.factory.aot.BeanRegistrationAotProcessor;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.actuate.autoconfigure.endpoint.EndpointAutoConfiguration;
 import org.springframework.boot.actuate.autoconfigure.endpoint.web.WebEndpointAutoConfiguration;
@@ -51,7 +54,7 @@ class ChildManagementContextInitializerAotTests {
 	@Test
 	@CompileWithForkedClassLoader
 	@SuppressWarnings("unchecked")
-	void aotContributedInitializerStartsManagementContext(CapturedOutput output) {
+	void aotContributedInitializerStartsManagementContext(CapturedOutput output) throws IOException {
 		AnnotationConfigServletWebServerApplicationContext context = new AnnotationConfigServletWebServerApplicationContext();
 		context.register(ManagementContextAutoConfiguration.class, WebEndpointAutoConfiguration.class,
 				EndpointAutoConfiguration.class);
@@ -72,7 +75,15 @@ class ChildManagementContextInitializerAotTests {
 			TestPropertyValues.of(AotDetector.AOT_ENABLED + "=true")
 				.applyToSystemProperties(freshApplicationContext::refresh);
 			assertThat(output).satisfies(numberOfOccurrences("WebServer started", 2));
+			assertThat(freshApplicationContext
+				.getBean(TestServletManagementContextConfiguration.class).factoryMethodInvoked).isFalse();
 		});
+		assertThat(generationContext.getGeneratedFiles()
+			.getGeneratedFileContent(Kind.SOURCE,
+					"org/springframework/boot/actuate/autoconfigure/web/server/ManagementContextFactory__BeanDefinitions.java"))
+			.contains("ManagementContextFactory.forAot(WebApplicationType.SERVLET,");
+		assertThat(BeanRegistrationAotProcessor.class.isAssignableFrom(ChildManagementContextInitializer.class))
+			.isFalse();
 	}
 
 	private <T extends CharSequence> Consumer<T> numberOfOccurrences(String substring, int expectedCount) {
@@ -89,8 +100,11 @@ class ChildManagementContextInitializerAotTests {
 	@Configuration(proxyBeanMethods = false)
 	static class TestServletManagementContextConfiguration {
 
+		boolean factoryMethodInvoked;
+
 		@Bean
 		ManagementContextFactory managementContextFactory() {
+			this.factoryMethodInvoked = true;
 			return new ManagementContextFactory(WebApplicationType.SERVLET, LogOnStartServletWebServerFactory.class);
 		}
 
