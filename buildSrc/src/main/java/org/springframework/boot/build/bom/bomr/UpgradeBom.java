@@ -79,9 +79,8 @@ public abstract class UpgradeBom extends UpgradeDependencies {
 
 	@Override
 	protected VersionResolver getVersionResolver() {
-		String releaseTrain = getReleaseTrain().getOrNull();
-		return (releaseTrain != null)
-				? new ReleaseTrainVersionResolver(createGitHub("bomr.github.release-train-token"), releaseTrain)
+		ReleaseTrain releaseTrain = loadReleaseTrain();
+		return (releaseTrain != null) ? (groupId, artifactId, library) -> releaseTrain.getVersions(library)
 				: super.getVersionResolver();
 	}
 

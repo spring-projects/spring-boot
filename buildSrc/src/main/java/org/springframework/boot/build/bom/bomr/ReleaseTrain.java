@@ -22,16 +22,21 @@ import org.springframework.boot.build.bom.bomr.github.GitHub;
 import org.springframework.boot.build.bom.bomr.version.DependencyVersion;
 
 /**
- * A {@link VersionResolver version resolver} that resolves versions from a release train.
+ * The versions of the projects that are part of a release train, retrieved from
+ * <a href="https://github.com/spring-io/release-train">spring-io/release-train</a>.
  *
  * @author Andy Wilkinson
+ * @author Stephane Nicoll
  */
-public class ReleaseTrainVersionResolver implements VersionResolver {
+public class ReleaseTrain {
+
+	private final String name;
 
 	private final Map<String, SortedSet<DependencyVersion>> versions;
 
-	ReleaseTrainVersionResolver(GitHub gitHub, String releaseTrain) {
-		this.versions = parseVersions(getRawVersions(gitHub, releaseTrain));
+	ReleaseTrain(GitHub gitHub, String name) {
+		this.name = name;
+		this.versions = parseVersions(getRawVersions(gitHub, name));
 	}
 
 	private static Map<String, List<String>> getRawVersions(GitHub gitHub, String releaseTrain) {
@@ -51,14 +56,24 @@ public class ReleaseTrainVersionResolver implements VersionResolver {
 		return parsedVersions;
 	}
 
-	@Override
-	public SortedSet<DependencyVersion> resolveVersions(String groupId, String artifactId, Library library) {
+	/**
+	 * Return the name of the release train.
+	 * @return the name
+	 */
+	public String getName() {
+		return this.name;
+	}
+
+	/**
+	 * Return the versions of the specified library that are part of the release train.
+	 * @param library the library
+	 * @return the versions of the library in the release train
+	 */
+	public SortedSet<DependencyVersion> getVersions(Library library) {
 		if (!library.isFirstParty()) {
 			return Collections.emptySortedSet();
 		}
-		SortedSet<DependencyVersion> result = this.versions.getOrDefault(library.getFirstParty().getReleaseTrainId(),
-				Collections.emptySortedSet());
-		return result;
+		return this.versions.getOrDefault(library.getFirstParty().getReleaseTrainId(), Collections.emptySortedSet());
 	}
 
 }
