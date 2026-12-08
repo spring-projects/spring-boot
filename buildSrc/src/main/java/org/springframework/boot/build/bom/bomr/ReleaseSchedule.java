@@ -15,6 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.springframework.boot.build.bom.bomr.version.DependencyVersion;
+import org.springframework.boot.build.properties.BuildType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.LinkedCaseInsensitiveMap;
 import org.springframework.web.client.RestClient;
@@ -27,16 +28,19 @@ import org.springframework.web.client.RestClient;
  */
 class ReleaseSchedule {
 
-	private static final Pattern LIBRARY_AND_VERSION = Pattern.compile("([A-Za-z0-9 ]+) ([0-9A-Za-z.-]+)");
-
 	private final RestClient rest;
 
-	ReleaseSchedule() {
-		this(RestClient.create());
+	private final Pattern libraryAndVersion;
+
+	ReleaseSchedule(BuildType buildType) {
+		this(buildType, RestClient.create());
 	}
 
-	ReleaseSchedule(RestClient rest) {
+	ReleaseSchedule(BuildType buildType, RestClient rest) {
 		this.rest = rest;
+		this.libraryAndVersion = (buildType == BuildType.OPEN_SOURCE)
+				? Pattern.compile("([A-Za-z0-9 ]+) ([0-9A-Za-z.-]+)")
+				: Pattern.compile("([A-Za-z0-9 ]+) ([0-9A-Za-z.-]+)( \\(Enterprise\\))?");
 	}
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
@@ -58,7 +62,7 @@ class ReleaseSchedule {
 	private Release asRelease(Map<String, String> entry) {
 		LocalDate due = LocalDate.parse(entry.get("start"));
 		String title = entry.get("title");
-		Matcher matcher = LIBRARY_AND_VERSION.matcher(title);
+		Matcher matcher = this.libraryAndVersion.matcher(title);
 		if (!matcher.matches()) {
 			return null;
 		}
