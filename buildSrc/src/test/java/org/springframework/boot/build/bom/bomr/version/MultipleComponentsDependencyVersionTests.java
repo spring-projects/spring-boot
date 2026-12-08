@@ -37,6 +37,26 @@ class MultipleComponentsDependencyVersionTests {
 		assertThat(version("21.4.0.0.1").isSameMinor(version("21.5.0.0"))).isFalse();
 	}
 
+	@Test
+	void isSnapshotForWhenSnapshotForReleaseShouldReturnTrue() {
+		assertThat(version("7.0.12.1-SNAPSHOT").isSnapshotFor(version("7.0.12.1"))).isTrue();
+	}
+
+	@Test
+	void isSnapshotForWhenSnapshotForDifferentReleaseShouldReturnFalse() {
+		assertThat(version("7.0.12.1-SNAPSHOT").isSnapshotFor(version("7.0.12.2"))).isFalse();
+	}
+
+	@Test
+	void isSnapshotForWhenSnapshotForThreeComponentsReleaseShouldReturnFalse() {
+		assertThat(version("7.0.12.1-SNAPSHOT").isSnapshotFor(DependencyVersion.parse("7.0.12"))).isFalse();
+	}
+
+	@Test
+	void isSnapshotForWhenNotSnapshotShouldReturnFalse() {
+		assertThat(version("7.0.12.1").isSnapshotFor(version("7.0.12.1"))).isFalse();
+	}
+
 	private MultipleComponentsDependencyVersion version(String version) {
 		return MultipleComponentsDependencyVersion.parse(version);
 	}

@@ -424,5 +424,11 @@
         "start": "2026-02-12",
         "title": "Spring Framework 6.1.25 (Enterprise)",
         "url": "https://enterprise.spring.io/projects/spring-framework"
+    },
+    {
+        "allDay": true,
+        "start": "2026-02-12",
+        "title": "Spring Framework 7.0.3.1 (Enterprise)",
+        "url": "https://enterprise.spring.io/projects/spring-framework"
     }
 ]
