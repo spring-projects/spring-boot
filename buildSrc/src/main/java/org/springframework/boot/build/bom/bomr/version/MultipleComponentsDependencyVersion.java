@@ -19,11 +19,24 @@ import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
  */
 final class MultipleComponentsDependencyVersion extends ArtifactVersionDependencyVersion {
 
+	private static final String SNAPSHOT_SUFFIX = "-SNAPSHOT";
+
 	private final String original;
 
 	private MultipleComponentsDependencyVersion(ArtifactVersion artifactVersion, String original) {
 		super(artifactVersion, new ComparableVersion(original));
 		this.original = original;
+	}
+
+	@Override
+	protected boolean isSnapshot() {
+		return this.original.endsWith(SNAPSHOT_SUFFIX);
+	}
+
+	@Override
+	protected String getReleaseVersion() {
+		return (isSnapshot()) ? this.original.substring(0, this.original.length() - SNAPSHOT_SUFFIX.length())
+				: this.original;
 	}
 
 	@Override

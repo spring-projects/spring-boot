@@ -54,7 +54,7 @@ class ReleaseScheduleTests {
 		Map<String, List<Release>> releases = new ReleaseSchedule(BuildType.COMMERCIAL, this.restBuilder.build())
 			.releasesBetween(OffsetDateTime.parse("2026-02-03T00:00Z"), OffsetDateTime.parse("2026-02-19T23:59Z"));
 		assertThat(releases).hasSize(22);
-		assertThat(releases.get("Spring Framework")).hasSize(3);
+		assertThat(releases.get("Spring Framework")).hasSize(4);
 		assertThat(releases.get("Spring Boot")).hasSize(6);
 		assertThat(releases.get("spring graphql")).hasSize(2);
 	}
