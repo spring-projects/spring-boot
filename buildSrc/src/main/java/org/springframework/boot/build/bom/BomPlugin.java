@@ -24,11 +24,12 @@ import org.gradle.api.publish.maven.MavenPom;
 import org.gradle.api.publish.maven.MavenPublication;
 import org.gradle.api.tasks.TaskProvider;
 
-import org.springframework.boot.build.MavenRepositoryPlugin;
 import org.springframework.boot.build.bom.Library.Group;
 import org.springframework.boot.build.bom.Library.Module;
 import org.springframework.boot.build.bom.bomr.MoveToSnapshots;
 import org.springframework.boot.build.bom.bomr.UpgradeBom;
+import org.springframework.boot.build.maven.repository.ConsumableMavenPublicationPlugin;
+import org.springframework.boot.build.maven.repository.OfflineMavenRepositoryPlugin;
 
 /**
  * {@link Plugin} for defining a bom. Dependencies are added as constraints in the
@@ -44,7 +45,8 @@ public class BomPlugin implements Plugin<Project> {
 	@Override
 	public void apply(Project project) {
 		PluginContainer plugins = project.getPlugins();
-		plugins.apply(MavenRepositoryPlugin.class);
+		plugins.apply(ConsumableMavenPublicationPlugin.class);
+		plugins.apply(OfflineMavenRepositoryPlugin.class);
 		plugins.apply(JavaPlatformPlugin.class);
 		JavaPlatformExtension javaPlatform = project.getExtensions().getByType(JavaPlatformExtension.class);
 		javaPlatform.allowDependencies();

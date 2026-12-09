@@ -10,7 +10,7 @@ plugins {
 }
 
 repositories {
-	mavenCentral()
+	{offlineMavenRepository}
 	maven {
 		url = 'repository'
 	}

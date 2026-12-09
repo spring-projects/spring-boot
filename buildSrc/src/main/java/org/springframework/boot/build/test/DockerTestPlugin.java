@@ -8,6 +8,7 @@ package org.springframework.boot.build.test;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
 import org.gradle.api.Task;
+import org.gradle.api.file.ConfigurableFileCollection;
 import org.gradle.api.plugins.JavaPlugin;
 import org.gradle.api.plugins.JavaPluginExtension;
 import org.gradle.api.provider.Provider;
@@ -100,7 +101,9 @@ public class DockerTestPlugin implements Plugin<Project> {
 			task.setGroup(LifecycleBasePlugin.VERIFICATION_GROUP);
 			task.setDescription("Runs Docker-based tests.");
 			task.setTestClassesDirs(dockerTestSourceSet.getOutput().getClassesDirs());
-			task.setClasspath(dockerTestSourceSet.getRuntimeClasspath());
+			ConfigurableFileCollection classpath = project.getObjects().fileCollection();
+			classpath.from(project.provider(dockerTestSourceSet::getRuntimeClasspath));
+			task.setClasspath(classpath);
 			task.shouldRunAfter(JavaPlugin.TEST_TASK_NAME);
 		});
 	}

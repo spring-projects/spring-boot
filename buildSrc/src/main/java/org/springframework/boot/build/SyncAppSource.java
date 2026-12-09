@@ -48,6 +48,10 @@ public abstract class SyncAppSource extends DefaultTask {
 			copySpec.into(getDestinationDirectory());
 			copySpec.filter((line) -> line.replace("id \"org.springframework.boot\"",
 					"id \"org.springframework.boot\" version \"" + getPluginVersion().get() + "\""));
+			copySpec.filter((line) -> line.replace(
+					"classpath(enforcedPlatform(\"org.springframework.boot:spring-boot-dependencies\"))",
+					"classpath(enforcedPlatform(\"org.springframework.boot:spring-boot-dependencies:"
+							+ getPluginVersion().get() + "\"))"));
 		});
 	}
 

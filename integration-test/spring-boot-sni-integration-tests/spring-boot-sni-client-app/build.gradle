@@ -3,6 +3,12 @@
  * the NOTICE and LICENSE files distributed with this project.
  */
 
+buildscript {
+	dependencies {
+		classpath(enforcedPlatform("org.springframework.boot:spring-boot-dependencies"))
+	}
+}
+
 plugins {
 	id "java"
 	id "org.springframework.boot"
@@ -14,13 +20,11 @@ java {
 }
 
 repositories {
-	maven { url = layout.projectDirectory.dir("../int-test-maven-repository") }
-	mavenCentral()
-	spring.mavenRepositories()
+	maven { url "file:${rootDir}/../offline-maven-repository"}
 }
 
 dependencies {
-	implementation(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
+	implementation(enforcedPlatform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
 	implementation("org.springframework.boot:spring-boot-restclient")
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 }

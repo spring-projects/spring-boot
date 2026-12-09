@@ -6,6 +6,7 @@
 plugins {
 	id "java"
 	id "org.springframework.boot.integration-test"
+	id "org.springframework.boot.maven.offline-repository"
 }
 
 description = "Spring Boot Server Integration Tests"
@@ -20,22 +21,15 @@ dependencies {
 	intTestImplementation("org.apache.httpcomponents.client5:httpclient5")
 	intTestImplementation("org.springframework:spring-web")
 
-	testRepository(project(path: ":platform:spring-boot-dependencies", configuration: "mavenRepository"))
-	testRepository(project(path: ":build-plugin:spring-boot-gradle-plugin", configuration: "mavenRepository"))
-	testRepository(project(path: ":starter:spring-boot-starter", configuration: "mavenRepository"))
-	testRepository(project(path: ":starter:spring-boot-starter-jetty", configuration: "mavenRepository"))
-	testRepository(project(path: ":starter:spring-boot-starter-jackson", configuration: "mavenRepository"))
-	testRepository(project(path: ":starter:spring-boot-starter-parent", configuration: "mavenRepository"))
-	testRepository(project(path: ":starter:spring-boot-starter-tomcat", configuration: "mavenRepository"))
+	offlineMavenRepository(project(path: ":platform:spring-boot-dependencies"))
+	offlineMavenRepository(project(path: ":build-plugin:spring-boot-gradle-plugin"))
+	offlineMavenRepository(project(path: ":starter:spring-boot-starter"))
+	offlineMavenRepository(project(path: ":starter:spring-boot-starter-jetty"))
+	offlineMavenRepository(project(path: ":starter:spring-boot-starter-json"))
+	offlineMavenRepository(project(path: ":starter:spring-boot-starter-parent"))
+	offlineMavenRepository(project(path: ":starter:spring-boot-starter-tomcat"))
 
 	testRuntimeOnly(project(":starter:spring-boot-starter-logging"))
-}
-
-tasks.register("syncTestRepository", Sync) {
-	destinationDir = file(layout.buildDirectory.dir("test-repository"))
-	from {
-		configurations.testRepository
-	}
 }
 
 tasks.register("syncAppSource", org.springframework.boot.build.SyncAppSource) {
@@ -44,7 +38,7 @@ tasks.register("syncAppSource", org.springframework.boot.build.SyncAppSource) {
 }
 
 tasks.register("buildApps", GradleBuild) {
-	dependsOn syncAppSource, syncTestRepository
+	dependsOn syncAppSource, project.tasks.named("populateOfflineMavenRepository")
 	dir = layout.buildDirectory.dir("spring-boot-server-tests-app")
 	startParameter.buildCacheEnabled = false
 	tasks = [

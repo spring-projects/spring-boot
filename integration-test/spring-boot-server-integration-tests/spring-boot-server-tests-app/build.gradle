@@ -6,6 +6,12 @@
 import org.springframework.boot.gradle.tasks.bundling.BootJar
 import org.springframework.boot.gradle.tasks.bundling.BootWar
 
+buildscript {
+	dependencies {
+		classpath(enforcedPlatform("org.springframework.boot:spring-boot-dependencies"))
+	}
+}
+
 plugins {
 	id "java"
 	id "org.springframework.boot"
@@ -18,9 +24,7 @@ java {
 }
 
 repositories {
-	maven { url = layout.projectDirectory.dir("../test-repository") }
-	mavenCentral()
-	spring.mavenRepositoriesExcludingBootGroup()
+	maven { url "file:${rootDir}/../offline-maven-repository"}
 }
 
 configurations {
@@ -55,7 +59,7 @@ dependencies {
 	compileOnly("org.springframework:spring-web")
 	compileOnly("org.springframework.boot:spring-boot-jetty")
 
-	implementation(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
+	implementation(enforcedPlatform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
 	implementation("org.springframework.boot:spring-boot-starter")
 
 	app(files(resourcesJar))

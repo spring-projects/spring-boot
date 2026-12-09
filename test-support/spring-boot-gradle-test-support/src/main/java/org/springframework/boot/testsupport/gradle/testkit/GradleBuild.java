@@ -161,6 +161,7 @@ public class GradleBuild {
 	public GradleRunner prepareRunner(String... arguments) throws IOException {
 		this.scriptProperties.put("bootVersion", getBootVersion());
 		this.scriptProperties.put("dependencyManagementPluginVersion", getDependencyManagementPluginVersion());
+		this.scriptProperties.put("offlineMavenRepository", getOfflineMavenRepositoryConfiguration());
 		copyTransformedScript(this.script, new File(this.projectDir, "build" + this.dsl.getExtension()));
 		if (this.settings != null) {
 			copyTransformedScript(this.settings, new File(this.projectDir, "settings.gradle"));
@@ -188,6 +189,13 @@ public class GradleBuild {
 			allArguments.add("--configuration-cache");
 		}
 		return gradleRunner.withArguments(allArguments);
+	}
+
+	private String getOfflineMavenRepositoryConfiguration() {
+		if (this.dsl == Dsl.GROOVY) {
+			return "maven { url = \"" + new File("build/offline-maven-repository").getAbsoluteFile().toURI() + "\" }";
+		}
+		return "maven { url = uri(\"" + new File("build/offline-maven-repository").getAbsoluteFile().toURI() + "\") }";
 	}
 
 	private void copyTransformedScript(String script, File destination) throws IOException {

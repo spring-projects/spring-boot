@@ -3,7 +3,7 @@
  * the NOTICE and LICENSE files distributed with this project.
  */
 
-package org.springframework.boot.build.mavenplugin;
+package org.springframework.boot.build.maven.plugin;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -12,7 +12,6 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.Properties;
 import java.util.Set;
@@ -25,15 +24,7 @@ import org.gradle.api.DefaultTask;
 import org.gradle.api.GradleException;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
-import org.gradle.api.artifacts.ComponentMetadataContext;
-import org.gradle.api.artifacts.ComponentMetadataRule;
-import org.gradle.api.artifacts.Configuration;
-import org.gradle.api.artifacts.ModuleVersionIdentifier;
-import org.gradle.api.artifacts.VariantMetadata;
-import org.gradle.api.artifacts.component.ModuleComponentIdentifier;
-import org.gradle.api.artifacts.result.ResolvedArtifactResult;
-import org.gradle.api.attributes.DocsType;
-import org.gradle.api.attributes.Usage;
+import org.gradle.api.Task;
 import org.gradle.api.component.AdhocComponentWithVariants;
 import org.gradle.api.component.ConfigurationVariantDetails;
 import org.gradle.api.component.SoftwareComponent;
@@ -53,7 +44,6 @@ import org.gradle.api.publish.PublishingExtension;
 import org.gradle.api.publish.maven.MavenPublication;
 import org.gradle.api.publish.maven.plugins.MavenPublishPlugin;
 import org.gradle.api.publish.tasks.GenerateModuleMetadata;
-import org.gradle.api.tasks.Classpath;
 import org.gradle.api.tasks.InputFiles;
 import org.gradle.api.tasks.OutputDirectory;
 import org.gradle.api.tasks.OutputFile;
@@ -73,9 +63,11 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 import org.springframework.boot.build.DeployedPlugin;
-import org.springframework.boot.build.MavenRepositoryPlugin;
 import org.springframework.boot.build.bom.ResolvedBom;
 import org.springframework.boot.build.bom.ResolvedBom.ResolvedLibrary;
+import org.springframework.boot.build.maven.MavenExec;
+import org.springframework.boot.build.maven.repository.ConsumableMavenPublicationPlugin;
+import org.springframework.boot.build.maven.repository.OfflineMavenRepositoryPlugin;
 import org.springframework.boot.build.optional.OptionalDependenciesPlugin;
 import org.springframework.boot.build.test.DockerTestPlugin;
 import org.springframework.boot.build.test.IntegrationTestPlugin;
@@ -95,11 +87,11 @@ public class MavenPluginPlugin implements Plugin<Project> {
 		project.getPlugins().apply(JavaLibraryPlugin.class);
 		project.getPlugins().apply(MavenPublishPlugin.class);
 		project.getPlugins().apply(DeployedPlugin.class);
-		project.getPlugins().apply(MavenRepositoryPlugin.class);
+		project.getPlugins().apply(ConsumableMavenPublicationPlugin.class);
+		project.getPlugins().apply(OfflineMavenRepositoryPlugin.class);
 		project.getPlugins().apply(IntegrationTestPlugin.class);
 		Jar jarTask = (Jar) project.getTasks().getByName(JavaPlugin.JAR_TASK_NAME);
 		configurePomPackaging(project);
-		addPopulateIntTestMavenRepositoryTask(project);
 		TaskProvider<MavenExec> generateHelpMojoTask = addGenerateHelpMojoTask(project, jarTask);
 		TaskProvider<MavenExec> generatePluginDescriptorTask = addGeneratePluginDescriptorTask(project, jarTask,
 				generateHelpMojoTask);
@@ -114,6 +106,16 @@ public class MavenPluginPlugin implements Plugin<Project> {
 				.withPropertyName("versionProperties"));
 		publishOptionalDependenciesInPom(project);
 		project.getTasks().withType(GenerateModuleMetadata.class).configureEach((task) -> task.setEnabled(false));
+		TaskProvider<Task> populateOfflineMavenRepository = project.getTasks()
+			.named(OfflineMavenRepositoryPlugin.POPULATE_OFFLINE_MAVEN_REPOSITORY_TASK_NAME);
+		project.getTasks()
+			.getByName(IntegrationTestPlugin.INT_TEST_TASK_NAME)
+			.dependsOn(populateOfflineMavenRepository);
+		project.getPlugins()
+			.withType(DockerTestPlugin.class)
+			.all((dockerTestPlugin) -> project.getTasks()
+				.named(DockerTestPlugin.DOCKER_TEST_TASK_NAME,
+						(dockerTest) -> dockerTest.dependsOn(populateOfflineMavenRepository)));
 	}
 
 	private void publishOptionalDependenciesInPom(Project project) {
@@ -148,48 +150,6 @@ public class MavenPluginPlugin implements Plugin<Project> {
 
 	private void setPackaging(MavenPublication mavenPublication) {
 		mavenPublication.pom((pom) -> pom.setPackaging("maven-plugin"));
-	}
-
-	private void addPopulateIntTestMavenRepositoryTask(Project project) {
-		Configuration repositoryContents = project.getConfigurations().create("repositoryContents");
-		repositoryContents.extendsFrom(
-				project.getConfigurations().getByName(JavaPlugin.RUNTIME_CLASSPATH_CONFIGURATION_NAME),
-				project.getConfigurations().getByName("mavenRepository"));
-		repositoryContents.attributes((attributes) -> attributes.attribute(DocsType.DOCS_TYPE_ATTRIBUTE,
-				project.getObjects().named(DocsType.class, "maven-repository")));
-		repositoryContents.setCanBeConsumed(false);
-		TaskProvider<ResolvedConfigurationMavenRepository> populateMavenRepository = project.getTasks()
-			.register("populateResolvedDependenciesMavenRepository", ResolvedConfigurationMavenRepository.class,
-					(task) -> {
-						task.setConfiguration(repositoryContents);
-						task.getOutputDir()
-							.set(project.getLayout().getBuildDirectory().dir("resolved-dependencies-maven-repository"));
-					});
-		project.getDependencies()
-			.components((components) -> components.all(MavenRepositoryComponentMetadataRule.class));
-		TaskProvider<Sync> populateRepository = project.getTasks()
-			.register("populateTestMavenRepository", Sync.class, (task) -> {
-				task.setDestinationDir(
-						project.getLayout().getBuildDirectory().dir("test-maven-repository").get().getAsFile());
-				task.with(copyIntTestMavenRepositoryFiles(project, populateMavenRepository));
-				task.dependsOn(
-						project.getTasks().getByName(MavenRepositoryPlugin.PUBLISH_TO_PROJECT_REPOSITORY_TASK_NAME));
-			});
-		project.getTasks().getByName(IntegrationTestPlugin.INT_TEST_TASK_NAME).dependsOn(populateRepository);
-		project.getPlugins()
-			.withType(DockerTestPlugin.class)
-			.all((dockerTestPlugin) -> project.getTasks()
-				.named(DockerTestPlugin.DOCKER_TEST_TASK_NAME,
-						(dockerTest) -> dockerTest.dependsOn(populateRepository)));
-	}
-
-	private CopySpec copyIntTestMavenRepositoryFiles(Project project,
-			TaskProvider<ResolvedConfigurationMavenRepository> runtimeClasspathMavenRepository) {
-		CopySpec copySpec = project.copySpec();
-		copySpec.from(project.getConfigurations().getByName(MavenRepositoryPlugin.MAVEN_REPOSITORY_CONFIGURATION_NAME));
-		copySpec.from(project.getLayout().getBuildDirectory().dir("maven-repository"));
-		copySpec.from(runtimeClasspathMavenRepository);
-		return copySpec;
 	}
 
 	private void addDocumentPluginGoalsTask(Project project, TaskProvider<MavenExec> generatePluginDescriptorTask) {
@@ -392,80 +352,6 @@ public class MavenPluginPlugin implements Plugin<Project> {
 				result.append(line).append(separator);
 			}
 			return result.toString();
-		}
-
-	}
-
-	public static class MavenRepositoryComponentMetadataRule implements ComponentMetadataRule {
-
-		private final ObjectFactory objects;
-
-		@javax.inject.Inject
-		public MavenRepositoryComponentMetadataRule(ObjectFactory objects) {
-			this.objects = objects;
-		}
-
-		@Override
-		public void execute(ComponentMetadataContext context) {
-			context.getDetails()
-				.maybeAddVariant("compileWithMetadata", "compile", (variant) -> configureVariant(context, variant));
-			context.getDetails()
-				.maybeAddVariant("apiElementsWithMetadata", "apiElements",
-						(variant) -> configureVariant(context, variant));
-		}
-
-		private void configureVariant(ComponentMetadataContext context, VariantMetadata variant) {
-			variant.attributes((attributes) -> {
-				attributes.attribute(DocsType.DOCS_TYPE_ATTRIBUTE,
-						this.objects.named(DocsType.class, "maven-repository"));
-				attributes.attribute(Usage.USAGE_ATTRIBUTE, this.objects.named(Usage.class, "maven-repository"));
-			});
-			variant.withFiles((files) -> {
-				ModuleVersionIdentifier id = context.getDetails().getId();
-				files.addFile(id.getName() + "-" + id.getVersion() + ".pom");
-			});
-		}
-
-	}
-
-	public abstract static class ResolvedConfigurationMavenRepository extends DefaultTask {
-
-		private Configuration configuration;
-
-		@OutputDirectory
-		public abstract DirectoryProperty getOutputDir();
-
-		@Classpath
-		public Configuration getConfiguration() {
-			return this.configuration;
-		}
-
-		public void setConfiguration(Configuration configuration) {
-			this.configuration = configuration;
-		}
-
-		@TaskAction
-		public void createRepository() {
-			for (ResolvedArtifactResult result : this.configuration.getIncoming().getArtifacts()) {
-				if (result.getId().getComponentIdentifier() instanceof ModuleComponentIdentifier identifier) {
-					String fileName = result.getFile()
-						.getName()
-						.replace(identifier.getVersion() + "-" + identifier.getVersion(), identifier.getVersion());
-					File repositoryLocation = getOutputDir()
-						.dir(identifier.getGroup().replace('.', '/') + "/" + identifier.getModule() + "/"
-								+ identifier.getVersion() + "/" + fileName)
-						.get()
-						.getAsFile();
-					repositoryLocation.getParentFile().mkdirs();
-					try {
-						Files.copy(result.getFile().toPath(), repositoryLocation.toPath(),
-								StandardCopyOption.REPLACE_EXISTING);
-					}
-					catch (IOException ex) {
-						throw new RuntimeException("Failed to copy artifact '" + result + "'", ex);
-					}
-				}
-			}
 		}
 
 	}

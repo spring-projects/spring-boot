@@ -6,7 +6,11 @@
 		<conf name="loader" description="Spring Boot loader used when manually building an executable archive" />
 	</configurations>
 	<dependencies>
-		<dependency org="org.springframework.boot" name="spring-boot-starter" rev="${ant-spring-boot.version}" conf="compile" />
+		<!-- Prevent Ivy from resolving multiple versions of slfj4-api  -->
+		<dependency org="org.slf4j" name="slf4j-api" rev="${ant-slf4j.version}" conf="compile" />
+		<dependency org="org.springframework.boot" name="spring-boot-starter" rev="${ant-spring-boot.version}" conf="compile" >
+			<exclude org="org.apache.logging.log4j" module="log4j-to-slf4j" />
+		</dependency>
 		<dependency org="org.springframework.boot" name="spring-boot-loader" rev="${ant-spring-boot.version}" conf="loader->default" />
 	</dependencies>
 </ivy-module>

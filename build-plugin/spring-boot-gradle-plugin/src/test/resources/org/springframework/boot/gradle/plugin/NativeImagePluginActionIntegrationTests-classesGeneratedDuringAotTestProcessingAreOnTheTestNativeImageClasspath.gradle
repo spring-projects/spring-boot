@@ -11,10 +11,13 @@ plugins {
 apply plugin: 'org.graalvm.buildtools.native'
 
 repositories {
-	mavenCentral()
+	{offlineMavenRepository}
 }
 
 dependencies {
+	nativeImageTestClasspath("org.junit.platform:junit-platform-console:{junitVersion}")
+	nativeImageTestClasspath("org.junit.platform:junit-platform-launcher:{junitVersion}")
+	nativeImageTestClasspath("org.junit.platform:junit-platform-reporting:{junitVersion}")
 	testImplementation("org.junit.jupiter:junit-jupiter:{junitVersion}")
 }
 

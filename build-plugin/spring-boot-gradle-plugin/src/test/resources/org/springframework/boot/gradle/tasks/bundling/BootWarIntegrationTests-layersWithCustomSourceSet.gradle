@@ -18,7 +18,7 @@ bootWar {
 }
 
 repositories {
-	mavenCentral()
+	{offlineMavenRepository}
 	maven {
 		url = 'repository'
 	}

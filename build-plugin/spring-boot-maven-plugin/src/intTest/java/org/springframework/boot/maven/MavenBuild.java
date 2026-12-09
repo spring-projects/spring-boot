@@ -9,6 +9,8 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -152,10 +154,14 @@ class MavenBuild {
 				}
 
 			});
-			String settingsXml = Files.readString(Paths.get("build", "generated-resources", "settings", "settings.xml"))
-				.replace("@localCentralUrl@", new File("build/test-maven-repository").toURI().toURL().toString())
-				.replace("@localRepositoryPath@", new File("build/local-maven-repository").getAbsolutePath());
-			Files.writeString(destination.resolve("settings.xml"), settingsXml, StandardOpenOption.CREATE_NEW);
+			String settingsXml = new String(Files.readAllBytes(Paths.get("src", "intTest", "projects", "settings.xml")),
+					StandardCharsets.UTF_8)
+				.replace("@offlineMavenRepositoryUrl@",
+						new File("build/offline-maven-repository").toURI().toURL().toString())
+				.replace("@localRepositoryPath@", new File("build/local-maven-repository").getAbsolutePath())
+				.replace("@mavenCentralMirror@", getMavenCentralMirrorConfiguration());
+			Files.write(destination.resolve("settings.xml"), settingsXml.getBytes(StandardCharsets.UTF_8),
+					StandardOpenOption.CREATE_NEW);
 			request.setBaseDirectory(this.temp);
 			request.setJavaHome(new File(System.getProperty("java.home")));
 			request.setProperties(this.properties);
@@ -191,6 +197,30 @@ class MavenBuild {
 		finally {
 			FileSystemUtils.deleteRecursively(this.temp);
 		}
+	}
+
+	private String getMavenCentralMirrorConfiguration() {
+		String mirrorUrl = System.getenv("MAVEN_CENTRAL_MIRROR_URL");
+		if (mirrorUrl == null) {
+			return "";
+		}
+		StringWriter mirrorConfiguration = new StringWriter();
+		PrintWriter writer = new PrintWriter(mirrorConfiguration);
+		writer.println("<mirrors>");
+		writer.println("	<mirror>");
+		writer.println("		<id>maven-central-mirror</id>");
+		writer.println("		<mirrorOf>central</mirrorOf>");
+		writer.println("		<url>${env.MAVEN_CENTRAL_MIRROR_URL}</url>");
+		writer.println("	</mirror>");
+		writer.println("</mirrors>");
+		writer.println("<servers>");
+		writer.println("	<server>");
+		writer.println("		<id>maven-central-mirror</id>");
+		writer.println("		<username>${env.MAVEN_CENTRAL_MIRROR_USERNAME}</username>");
+		writer.println("		<password>${env.MAVEN_CENTRAL_MIRROR_PASSWORD}</password>");
+		writer.println("	</server>");
+		writer.println("</servers>");
+		return mirrorConfiguration.toString();
 	}
 
 	/**

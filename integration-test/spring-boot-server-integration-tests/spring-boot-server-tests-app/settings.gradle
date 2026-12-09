@@ -4,11 +4,8 @@
  */
 
 pluginManagement {
-	evaluate(new File("${gradle.parent.rootProject.rootDir}/buildSrc/SpringRepositorySupport.groovy")).apply(this)
 	repositories {
-		maven { url = layout.settingsDirectory.dir("../test-repository") }
-		mavenCentral()
-		spring.mavenRepositoriesExcludingBootGroup()
+		maven { url "file:${rootDir}/../offline-maven-repository"}
 	}
 	resolutionStrategy {
 		eachPlugin {

@@ -6,6 +6,7 @@
 plugins {
 	id "java-library"
 	id "org.springframework.boot.deployed"
+	id "org.springframework.boot.maven.offline-repository"
 }
 
 description = "Spring Boot Antlib"
@@ -29,12 +30,13 @@ dependencies {
 
 	implementation(project(":loader:spring-boot-loader-tools"))
 	implementation("org.springframework:spring-core")
+
+	offlineMavenRepository("joda-time:joda-time:2.8.1")
 }
 
 tasks.register("syncIntegrationTestSources", Sync) {
 	destinationDir = file(layout.buildDirectory.dir("it"))
 	from file("src/it")
-	filter(springRepositoryTransformers.ant())
 }
 
 processResources {
@@ -46,11 +48,12 @@ processResources {
 }
 
 tasks.register("integrationTest") {
-	dependsOn syncIntegrationTestSources, jar
+	dependsOn syncIntegrationTestSources, jar, populateOfflineMavenRepository
 	def resultsDir = file(layout.buildDirectory.dir("test-results/integrationTest"))
 	inputs.dir(file("src/it")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("source")
 	inputs.files(sourceSets.main.runtimeClasspath).withNormalizer(ClasspathNormalizer).withPropertyName("classpath")
 	outputs.dirs resultsDir
+	def projectDir = project.layout.projectDirectory
 	doLast {
 		ant.with {
 			taskdef(resource: "org/apache/ant/antunit/antlib.xml",
@@ -62,11 +65,13 @@ tasks.register("integrationTest") {
 					uri: "antlib:org.springframework.boot.ant")
 			ant.property(name: "ivy.class.path", value: configurations.antIvy.asPath)
 			ant.property(name: "antunit.class.path", value: configurations.antUnit.asPath)
+			ant.property(name: "projectDir", value: projectDir)
 			antunit {
 				propertyset {
 					ant.propertyref(name: "build.compiler")
 					ant.propertyref(name: "antunit.class.path")
 					ant.propertyref(name: "ivy.class.path")
+					ant.propertyref(name: "projectDir")
 				}
 				plainlistener()
 				xmllistener(toDir: resultsDir)

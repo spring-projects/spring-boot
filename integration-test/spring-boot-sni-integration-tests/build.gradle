@@ -6,24 +6,21 @@
 plugins {
 	id "java"
 	id "org.springframework.boot.integration-test"
+	id "org.springframework.boot.maven.offline-repository"
 }
 
 description = "Spring Boot SNI Integration Tests"
 
-configurations {
-	app
-}
-
 dependencies {
-	app project(path: ":platform:spring-boot-dependencies", configuration: "mavenRepository")
-	app project(path: ":module:spring-boot-restclient", configuration: "mavenRepository")
-	app project(path: ":starter:spring-boot-starter", configuration: "mavenRepository")
-	app project(path: ":starter:spring-boot-starter-actuator", configuration: "mavenRepository")
-	app project(path: ":starter:spring-boot-starter-tomcat", configuration: "mavenRepository")
-	app project(path: ":starter:spring-boot-starter-webmvc", configuration: "mavenRepository")
-	app project(path: ":starter:spring-boot-starter-webflux", configuration: "mavenRepository")
-	app project(path: ":build-plugin:spring-boot-gradle-plugin", configuration: "mavenRepository")
-	app project(path: ":module:spring-boot-webflux", configuration: "mavenRepository")
+	offlineMavenRepository(project(":build-plugin:spring-boot-gradle-plugin"))
+	offlineMavenRepository(project(":module:spring-boot-restclient"))
+	offlineMavenRepository(project(":platform:spring-boot-dependencies"))
+	offlineMavenRepository(project(":starter:spring-boot-starter"))
+	offlineMavenRepository(project(":starter:spring-boot-starter-actuator"))
+	offlineMavenRepository(project(":starter:spring-boot-starter-tomcat"))
+	offlineMavenRepository(project(":starter:spring-boot-starter-webmvc"))
+	offlineMavenRepository(project(":starter:spring-boot-starter-webflux"))
+	offlineMavenRepository("jakarta.servlet:jakarta.servlet-api")
 
 	intTestImplementation(enforcedPlatform(project(":platform:spring-boot-internal-dependencies")))
 	intTestImplementation(project(":starter:spring-boot-starter-webmvc"))
@@ -32,9 +29,10 @@ dependencies {
 	intTestImplementation("org.testcontainers:testcontainers-junit-jupiter")
 }
 
-tasks.register("syncMavenRepository", Sync) {
-	from configurations.app
-	into layout.buildDirectory.dir("int-test-maven-repository")
+tasks.named("populateOfflineMavenRepository") {
+	include("com.fasterxml.jackson:jackson-bom:2.14.2")
+	include("com.fasterxml.jackson.core:jackson-databind:2.14.2")
+	include("com.fasterxml.jackson.module:jackson-module-parameter-names:2.14.2")
 }
 
 tasks.register("syncReactiveServerAppSource", org.springframework.boot.build.SyncAppSource) {
@@ -43,7 +41,7 @@ tasks.register("syncReactiveServerAppSource", org.springframework.boot.build.Syn
 }
 
 tasks.register("buildReactiveServerApps", GradleBuild) {
-	dependsOn syncReactiveServerAppSource, syncMavenRepository
+	dependsOn syncReactiveServerAppSource, project.tasks.named("populateOfflineMavenRepository")
 	dir = layout.buildDirectory.dir("spring-boot-sni-reactive-app")
 	startParameter.buildCacheEnabled = false
 	tasks = [
@@ -58,7 +56,7 @@ tasks.register("syncServletServerAppSource", org.springframework.boot.build.Sync
 }
 
 tasks.register("buildServletServerApps", GradleBuild) {
-	dependsOn syncServletServerAppSource, syncMavenRepository
+	dependsOn syncServletServerAppSource, project.tasks.named("populateOfflineMavenRepository")
 	dir = layout.buildDirectory.dir("spring-boot-sni-servlet-app")
 	startParameter.buildCacheEnabled = false
 	tasks = [
@@ -72,7 +70,7 @@ tasks.register("syncClientAppSource", org.springframework.boot.build.SyncAppSour
 }
 
 tasks.register("buildClientApp", GradleBuild) {
-	dependsOn syncClientAppSource, syncMavenRepository
+	dependsOn syncClientAppSource, project.tasks.named("populateOfflineMavenRepository")
 	dir = layout.buildDirectory.dir("spring-boot-sni-client-app")
 	startParameter.buildCacheEnabled = false
 	tasks = ["build"]

@@ -5,6 +5,12 @@
 
 import org.springframework.boot.gradle.tasks.bundling.BootJar
 
+buildscript {
+	dependencies {
+		classpath(enforcedPlatform("org.springframework.boot:spring-boot-dependencies"))
+	}
+}
+
 plugins {
 	id "java"
 	id "org.springframework.boot"
@@ -16,9 +22,7 @@ java {
 }
 
 repositories {
-	maven { url = layout.projectDirectory.dir("../int-test-maven-repository") }
-	mavenCentral()
-	spring.mavenRepositories()
+	maven { url "file:${rootDir}/../offline-maven-repository"}
 }
 
 configurations {
@@ -31,7 +35,7 @@ configurations {
 }
 
 dependencies {
-	compileOnly("jakarta.servlet:jakarta.servlet-api:6.0.0")
+	compileOnly("jakarta.servlet:jakarta.servlet-api")
 	compileOnly("org.springframework.boot:spring-boot-starter-tomcat")
 
 	implementation(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
@@ -40,6 +44,7 @@ dependencies {
 	}
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 
+	app(enforcedPlatform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
 	app(files(sourceSets.main.output))
 	app('org.springframework.boot:spring-boot-starter-webmvc') {
 		exclude group: 'org.springframework.boot', module: 'spring-boot-starter-tomcat'

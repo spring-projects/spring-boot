@@ -3,6 +3,12 @@
  * the NOTICE and LICENSE files distributed with this project.
  */
 
+buildscript {
+	dependencies {
+		classpath(enforcedPlatform("org.springframework.boot:spring-boot-dependencies"))
+	}
+}
+
 plugins {
 	id "war"
 	id "org.springframework.boot"
@@ -14,9 +20,7 @@ java {
 }
 
 repositories {
-	maven { url = layout.projectDirectory.dir("../docker-test-maven-repository") }
-	mavenCentral()
-	spring.mavenRepositories()
+	maven { url "file:${rootDir}/../offline-maven-repository"}
 }
 
 dependencies {

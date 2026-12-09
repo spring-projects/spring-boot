@@ -3,7 +3,7 @@
  * the NOTICE and LICENSE files distributed with this project.
  */
 
-package org.springframework.boot.build;
+package org.springframework.boot.build.maven.repository;
 
 import java.io.File;
 
@@ -17,27 +17,34 @@ import org.gradle.api.artifacts.DependencySet;
 import org.gradle.api.artifacts.ModuleDependency;
 import org.gradle.api.artifacts.ProjectDependency;
 import org.gradle.api.attributes.Category;
+import org.gradle.api.attributes.Usage;
 import org.gradle.api.plugins.JavaLibraryPlugin;
 import org.gradle.api.plugins.JavaPlatformPlugin;
 import org.gradle.api.plugins.JavaPlugin;
 import org.gradle.api.publish.PublishingExtension;
+import org.gradle.api.publish.maven.MavenPublication;
 import org.gradle.api.publish.maven.plugins.MavenPublishPlugin;
 
 import org.springframework.util.FileSystemUtils;
 
 /**
- * A plugin to make a project's {@code deployment} publication available as a Maven
- * repository. The repository can be consumed by depending upon the project using the
- * {@code mavenRepository} configuration.
+ * A plugin to make a project's Maven publication available for consumption. The
+ * publication can be consumed through variant selection and a {@link Usage} attribute
+ * with the value {@link #USAGE_MAVEN_PUBLICATION}.
  *
  * @author Andy Wilkinson
  */
-public class MavenRepositoryPlugin implements Plugin<Project> {
+public class ConsumableMavenPublicationPlugin implements Plugin<Project> {
 
 	/**
-	 * Name of the {@code mavenRepository} configuration.
+	 * {@link MavenPublication} of a component.
 	 */
-	public static final String MAVEN_REPOSITORY_CONFIGURATION_NAME = "mavenRepository";
+	public static final String USAGE_MAVEN_PUBLICATION = "maven-publication";
+
+	/**
+	 * Name of the {@code consumableMavenPublication} configuration.
+	 */
+	public static final String CONSUMABLE_MAVEN_PUBLICATION_CONFIGURATION_NAME = "consumableMavenPublication";
 
 	/**
 	 * Name of the task that publishes to the project repository.
@@ -53,20 +60,24 @@ public class MavenRepositoryPlugin implements Plugin<Project> {
 			mavenRepository.setName("project");
 			mavenRepository.setUrl(repositoryLocation.toURI());
 		});
+		Configuration consumableMavenPublication = project.getConfigurations()
+			.create(CONSUMABLE_MAVEN_PUBLICATION_CONFIGURATION_NAME);
+		consumableMavenPublication.attributes((attributes) -> attributes.attribute(Usage.USAGE_ATTRIBUTE,
+				project.getObjects().named(Usage.class, ConsumableMavenPublicationPlugin.USAGE_MAVEN_PUBLICATION)));
 		project.getTasks()
 			.matching((task) -> task.getName().equals(PUBLISH_TO_PROJECT_REPOSITORY_TASK_NAME))
-			.all((task) -> setUpProjectRepository(project, task, repositoryLocation));
+			.all((task) -> setUpProjectRepository(consumableMavenPublication, project, task, repositoryLocation));
 		project.getTasks()
 			.matching((task) -> task.getName().equals("publishPluginMavenPublicationToProjectRepository"))
-			.all((task) -> setUpProjectRepository(project, task, repositoryLocation));
+			.all((task) -> setUpProjectRepository(consumableMavenPublication, project, task, repositoryLocation));
 	}
 
-	private void setUpProjectRepository(Project project, Task publishTask, File repositoryLocation) {
+	private void setUpProjectRepository(Configuration consumableMavenPublication, Project project, Task publishTask,
+			File repositoryLocation) {
 		publishTask.doFirst(new CleanAction(repositoryLocation));
-		Configuration projectRepository = project.getConfigurations().create(MAVEN_REPOSITORY_CONFIGURATION_NAME);
 		project.getArtifacts()
-			.add(projectRepository.getName(), repositoryLocation, (artifact) -> artifact.builtBy(publishTask));
-		DependencySet target = projectRepository.getDependencies();
+			.add(consumableMavenPublication.getName(), repositoryLocation, (artifact) -> artifact.builtBy(publishTask));
+		DependencySet target = consumableMavenPublication.getDependencies();
 		project.getPlugins()
 			.withType(JavaPlugin.class)
 			.all((javaPlugin) -> addMavenRepositoryProjectDependencies(project,
@@ -90,7 +101,7 @@ public class MavenRepositoryPlugin implements Plugin<Project> {
 			.all((dependency) -> {
 				ProjectDependency copy = dependency.copy();
 				if (copy.getAttributes().isEmpty()) {
-					copy.setTargetConfiguration(MAVEN_REPOSITORY_CONFIGURATION_NAME);
+					copy.setTargetConfiguration(CONSUMABLE_MAVEN_PUBLICATION_CONFIGURATION_NAME);
 				}
 				target.add(copy);
 			});

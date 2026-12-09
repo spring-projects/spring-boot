@@ -4,11 +4,9 @@
  */
 
 pluginManagement {
-	evaluate(new File("${rootDir}/buildSrc/SpringRepositorySupport.groovy")).apply(this)
 	repositories {
 		mavenCentral()
 		gradlePluginPortal()
-		spring.mavenRepositories()
 	}
 	resolutionStrategy {
 		eachPlugin {

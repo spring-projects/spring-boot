@@ -29,9 +29,9 @@ import org.gradle.api.Task;
 import org.gradle.api.artifacts.ComponentMetadataDetails;
 import org.gradle.api.artifacts.Configuration;
 import org.gradle.api.artifacts.ConfigurationContainer;
-import org.gradle.api.artifacts.Dependency;
 import org.gradle.api.artifacts.DependencySet;
 import org.gradle.api.artifacts.ModuleVersionIdentifier;
+import org.gradle.api.artifacts.dsl.DependencyHandler;
 import org.gradle.api.attributes.AttributeContainer;
 import org.gradle.api.attributes.Bundling;
 import org.gradle.api.attributes.Category;
@@ -297,19 +297,20 @@ class JavaConventions {
 
 	private void configureDependencyManagement(Project project) {
 		ConfigurationContainer configurations = project.getConfigurations();
+		DependencyHandler dependencyHandler = project.getDependencies();
 		Configuration dependencyManagement = configurations.create("dependencyManagement", (configuration) -> {
 			configuration.setCanBeConsumed(false);
 			configuration.setCanBeResolved(false);
+			configuration.getDependencies()
+				.add(dependencyHandler.enforcedPlatform(dependencyHandler
+					.project(Collections.singletonMap("path", ":platform:spring-boot-internal-dependencies"))));
 		});
 		configurations
-			.matching((configuration) -> (configuration.getName().endsWith("Classpath")
+			.matching((configuration) -> ((configuration.getName().endsWith("Classpath")
+					|| configuration.getName().equals("offlineMavenRepository")
 					|| JavaPlugin.ANNOTATION_PROCESSOR_CONFIGURATION_NAME.equals(configuration.getName()))
-					&& (!configuration.getName().contains("dokka")))
+					&& (!configuration.getName().contains("dokka"))))
 			.all((configuration) -> configuration.extendsFrom(dependencyManagement));
-		Dependency springBootParent = project.getDependencies()
-			.enforcedPlatform(project.getDependencies()
-				.project(Collections.singletonMap("path", ":platform:spring-boot-internal-dependencies")));
-		dependencyManagement.getDependencies().add(springBootParent);
 		project.getPlugins()
 			.withType(OptionalDependenciesPlugin.class,
 					(optionalDependencies) -> configurations

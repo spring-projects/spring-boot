@@ -21,6 +21,24 @@ on:
       google-chat-webhook-url:
         description: 'Google Chat Webhook URL'
         required: true
+      gradle-plugin-portal-mirror-url:
+        description: 'URL of a repository to use as a Gradle Plugin Portal mirror'
+        required: false
+      gradle-plugin-portal-mirror-username:
+        description: 'Username for authentication with the Gradle Plugin Portal mirror'
+        required: false
+      gradle-plugin-portal-mirror-password:
+        required: false
+        description: 'Password for authentication with the Gradle Plugin Portal mirror'
+      maven-central-mirror-url:
+        description: 'URL of a repository to use as a Maven Central Mirror'
+        required: false
+      maven-central-mirror-username:
+        description: 'Username for authentication with the Maven Central mirror'
+        required: false
+      maven-central-mirror-password:
+        required: false
+        description: 'Password for authentication with the Maven Central mirror'
       opensource-repository-password:
         description: 'Password for authentication with the open-source repository'
         required: false
@@ -40,7 +58,7 @@ jobs:
       - name: Check Out Release Verification Tests
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 'v0.0.15'
+          ref: 'v0.0.16'
           repository: spring-projects/spring-boot-release-verification
           token: ${{ secrets.token }}
       - name: Check Out Send Notification Action
@@ -72,6 +90,19 @@ jobs:
         run: |
           mkdir -p $HOME/.gradle
           echo 'org.gradle.daemon=false' >> $HOME/.gradle/gradle.properties
+      - name: Blackhole Maven Central
+        uses: mhalbritter/maven-central-proxying/.github/actions/blackhole-maven-central@f795171fe5ccba704509488c561d46285eb0ef02
+        if: ${{ inputs.maven-central-mirror-url }}
+      - name: Set up Maven Central mirror
+        uses: mhalbritter/maven-central-proxying/.github/actions/maven-central-mirror@f795171fe5ccba704509488c561d46285eb0ef02
+        if: ${{ inputs.maven-central-mirror-url }}
+        with:
+          url: ${{ secrets.maven-central-mirror-url }}
+          username: ${{ secrets.maven-central-mirror-username }}
+          password: ${{ secrets.maven-central-mirror-password }}
+          plugin-portal-url: ${{ secrets.gradle-plugin-portal-mirror-url }}
+          plugin-portal-username: ${{ secrets.gradle-plugin-portal-mirror-username }}
+          plugin-portal-password: ${{ secrets.gradle-plugin-portal-mirror-password }}
       - name: Run Release Verification Tests
         env:
           RVT_COMMERCIAL_REPOSITORY_PASSWORD: ${{ secrets.commercial-repository-password }}

@@ -11,7 +11,7 @@ plugins {
 apply plugin: 'org.graalvm.buildtools.native'
 
 repositories {
-	mavenCentral()
+	{offlineMavenRepository}
 }
 
 dependencies {
