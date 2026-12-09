@@ -12,7 +12,6 @@ pluginManagement {
 			properties.forEach(project.ext::set)
 		}
 	}
-	evaluate(new File("${rootDir}/SpringRepositorySupport.groovy")).apply(this)
 	repositories {
 		mavenCentral()
 		gradlePluginPortal()

@@ -13,7 +13,7 @@ tasks.register("launch", JavaExec) {
 }
 
 repositories {
-	mavenCentral()
+	{offlineMavenRepository}
 	maven {
 		url = 'repository'
 	}

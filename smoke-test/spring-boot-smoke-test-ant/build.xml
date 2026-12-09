@@ -11,7 +11,7 @@
 		actual jars). Run with '$ java -jar target/*.jar'.
 	</description>
 
-	<property name="lib.dir" location="${basedir}/lib" />
+	<property name="lib.dir" location="${basedir}/build/ant/lib" />
 	<property name="start-class" value="smoketest.ant.SampleAntApplication" />
 
 	<target name="clean-ivy-cache">
@@ -29,11 +29,11 @@
 	</target>
 
 	<target name="init" depends="classpaths">
-		<mkdir dir="${basedir}/classes" />
+		<mkdir dir="${basedir}/build/ant/classes" />
 	</target>
 
 	<target name="compile" depends="init" description="compile">
-		<javac srcdir="${projectDir}/src/main/java" destdir="${basedir}/classes" classpathref="compile.classpath" fork="true" includeantruntime="false" source="8" target="8" compiler="javac1.8"/>
+		<javac srcdir="${projectDir}/src/main/java" destdir="${basedir}/build/ant/classes" classpathref="compile.classpath" fork="true" includeantruntime="false" source="8" target="8" compiler="javac1.8"/>
 	</target>
 
 	<target name="clean" description="cleans all created files/dirs">
@@ -42,8 +42,8 @@
 	</target>
 
 	<target name="build" depends="compile">
-		<delete file="${basedir}/libs/${ant.project.name}.jar"/>
-		<spring-boot:exejar destfile="${basedir}/libs/${ant.project.name}.jar" classes="${basedir}/classes">
+		<delete file="${basedir}/build/ant/libs/${ant.project.name}.jar"/>
+		<spring-boot:exejar destfile="${basedir}/build/ant/libs/${ant.project.name}.jar" classes="${basedir}/build/ant/classes">
 			<spring-boot:lib>
 				<fileset dir="${lib.dir}/runtime" />
 			</spring-boot:lib>
@@ -54,7 +54,7 @@
 	<target name="manual" depends="compile">
 		<jar destfile="target/${ant.project.name}-${ant-spring-boot.version}.jar" compress="false">
 			<mappedresources>
-				<fileset dir="${basedir}/classes" />
+				<fileset dir="${basedir}/build/ant/classes" />
 				<globmapper from="*" to="BOOT-INF/classes/*"/>
 			</mappedresources>
 			<mappedresources>

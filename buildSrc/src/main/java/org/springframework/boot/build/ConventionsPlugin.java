@@ -43,7 +43,6 @@ public class ConventionsPlugin implements Plugin<Project> {
 		new EclipseConventions(systemRequirements).apply(project);
 		new TestFixturesConventions().apply(project);
 		new ProtobufConventions().apply(project);
-		RepositoryTransformersExtension.apply(project);
 	}
 
 }

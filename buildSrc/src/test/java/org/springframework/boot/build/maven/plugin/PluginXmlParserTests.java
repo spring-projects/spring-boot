@@ -3,14 +3,14 @@
  * the NOTICE and LICENSE files distributed with this project.
  */
 
-package org.springframework.boot.build.mavenplugin;
+package org.springframework.boot.build.maven.plugin;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 
 import org.junit.jupiter.api.Test;
 
-import org.springframework.boot.build.mavenplugin.PluginXmlParser.Plugin;
+import org.springframework.boot.build.maven.plugin.PluginXmlParser.Plugin;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;

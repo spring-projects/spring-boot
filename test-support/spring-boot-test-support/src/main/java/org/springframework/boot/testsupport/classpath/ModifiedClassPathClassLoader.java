@@ -39,6 +39,7 @@ import org.eclipse.aether.resolution.DependencyRequest;
 import org.eclipse.aether.resolution.DependencyResult;
 import org.eclipse.aether.supplier.RepositorySystemSupplier;
 import org.eclipse.aether.supplier.SessionBuilderSupplier;
+import org.eclipse.aether.util.repository.AuthenticationBuilder;
 
 import org.springframework.core.annotation.MergedAnnotation;
 import org.springframework.core.annotation.MergedAnnotations;
@@ -232,9 +233,7 @@ final class ModifiedClassPathClassLoader extends URLClassLoader {
 		return doWithRepositorySystem((repositorySystem) -> {
 			Exception latestFailure = null;
 			Path localRepository = Path.of(System.getProperty("user.home"), ".m2", "repository");
-			RemoteRepository remoteRepository = new RemoteRepository.Builder("central", "default",
-					"https://repo.maven.apache.org/maven2")
-				.build();
+			RemoteRepository remoteRepository = createMavenCentralRepository();
 			try (CloseableSession session = new SessionBuilderSupplier(repositorySystem).get()
 				.setSystemProperties(System.getProperties())
 				.withLocalRepositoryBaseDirectories(localRepository)
@@ -274,6 +273,18 @@ final class ModifiedClassPathClassLoader extends URLClassLoader {
 				// Ignore
 			}
 		}
+	}
+
+	private static RemoteRepository createMavenCentralRepository() {
+		String mirrorUrl = System.getenv("MAVEN_CENTRAL_MIRROR_URL");
+		if (mirrorUrl == null) {
+			return new RemoteRepository.Builder("central", "default", "https://repo.maven.apache.org/maven2").build();
+		}
+		return new RemoteRepository.Builder("central", "default", mirrorUrl)
+			.setAuthentication(new AuthenticationBuilder().addUsername(System.getenv("MAVEN_CENTRAL_MIRROR_USERNAME"))
+				.addPassword(System.getenv(("MAVEN_CENTRAL_MIRROR_PASSWORD")))
+				.build())
+			.build();
 	}
 
 	private static List<Dependency> createDependencies(String[] allCoordinates) {
