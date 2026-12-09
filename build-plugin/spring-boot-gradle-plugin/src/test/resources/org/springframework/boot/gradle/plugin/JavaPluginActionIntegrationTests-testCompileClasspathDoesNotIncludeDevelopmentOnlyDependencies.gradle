@@ -13,7 +13,7 @@ springBoot {
 }
 
 repositories {
-	mavenCentral()
+	{offlineMavenRepository}
 }
 
 dependencies {

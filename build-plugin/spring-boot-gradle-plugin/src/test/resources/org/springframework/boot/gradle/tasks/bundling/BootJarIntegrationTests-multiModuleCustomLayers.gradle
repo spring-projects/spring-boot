@@ -46,7 +46,7 @@ bootJar {
 }
 
 repositories {
-	mavenCentral()
+	{offlineMavenRepository}
 	maven {
 		url = 'repository'
 	}

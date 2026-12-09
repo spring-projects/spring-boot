@@ -6,6 +6,7 @@
 plugins {
 	id "java"
 	id "org.springframework.boot.docker-test"
+	id "org.springframework.boot.maven.offline-repository"
 	id "de.undercouch.download"
 }
 
@@ -14,25 +15,23 @@ description = "Spring Boot Loader Integration Tests"
 def oracleJdkVersion = "17.0.12"
 def oracleJdkArch = "aarch64".equalsIgnoreCase(System.getProperty("os.arch")) ? "aarch64" : "x64"
 
-configurations {
-	app
-}
-
 dependencies {
-	app project(path: ":platform:spring-boot-dependencies", configuration: "mavenRepository")
-	app project(path: ":build-plugin:spring-boot-gradle-plugin", configuration: "mavenRepository")
-	app project(path: ":starter:spring-boot-starter-webmvc", configuration: "mavenRepository")
-	app project(path: ":starter:spring-boot-starter", configuration: "mavenRepository")
-	app("org.bouncycastle:bcprov-jdk18on:1.78.1")
+	offlineMavenRepository(project(path: ":platform:spring-boot-dependencies"))
+	offlineMavenRepository(project(path: ":build-plugin:spring-boot-gradle-plugin"))
+	offlineMavenRepository(project(path: ":starter:spring-boot-starter-webmvc"))
+	offlineMavenRepository(project(path: ":starter:spring-boot-starter"))
+	offlineMavenRepository("org.apache.tomcat.embed:tomcat-embed-jasper")
+	offlineMavenRepository("org.glassfish.web:jakarta.servlet.jsp.jstl")
 
 	dockerTestImplementation(project(":test-support:spring-boot-docker-test-support"))
 	dockerTestImplementation(project(":starter:spring-boot-starter-test"))
 	dockerTestImplementation("org.testcontainers:testcontainers-junit-jupiter")
 }
 
-tasks.register("syncMavenRepository", Sync) {
-	from configurations.app
-	into layout.buildDirectory.dir("docker-test-maven-repository")
+tasks.named("populateOfflineMavenRepository") {
+	include("org.bouncycastle:bcprov-jdk18on:1.78.1")
+	include("org.bouncycastle:bcprov-jdk18on:1.84")
+	include("org.webjars:jquery:3.5.0")
 }
 
 tasks.register("syncAppSource", org.springframework.boot.build.SyncAppSource) {
@@ -41,7 +40,7 @@ tasks.register("syncAppSource", org.springframework.boot.build.SyncAppSource) {
 }
 
 tasks.register("buildApp", GradleBuild) {
-	dependsOn syncAppSource, syncMavenRepository
+	dependsOn syncAppSource, project.tasks.named("populateOfflineMavenRepository")
 	dir = layout.buildDirectory.dir("spring-boot-loader-tests-app")
 	startParameter.buildCacheEnabled = false
 	tasks  = ["build"]
@@ -53,7 +52,7 @@ tasks.register("syncSignedJarAppSource", org.springframework.boot.build.SyncAppS
 }
 
 tasks.register("buildSignedJarApp", GradleBuild) {
-	dependsOn syncSignedJarAppSource, syncMavenRepository
+	dependsOn syncSignedJarAppSource, project.tasks.named("populateOfflineMavenRepository")
 	dir = layout.buildDirectory.dir("spring-boot-loader-tests-signed-jar")
 	startParameter.buildCacheEnabled = false
 	tasks  = ["build"]
@@ -65,7 +64,7 @@ tasks.register("syncSignedJarRsaAppSource", org.springframework.boot.build.SyncA
 }
 
 tasks.register("buildSignedJarRsaApp", GradleBuild) {
-	dependsOn syncSignedJarRsaAppSource, syncMavenRepository
+	dependsOn syncSignedJarRsaAppSource, project.tasks.named("populateOfflineMavenRepository")
 	dir = layout.buildDirectory.dir("spring-boot-loader-tests-signed-jar-rsa")
 	startParameter.buildCacheEnabled = false
 	tasks  = ["build"]
@@ -77,7 +76,7 @@ tasks.register("syncWarAppSource", org.springframework.boot.build.SyncAppSource)
 }
 
 tasks.register("buildWarApp", GradleBuild) {
-	dependsOn syncWarAppSource, syncMavenRepository
+	dependsOn syncWarAppSource, project.tasks.named("populateOfflineMavenRepository")
 	dir = layout.buildDirectory.dir("spring-boot-loader-tests-war")
 	startParameter.buildCacheEnabled = false
 	tasks = ["build"]

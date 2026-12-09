@@ -80,13 +80,13 @@ class SpringBootAotPluginIntegrationTests {
 	@TestTemplate
 	void processAotHasTransitiveRuntimeDependenciesOnItsClasspath() {
 		String output = this.gradleBuild.build("processAotClasspath").getOutput();
-		assertThat(output).contains("org.jboss.logging" + File.separatorChar + "jboss-logging");
+		assertThat(output).contains(String.join(File.separator, List.of("org", "jboss", "logging", "jboss-logging")));
 	}
 
 	@TestTemplate
 	void processTestAotHasTransitiveRuntimeDependenciesOnItsClasspath() {
 		String output = this.gradleBuild.build("processTestAotClasspath").getOutput();
-		assertThat(output).contains("org.jboss.logging" + File.separatorChar + "jboss-logging");
+		assertThat(output).contains(String.join(File.separator, List.of("org", "jboss", "logging", "jboss-logging")));
 	}
 
 	@TestTemplate
