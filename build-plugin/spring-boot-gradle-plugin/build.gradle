@@ -11,8 +11,9 @@ plugins {
 	id "maven-publish"
 	id "org.springframework.boot.antora-contributor"
 	id "org.springframework.boot.docker-test"
-	id "org.springframework.boot.maven-repository"
 	id "org.springframework.boot.optional-dependencies"
+	id "org.springframework.boot.maven.consumable-publication"
+	id "org.springframework.boot.maven.offline-repository"
 }
 
 description = "Spring Boot Gradle Plugins"
@@ -68,6 +69,30 @@ repositories {
 	}
 }
 
+tasks.named("populateOfflineMavenRepository").configure {
+	include("ch.qos.logback:logback-classic:1.2.11")
+	include("commons-io:commons-io:2.6")
+	include("commons-io:commons-io:2.18.0")
+	include("commons-io:commons-io:2.19.0")
+	include("org.apache.commons:commons-lang3:3.9")
+	include("org.apache.commons:commons-lang3:3.12.0")
+	include("org.apiguardian:apiguardian-api:1.1.2")
+	include("org.bouncycastle:bcprov-jdk18on:1.78.1")
+	include("org.graalvm.buildtools:junit-platform-native:$nativeBuildToolsVersion")
+	include("org.hibernate.orm:hibernate-core:6.1.1.Final")
+	include("org.jetbrains.kotlin:kotlin-stdlib:$kotlinVersion")
+	include("org.jline:jline:3.21.0")
+	include("org.jruby:jruby-complete:1.7.25")
+	include("org.jspecify:jspecify:1.0.0")
+	include("org.junit.jupiter:junit-jupiter:$junitJupiterVersion")
+	include("org.junit.platform:junit-platform-launcher:1.9.1")
+	include("org.junit.platform:junit-platform-console:$junitJupiterVersion")
+	include("org.junit.platform:junit-platform-launcher:$junitJupiterVersion")
+	include("org.junit.platform:junit-platform-reporting:$junitJupiterVersion")
+	include("org.springframework:spring-core:5.2.5.RELEASE")
+	include("org.springframework.boot:spring-boot-starter-logging:2.2.0.RELEASE")
+}
+
 gradlePlugin {
 	plugins {
 		springBootPlugin {
@@ -98,6 +123,7 @@ validatePlugins {
 }
 
 tasks.named('test') {
+	dependsOn tasks.named("populateOfflineMavenRepository")
 	inputs.dir('src/docs/antora/modules/gradle-plugin/examples').withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('buildScripts')
 }
 

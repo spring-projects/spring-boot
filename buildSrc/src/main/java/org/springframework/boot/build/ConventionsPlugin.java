@@ -40,7 +40,6 @@ public class ConventionsPlugin implements Plugin<Project> {
 		new WarConventions().apply(project);
 		new EclipseConventions().apply(project);
 		new TestFixturesConventions().apply(project);
-		RepositoryTransformersExtension.apply(project);
 	}
 
 }

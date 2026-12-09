@@ -4,7 +4,6 @@
  */
 
 pluginManagement {
-	evaluate(new File("{parentRootDir}/buildSrc/SpringRepositorySupport.groovy")).apply(this)
 	repositories {
 		exclusiveContent {
 			forRepository {
@@ -16,7 +15,6 @@ pluginManagement {
 				includeGroup "org.springframework.boot"
 			}
 		}
-		spring.mavenRepositories()
 		gradlePluginPortal()
 	}
 	resolutionStrategy {

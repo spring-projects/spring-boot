@@ -53,10 +53,16 @@ jobs:
           commercial-snapshot-repository-url: ${{ vars.COMMERCIAL_SNAPSHOT_REPO_URL }}
           develocity-access-key: ${{ secrets.DEVELOCITY_ACCESS_KEY }}
           gradle-cache-read-only: false
+          gradle-plugin-portal-mirror-url: ${{ vars.COMMERCIAL_GRADLE_PLUGIN_PORTAL_MIRROR_URL }}
+          gradle-plugin-portal-mirror-username: ${{ secrets.COMMERCIAL_ARTIFACTORY_USERNAME }}
+          gradle-plugin-portal-mirror-password: ${{ secrets.COMMERCIAL_ARTIFACTORY_PASSWORD }}
           java-early-access: ${{ matrix.java.early-access || 'false' }}
           java-distribution: ${{ matrix.java.distribution }}
           java-toolchain: ${{ matrix.java.toolchain }}
           java-version: ${{ matrix.java.version }}
+          maven-central-mirror-url: ${{ vars.COMMERCIAL_MAVEN_CENTRAL_MIRROR_URL }}
+          maven-central-mirror-username: ${{ secrets.COMMERCIAL_ARTIFACTORY_USERNAME }}
+          maven-central-mirror-password: ${{ secrets.COMMERCIAL_ARTIFACTORY_PASSWORD }}
       - name: Send Notification
         if: always()
         uses: ./.github/actions/send-notification

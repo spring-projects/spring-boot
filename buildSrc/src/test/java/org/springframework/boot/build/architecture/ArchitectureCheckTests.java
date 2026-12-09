@@ -6,6 +6,8 @@
 package org.springframework.boot.build.architecture;
 
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -578,9 +580,21 @@ class ArchitectureCheckTests {
 				.append("    id 'java'\n")
 				.append("    id 'org.springframework.boot.architecture'\n")
 				.append("}\n\n")
-				.append("repositories {\n")
-				.append("    mavenCentral()\n")
-				.append("}\n\n")
+				.append("repositories {\n");
+			String mavenCentralMirrorUrl = System.getenv("MAVEN_CENTRAL_MIRROR_URL");
+			if (mavenCentralMirrorUrl != null) {
+				buildFile.append("    maven {\n")
+					.append("        url = \"" + mavenCentralMirrorUrl + "\"\n")
+					.append("        credentials {\n")
+					.append("            username = \"" + System.getenv("MAVEN_CENTRAL_MIRROR_USERNAME") + "\"\n")
+					.append("            password = \"" + System.getenv("MAVEN_CENTRAL_MIRROR_PASSWORD") + "\"\n")
+					.append("        }\n")
+					.append("    }\n");
+			}
+			else {
+				buildFile.append("    mavenCentral()");
+			}
+			buildFile.append("}\n\n")
 				.append("java {\n")
 				.append("    sourceCompatibility = '17'\n")
 				.append("    targetCompatibility = '17'\n")
@@ -616,6 +630,25 @@ class ArchitectureCheckTests {
 				.stream()
 				.map((entry) -> "'" + entry.getKey() + "' : '" + entry.getValue() + "'")
 				.collect(Collectors.joining(", ", "[", "]"));
+		}
+
+		private String repositoriesConfiguration() {
+			StringWriter configuration = new StringWriter();
+			PrintWriter out = new PrintWriter(configuration);
+			String mavenCentralMirrorUrl = System.getenv("MAVEN_CENTRAL_MIRROR_URL");
+			if (mavenCentralMirrorUrl != null) {
+				out.println("	maven {");
+				out.println("		url = \"" + mavenCentralMirrorUrl + "\"");
+				out.println("		credentials {");
+				out.println("			username = \"" + System.getenv("MAVEN_CENTRAL_MIRROR_USERNAME") + "\"");
+				out.println("			password = \"" + System.getenv("MAVEN_CENTRAL_MIRROR_PASSWORD") + "\"");
+				out.println("		}");
+				out.println("	}");
+			}
+			else {
+				out.println("	mavenCentral()");
+			}
+			return configuration.toString();
 		}
 
 		private record TaskConfiguration(Boolean prohibitObjectsRequireNonNull, Map<String, String> annotations) {

@@ -20,6 +20,15 @@ inputs:
     description: 'Whether Gradle''s cache should be read only'
     required: false
     default: 'true'
+  gradle-plugin-portal-mirror-url:
+    description: 'URL of the Gradle Plugin Portal mirror'
+    required: true
+  gradle-plugin-portal-mirror-username:
+    description: 'Username for authentication with the Gradle Plugin Portal mirror'
+    required: true
+  gradle-plugin-portal-mirror-password:
+    description: 'Password for authentication with the Maven Central mirror'
+    required: true
   java-distribution:
     description: 'Java distribution to use'
     required: false
@@ -36,6 +45,15 @@ inputs:
     description: 'Java version to compile and test with'
     required: false
     default: '25'
+  maven-central-mirror-url:
+    description: 'URL of the Maven Central mirror'
+    required: true
+  maven-central-mirror-username:
+    description: 'Username for authentication with the Maven Central mirror'
+    required: true
+  maven-central-mirror-password:
+    description:  'Password for authentication with the Maven Central mirror'
+    required: true
   publish:
     description: 'Whether to publish artifacts ready for deployment to Artifactory'
     required: false
@@ -50,6 +68,19 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Blackhole Maven Central
+      uses: mhalbritter/maven-central-proxying/.github/actions/blackhole-maven-central@f795171fe5ccba704509488c561d46285eb0ef02
+      if: ${{ runner.os == 'Linux' && inputs.maven-central-mirror-url }}
+    - name: Set up Maven Central mirror
+      uses: mhalbritter/maven-central-proxying/.github/actions/maven-central-mirror@f795171fe5ccba704509488c561d46285eb0ef02
+      if: ${{ runner.os == 'Linux' && inputs.maven-central-mirror-url }}
+      with:
+        url: ${{ inputs.maven-central-mirror-url }}
+        username: ${{ inputs.maven-central-mirror-username }}
+        password: ${{ inputs.maven-central-mirror-password }}
+        plugin-portal-url: ${{ inputs.gradle-plugin-portal-mirror-url }}
+        plugin-portal-username: ${{ inputs.gradle-plugin-portal-mirror-username }}
+        plugin-portal-password: ${{ inputs.gradle-plugin-portal-mirror-password }}
     - name: Prepare Gradle Build
       uses: ./.github/actions/prepare-gradle-build
       with:
