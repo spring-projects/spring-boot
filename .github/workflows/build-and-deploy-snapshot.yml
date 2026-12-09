@@ -26,6 +26,12 @@ jobs:
           commercial-snapshot-repository-url: ${{ vars.COMMERCIAL_SNAPSHOT_REPO_URL }}
           develocity-access-key: ${{ secrets.DEVELOCITY_ACCESS_KEY }}
           gradle-cache-read-only: false
+          gradle-plugin-portal-mirror-url: ${{ vars.COMMERCIAL_GRADLE_PLUGIN_PORTAL_MIRROR_URL }}
+          gradle-plugin-portal-mirror-username: ${{ secrets.COMMERCIAL_ARTIFACTORY_USERNAME }}
+          gradle-plugin-portal-mirror-password: ${{ secrets.COMMERCIAL_ARTIFACTORY_PASSWORD }}
+          maven-central-mirror-url: ${{ vars.COMMERCIAL_MAVEN_CENTRAL_MIRROR_URL }}
+          maven-central-mirror-username: ${{ secrets.COMMERCIAL_ARTIFACTORY_USERNAME }}
+          maven-central-mirror-password: ${{ secrets.COMMERCIAL_ARTIFACTORY_PASSWORD }}
           publish: true
       - name: Deploy
         uses: spring-io/artifactory-deploy-action@860632611280011966e3f460520dca3733bd9a93 # v0.0.8
@@ -69,8 +75,14 @@ jobs:
       commercial-repository-password: ${{ secrets.COMMERCIAL_ARTIFACTORY_PASSWORD }}
       commercial-repository-username: ${{ secrets.COMMERCIAL_ARTIFACTORY_USERNAME }}
       google-chat-webhook-url: ${{ secrets.GOOGLE_CHAT_WEBHOOK_URL }}
-      opensource-repository-password: ${{ secrets.ARTIFACTORY_PASSWORD }}
-      opensource-repository-username: ${{ secrets.ARTIFACTORY_USERNAME }}
+      gradle-plugin-portal-mirror-url: ${{ vars.COMMERCIAL_GRADLE_PLUGIN_PORTAL_MIRROR_URL }}
+      gradle-plugin-portal-mirror-username: ${{ secrets.COMMERCIAL_ARTIFACTORY_USERNAME }}
+      gradle-plugin-portal-mirror-password: ${{ secrets.COMMERCIAL_ARTIFACTORY_PASSWORD }}
+      maven-central-mirror-url: ${{ vars.COMMERCIAL_MAVEN_CENTRAL_MIRROR_URL }}
+      maven-central-mirror-username: ${{ secrets.COMMERCIAL_ARTIFACTORY_USERNAME }}
+      maven-central-mirror-password: ${{ secrets.COMMERCIAL_ARTIFACTORY_PASSWORD }}
+      opensource-repository-username: ${{ secrets.ARTIFACTORY_USERNAME}}
+      opensource-repository-password: ${{ secrets.ARTIFACTORY_PASSWORD}}
       token: ${{ secrets.GH_ACTIONS_REPO_TOKEN }}
     with:
       version: ${{ needs.build-and-deploy-snapshot.outputs.version }}

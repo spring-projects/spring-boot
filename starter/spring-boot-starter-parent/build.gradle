@@ -5,7 +5,6 @@
 
 plugins {
 	id "org.springframework.boot.deployed"
-	id "org.springframework.boot.maven-repository"
 }
 
 description = "Parent pom providing dependency and plugin management for applications built with Maven"

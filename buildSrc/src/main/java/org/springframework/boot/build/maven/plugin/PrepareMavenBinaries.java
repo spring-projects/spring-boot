@@ -3,7 +3,7 @@
  * the NOTICE and LICENSE files distributed with this project.
  */
 
-package org.springframework.boot.build.mavenplugin;
+package org.springframework.boot.build.maven.plugin;
 
 import java.util.Set;
 import java.util.stream.Collectors;

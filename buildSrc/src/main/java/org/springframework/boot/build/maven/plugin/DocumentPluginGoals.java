@@ -3,7 +3,7 @@
  * the NOTICE and LICENSE files distributed with this project.
  */
 
-package org.springframework.boot.build.mavenplugin;
+package org.springframework.boot.build.maven.plugin;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -21,9 +21,9 @@ import org.gradle.api.tasks.InputFile;
 import org.gradle.api.tasks.OutputDirectory;
 import org.gradle.api.tasks.TaskAction;
 
-import org.springframework.boot.build.mavenplugin.PluginXmlParser.Mojo;
-import org.springframework.boot.build.mavenplugin.PluginXmlParser.Parameter;
-import org.springframework.boot.build.mavenplugin.PluginXmlParser.Plugin;
+import org.springframework.boot.build.maven.plugin.PluginXmlParser.Mojo;
+import org.springframework.boot.build.maven.plugin.PluginXmlParser.Parameter;
+import org.springframework.boot.build.maven.plugin.PluginXmlParser.Plugin;
 
 /**
  * A {@link Task} to document the plugin's goals.
