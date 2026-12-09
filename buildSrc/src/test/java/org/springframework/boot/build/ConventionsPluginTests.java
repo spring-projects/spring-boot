@@ -54,11 +54,18 @@ class ConventionsPluginTests {
 			out.println("    id 'com.gradle.develocity'");
 			out.println("}");
 			out.println("include ':platform:spring-boot-internal-dependencies'");
+			out.println("include ':platform:spring-boot-dependencies'");
 		}
 		File internalDependencies = new File(this.projectDir,
 				"platform/spring-boot-internal-dependencies/build.gradle");
-		internalDependencies.getParentFile().mkdirs();
-		try (PrintWriter out = new PrintWriter(new FileWriter(internalDependencies))) {
+		writePlatform(internalDependencies);
+		File dependencies = new File(this.projectDir, "platform/spring-boot-dependencies/build.gradle");
+		writePlatform(dependencies);
+	}
+
+	private void writePlatform(File platform) throws IOException {
+		platform.getParentFile().mkdirs();
+		try (PrintWriter out = new PrintWriter(new FileWriter(platform))) {
 			out.println("plugins {");
 			out.println("    id 'java-platform'");
 			out.println("}");

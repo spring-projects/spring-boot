@@ -5,9 +5,9 @@
 
 plugins {
 	id "org.springframework.boot.antora-contributor"
-	id "org.springframework.boot.maven-plugin"
-	id "org.springframework.boot.optional-dependencies"
 	id "org.springframework.boot.docker-test"
+	id "org.springframework.boot.maven.plugin"
+	id "org.springframework.boot.optional-dependencies"
 }
 
 description = "Spring Boot Maven Plugin"
@@ -53,6 +53,18 @@ dependencies {
 		exclude(group: "javax.inject", module: "javax.inject")
 	}
 
+	offlineMavenRepository(project(path: ":build-plugin:spring-boot-maven-plugin"))
+	offlineMavenRepository(project(path: ":core:spring-boot"))
+	offlineMavenRepository(project(path: ":core:spring-boot-docker-compose"))
+	offlineMavenRepository(project(path: ":core:spring-boot-test"))
+	offlineMavenRepository(project(path: ":module:spring-boot-devtools"))
+	offlineMavenRepository(project(path: ":starter:spring-boot-starter-parent"))
+	offlineMavenRepository("org.springframework:spring-context")
+	offlineMavenRepository("org.springframework:spring-test")
+
+	runtimeOnly("io.micrometer:micrometer-observation")
+	runtimeOnly("org.sonatype.plexus:plexus-build-api")
+
 	testImplementation("org.apache.maven:maven-core") {
 		exclude(group: "javax.annotation", module: "javax.annotation-api")
 		exclude(group: "javax.inject", module: "javax.inject")
@@ -78,15 +90,11 @@ dependencies {
 	intTestImplementation("org.assertj:assertj-core")
 	intTestImplementation("org.junit.jupiter:junit-jupiter")
 
-	mavenRepository(project(path: ":core:spring-boot", configuration: "mavenRepository"))
-	mavenRepository(project(path: ":platform:spring-boot-dependencies", configuration: "mavenRepository"))
-	mavenRepository(project(path: ":core:spring-boot-test", configuration: "mavenRepository"))
-	mavenRepository(project(path: ":module:spring-boot-devtools", configuration: "mavenRepository"))
-	mavenRepository(project(path: ":core:spring-boot-docker-compose", configuration: "mavenRepository"))
-	mavenRepository(project(path: ":starter:spring-boot-starter-parent", configuration: "mavenRepository"))
-	mavenRepository("org.springframework:spring-test")
-
 	versionProperties(project(path: ":platform:spring-boot-dependencies", configuration: "resolvedBom"))
+}
+
+tasks.named("populateOfflineMavenRepository") {
+	include("org.springframework:spring-context:$springFrameworkVersion")
 }
 
 ext {
@@ -101,7 +109,6 @@ tasks.named("checkCompileClasspathForProhibitedDependencies") {
 tasks.register("copySettingsXml", Copy) {
 	from file("src/intTest/projects/settings.xml")
 	into layout.buildDirectory.dir("generated-resources/settings")
-	filter(springRepositoryTransformers.mavenSettings())
 }
 
 sourceSets {

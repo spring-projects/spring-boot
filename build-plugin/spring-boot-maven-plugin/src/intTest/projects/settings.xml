@@ -1,33 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <settings>
 	<localRepository>@localRepositoryPath@</localRepository>
-	<servers>
-		<server>
-			<id>spring-commercial-release</id>
-			<username>${env.COMMERCIAL_REPO_USERNAME}</username>
-			<password>${env.COMMERCIAL_REPO_PASSWORD}</password>
-		</server>
-		<server>
-			<id>spring-commercial-snapshot</id>
-			<username>${env.COMMERCIAL_REPO_USERNAME}</username>
-			<password>${env.COMMERCIAL_REPO_PASSWORD}</password>
-		</server>
-		<server>
-			<id>spring-release-train</id>
-			<username>${env.RELEASE_TRAIN_MAVEN_REPOSITORY_USERNAME}</username>
-			<password>${env.RELEASE_TRAIN_MAVEN_REPOSITORY_PASSWORD}</password>
-		</server>
-	</servers>
+@mavenCentralMirror@
 	<profiles>
 		<profile>
-			<id>it-repo</id>
+			<id>offline-maven-repository</id>
 			<activation>
 				<activeByDefault>true</activeByDefault>
 			</activation>
 			<repositories>
 				<repository>
-					<id>local.central</id>
-					<url>@localCentralUrl@</url>
+					<id>offline</id>
+					<url>@offlineMavenRepositoryUrl@</url>
 					<releases>
 						<enabled>true</enabled>
 					</releases>
@@ -35,12 +19,11 @@
 						<enabled>true</enabled>
 					</snapshots>
 				</repository>
-				<!-- {spring.mavenRepositories} -->
 			</repositories>
 			<pluginRepositories>
 				<pluginRepository>
-					<id>local.central</id>
-					<url>@localCentralUrl@</url>
+					<id>offline</id>
+					<url>@offlineMavenRepositoryUrl@</url>
 					<releases>
 						<enabled>true</enabled>
 					</releases>
@@ -48,7 +31,6 @@
 						<enabled>true</enabled>
 					</snapshots>
 				</pluginRepository>
-				<!-- {spring.mavenPluginRepositories} -->
 			</pluginRepositories>
 		</profile>
 	</profiles>

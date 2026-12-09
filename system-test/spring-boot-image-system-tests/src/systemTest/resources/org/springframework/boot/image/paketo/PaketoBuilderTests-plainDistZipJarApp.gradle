@@ -3,30 +3,25 @@
  * the NOTICE and LICENSE files distributed with this project.
  */
 
+buildscript {
+	dependencies {
+		classpath(enforcedPlatform("org.springframework.boot:spring-boot-dependencies:{bootVersion}"))
+	}
+}
+
 plugins {
 	id 'org.springframework.boot' version '{bootVersion}'
-	id 'io.spring.dependency-management' version '{dependencyManagementPluginVersion}'
 	id 'java'
 	id 'application'
 }
 
 repositories {
-	exclusiveContent {
-		forRepository {
-			maven {
-				url = '{systemTestMavenRepository}'
-			}
-		}
-		filter {
-			includeGroup "org.springframework.boot"
-		}
-	}
-	mavenCentral()
-	spring.mavenRepositories()
+	{offlineMavenRepository}
 }
 
 dependencies {
-	implementation("org.springframework.boot:spring-boot-starter-webmvc:{bootVersion}")
+	implementation(enforcedPlatform("org.springframework.boot:spring-boot-dependencies:{bootVersion}"))
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 }
 
 bootJar {
