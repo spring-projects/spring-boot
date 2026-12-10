@@ -1079,7 +1079,7 @@ bom {
 			]
 		}
 	}
-	library("Jetty", "12.1.15") {
+	library("Jetty", "12.1.16") {
 		prohibit {
 			contains ".alpha"
 			because "we don't want alpha dependencies"
