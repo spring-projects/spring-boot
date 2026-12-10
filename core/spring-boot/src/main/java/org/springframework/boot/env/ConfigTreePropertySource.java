@@ -8,6 +8,7 @@ package org.springframework.boot.env;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.FileVisitOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -295,7 +296,7 @@ public class ConfigTreePropertySource extends EnumerablePropertySource<Path>
 
 		@Override
 		public String toString() {
-			String string = new String(getBytes());
+			String string = new String(getBytes(), StandardCharsets.UTF_8);
 			if (this.autoTrimTrailingNewLine) {
 				string = autoTrimTrailingNewLine(string);
 			}
