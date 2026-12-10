@@ -105,7 +105,6 @@ final class TldPatterns {
 		skipPatterns.add("tomcat-util-scan.jar");
 		skipPatterns.add("tomcat-util.jar");
 		skipPatterns.add("tomcat-websocket.jar");
-		skipPatterns.add("tools.jar");
 		skipPatterns.add("unboundid-ldapsdk-*.jar");
 		skipPatterns.add("websocket-api.jar");
 		skipPatterns.add("websocket-client-api.jar");
