@@ -230,6 +230,9 @@ do as they were designed before this was clarified.
 | https://resteasy.jboss.org/[RESTEasy]
 | https://github.com/resteasy/resteasy-spring-boot
 
+| Semantic Resilience
+| https://github.com/Vicente-MD/jev-resilience
+
 | https://sentry.io[Sentry]
 | https://github.com/getsentry/sentry-java/tree/master/sentry-spring-boot-starter
 
