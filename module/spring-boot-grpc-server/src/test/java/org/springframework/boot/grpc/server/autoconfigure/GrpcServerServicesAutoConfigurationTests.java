@@ -14,10 +14,8 @@ import org.mockito.Mockito;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.grpc.server.autoconfigure.GrpcServerServicesAutoConfiguration.GrpcServerReflectionServiceConfiguration;
 import org.springframework.boot.test.context.FilteredClassLoader;
-import org.springframework.boot.test.context.assertj.ApplicationContextAssert;
 import org.springframework.boot.test.context.assertj.AssertableApplicationContext;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
-import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.grpc.server.lifecycle.GrpcServerLifecycle;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -85,9 +83,8 @@ class GrpcServerServicesAutoConfigurationTests {
 				.run(this::assertThatContextDoesNotHaveReflectionServiceBeans);
 		}
 
-		private ApplicationContextAssert<ConfigurableApplicationContext> assertThatContextHasReflectionServiceBeans(
-				AssertableApplicationContext context) {
-			return assertThat(context).hasBean("grpcServerReflectionService");
+		private void assertThatContextHasReflectionServiceBeans(AssertableApplicationContext context) {
+			assertThat(context).hasBean("grpcServerReflectionService");
 		}
 
 		private void assertThatContextDoesNotHaveReflectionServiceBeans(AssertableApplicationContext context) {
