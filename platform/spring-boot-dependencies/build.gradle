@@ -788,7 +788,7 @@ bom {
 			]
 		}
 	}
-	library("Infinispan", "16.3.2") {
+	library("Infinispan", "16.3.3") {
 		group("org.infinispan") {
 			bom("infinispan-bom")
 		}
