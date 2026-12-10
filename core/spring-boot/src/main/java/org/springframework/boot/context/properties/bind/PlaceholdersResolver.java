@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.core.env.PropertyResolver;
 
 /**
- * Optional strategy that used by a {@link Binder} to resolve property placeholders.
+ * Optional strategy used by a {@link Binder} to resolve property placeholders.
  *
  * @author Phillip Webb
  * @author Madhura Bhave
