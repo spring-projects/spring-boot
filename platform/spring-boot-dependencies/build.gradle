@@ -1401,7 +1401,7 @@ bom {
 			releaseNotes("https://github.com/redis/lettuce/releases/tag/{version}")
 		}
 	}
-	library("Liquibase", "5.0.4") {
+	library("Liquibase", "5.0.5") {
 		group("org.liquibase") {
 			modules = [
 				"liquibase-cdi",
