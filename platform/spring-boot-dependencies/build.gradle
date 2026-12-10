@@ -1415,7 +1415,7 @@ bom {
 			releaseNotes("https://github.com/liquibase/liquibase/releases/tag/v{version}")
 		}
 	}
-	library("Log4j2", "2.25.5") {
+	library("Log4j2", "2.25.6") {
 		prohibit {
 			contains "-alpha"
 			contains "-beta"
