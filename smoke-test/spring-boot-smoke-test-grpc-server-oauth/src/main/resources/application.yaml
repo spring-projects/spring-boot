@@ -1,5 +1,9 @@
 logging.level.org.springframework.security: TRACE
 spring:
+  grpc:
+    server:
+      reflection:
+        enabled: true
   security:
     oauth2:
       authorizationserver:

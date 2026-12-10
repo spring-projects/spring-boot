@@ -364,13 +364,12 @@ The name you provide can be used as a client channel target using the form `in-p
 [[io.grpc.server.reflection]]
 === Reflection
 
-When it's available, Spring Boot will auto-configure the https://grpc.io/docs/guides/reflection/[gRPC Reflection service].
+When it's available and configprop:spring.grpc.server.reflection.enabled[] is set to `true`, Spring Boot will auto-configure the https://grpc.io/docs/guides/reflection/[gRPC Reflection service].
 This allows clients to browse the metadata of your services and download their `.proto` files.
 
 The reflection service resides in the `io.grpc:grpc-services` library, which is an optional dependency.
-You will need to add the dependency to your project in order for auto-configuration to apply.
+You will need to add the dependency to your project and set the enabled property in order for auto-configuration to apply.
 
-TIP: If you have the `io.grpc:grpc-services` library but prefer that reflection isn't auto-configured, you can set configprop:spring.grpc.server.reflection.enabled[] to `false`.
 
 
 

@@ -34,7 +34,7 @@ public final class GrpcServerServicesAutoConfiguration {
 	@Configuration(proxyBeanMethods = false)
 	@ConditionalOnClass(ProtoReflectionServiceV1.class)
 	@ConditionalOnBean(BindableService.class)
-	@ConditionalOnBooleanProperty(name = "spring.grpc.server.reflection.enabled", matchIfMissing = true)
+	@ConditionalOnBooleanProperty("spring.grpc.server.reflection.enabled")
 	static class GrpcServerReflectionServiceConfiguration {
 
 		@Bean

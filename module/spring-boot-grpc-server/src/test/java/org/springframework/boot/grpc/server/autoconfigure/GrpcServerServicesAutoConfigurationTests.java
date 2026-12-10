@@ -14,7 +14,10 @@ import org.mockito.Mockito;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.grpc.server.autoconfigure.GrpcServerServicesAutoConfiguration.GrpcServerReflectionServiceConfiguration;
 import org.springframework.boot.test.context.FilteredClassLoader;
+import org.springframework.boot.test.context.assertj.ApplicationContextAssert;
+import org.springframework.boot.test.context.assertj.AssertableApplicationContext;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.grpc.server.lifecycle.GrpcServerLifecycle;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -40,52 +43,56 @@ class GrpcServerServicesAutoConfigurationTests {
 		private final ApplicationContextRunner contextRunner = GrpcServerServicesAutoConfigurationTests.this.contextRunner;
 
 		@Test
-		void whenAutoConfigurationIsNotSkippedCreatesReflectionServiceBean() {
-			this.contextRunner.run((context) -> {
-				assertThat(context).hasSingleBean(GrpcServerReflectionServiceConfiguration.class);
-				assertThat(context).hasBean("grpcServerReflectionService");
-			});
+		void whenAutoConfigurationIsNotSkippedDoesNotCreateReflectionServiceBean() {
+			this.contextRunner.run(this::assertThatContextDoesNotHaveReflectionServiceBeans);
 		}
 
 		@Test
 		void whenGrpcServicesNotOnClasspathAutoConfigurationIsSkipped() {
 			this.contextRunner.withClassLoader(new FilteredClassLoader(ProtoReflectionServiceV1.class))
-				.run((context) -> assertThat(context).doesNotHaveBean(GrpcServerReflectionServiceConfiguration.class));
+				.run(this::assertThatContextDoesNotHaveReflectionServiceBeans);
 		}
 
 		@Test
 		void whenNoBindableServiceDefinedAutoConfigurationIsSkipped() {
 			new ApplicationContextRunner()
 				.withConfiguration(AutoConfigurations.of(GrpcServerServicesAutoConfiguration.class))
-				.run((context) -> assertThat(context).doesNotHaveBean(GrpcServerReflectionServiceConfiguration.class));
+				.run(this::assertThatContextDoesNotHaveReflectionServiceBeans);
 		}
 
 		@Test
 		void whenReflectionEnabledPropertyIsTrueAutoConfigurationIsNotSkipped() {
 			this.contextRunner.withPropertyValues("spring.grpc.server.reflection.enabled=true")
-				.run((context) -> assertThat(context).hasBean("grpcServerReflectionService"));
+				.run(this::assertThatContextHasReflectionServiceBeans);
 		}
 
 		@Test
 		void whenReflectionEnabledPropertyIsFalseAutoConfigurationIsSkipped() {
-			this.contextRunner.withPropertyValues("spring.grpc.server.reflection.enabled=false").run((context) -> {
-				assertThat(context).doesNotHaveBean("grpcServerReflectionService");
-				assertThat(context).doesNotHaveBean(GrpcServerReflectionServiceConfiguration.class);
-			});
+			this.contextRunner.withPropertyValues("spring.grpc.server.reflection.enabled=false")
+				.run(this::assertThatContextDoesNotHaveReflectionServiceBeans);
 		}
 
 		@Test
-		void whenServerEnabledPropertyIsTrueAutoConfigurationIsNotSkipped() {
+		void whenServerEnabledPropertyIsTrueAndReflectionEnabledPropertyIsMissingAutoConfigurationIsSkipped() {
 			this.contextRunner.withPropertyValues("spring.grpc.server.enabled=true")
-				.run((context) -> assertThat(context).hasBean("grpcServerReflectionService"));
+				.run(this::assertThatContextDoesNotHaveReflectionServiceBeans);
 		}
 
 		@Test
-		void whenServerEnabledPropertyIsFalseAutoConfigurationIsSkipped() {
-			this.contextRunner.withPropertyValues("spring.grpc.server.enabled=false").run((context) -> {
-				assertThat(context).doesNotHaveBean("grpcServerReflectionService");
-				assertThat(context).doesNotHaveBean(GrpcServerReflectionServiceConfiguration.class);
-			});
+		void whenServerEnabledPropertyIsFalseAndReflectionEnabledPropertyIsTrueAutoConfigurationIsSkipped() {
+			this.contextRunner
+				.withPropertyValues("spring.grpc.server.enabled=false", "spring.grpc.server.reflection.enabled=true")
+				.run(this::assertThatContextDoesNotHaveReflectionServiceBeans);
+		}
+
+		private ApplicationContextAssert<ConfigurableApplicationContext> assertThatContextHasReflectionServiceBeans(
+				AssertableApplicationContext context) {
+			return assertThat(context).hasBean("grpcServerReflectionService");
+		}
+
+		private void assertThatContextDoesNotHaveReflectionServiceBeans(AssertableApplicationContext context) {
+			assertThat(context).doesNotHaveBean("grpcServerReflectionService");
+			assertThat(context).doesNotHaveBean(GrpcServerReflectionServiceConfiguration.class);
 		}
 
 	}
