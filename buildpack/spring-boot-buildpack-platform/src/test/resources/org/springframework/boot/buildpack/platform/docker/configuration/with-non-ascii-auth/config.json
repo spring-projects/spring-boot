@@ -1,0 +1,7 @@
+{
+  "auths": {
+    "https://index.docker.io/v1/": {
+      "auth": "dXNlcjpww6Rzc3fDtnJk4oKs"
+    }
+  }
+}
