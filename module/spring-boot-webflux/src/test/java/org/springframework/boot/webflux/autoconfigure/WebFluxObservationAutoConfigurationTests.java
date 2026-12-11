@@ -14,8 +14,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.micrometer.metrics.MaximumAllowableTagsMeterFilter;
 import org.springframework.boot.micrometer.metrics.autoconfigure.MetricsAutoConfiguration;
+import org.springframework.boot.micrometer.metrics.autoconfigure.MetricsProperties;
 import org.springframework.boot.micrometer.observation.autoconfigure.ObservationAutoConfiguration;
+import org.springframework.boot.micrometer.observation.autoconfigure.ObservationProperties;
+import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.assertj.AssertableReactiveWebApplicationContext;
 import org.springframework.boot.test.context.runner.ReactiveWebApplicationContextRunner;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -35,6 +39,7 @@ import static org.mockito.Mockito.mock;
  * @author Dmytro Nosan
  * @author Madhura Bhave
  * @author Moritz Halbritter
+ * @author WooSeung Kim
  */
 @ExtendWith(OutputCaptureExtension.class)
 class WebFluxObservationAutoConfigurationTests {
@@ -105,6 +110,20 @@ class WebFluxObservationAutoConfigurationTests {
 				assertThat(context).hasBean("customServerRequestObservationConvention");
 				assertThat(context).hasSingleBean(ServerRequestObservationConvention.class);
 			});
+	}
+
+	@Test
+	void shouldBackOffIfObservationPropertiesIsNotPresent() {
+		this.contextRunner.withClassLoader(new FilteredClassLoader(ObservationProperties.class))
+			.run((context) -> assertThat(context).doesNotHaveBean(ServerRequestObservationConvention.class));
+	}
+
+	@Test
+	void shouldNotProvideUriTagFilterIfMetricsPropertiesIsNotPresent() {
+		this.contextRunner.withClassLoader(new FilteredClassLoader(MetricsProperties.class))
+			.run((context) -> assertThat(context).doesNotHaveBean(MetricsProperties.class)
+				.doesNotHaveBean(MaximumAllowableTagsMeterFilter.class)
+				.hasSingleBean(ServerRequestObservationConvention.class));
 	}
 
 	private MeterRegistry getInitializedMeterRegistry(AssertableReactiveWebApplicationContext context) {
