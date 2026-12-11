@@ -25,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
  * @author Scott Frederick
  * @author Phillip Webb
  * @author Moritz Halbritter
+ * @author joy.y
  */
 @MockPkcs11Security
 class WebServerSslBundleTests {
@@ -66,6 +67,18 @@ class WebServerSslBundleTests {
 		SslOptions options = bundle.getOptions();
 		assertThat(options.getCiphers()).containsExactly("ONE", "TWO", "THREE");
 		assertThat(options.getEnabledProtocols()).containsExactly("TLSv1.1", "TLSv1.2");
+	}
+
+	@Test
+	@WithPackageResources("test.p12")
+	void whenJksKeyStorePasswordUsedForKeyManager() {
+		Ssl ssl = new Ssl();
+		ssl.setKeyStore("classpath:test.p12");
+		ssl.setKeyStoreType("PKCS12");
+		ssl.setKeyStorePassword("secret");
+		SslBundle bundle = WebServerSslBundle.get(ssl);
+		assertThat(bundle.getManagers().getKeyManagerFactory().getKeyManagers()).isNotEmpty();
+		assertThat(bundle.getStores().getKeyStorePassword()).isEqualTo("secret");
 	}
 
 	@Test
@@ -126,6 +139,20 @@ class WebServerSslBundleTests {
 		SslOptions options = bundle.getOptions();
 		assertThat(options.getCiphers()).containsExactly("ONE", "TWO", "THREE");
 		assertThat(options.getEnabledProtocols()).containsExactly("TLSv1.1", "TLSv1.2");
+	}
+
+	@Test
+	@WithPackageResources({ "test-cert.pem", "test-key.pem", "test.p12" })
+	void whenPemKeyStorePropertiesIgnoreJksKeyStorePassword() {
+		Ssl ssl = new Ssl();
+		ssl.setCertificate("classpath:test-cert.pem");
+		ssl.setCertificatePrivateKey("classpath:test-key.pem");
+		ssl.setKeyStore("classpath:test.p12");
+		ssl.setKeyStoreType("PKCS12");
+		ssl.setKeyStorePassword("secret");
+		SslBundle bundle = WebServerSslBundle.get(ssl);
+		assertThat(bundle.getManagers().getKeyManagerFactory().getKeyManagers()).isNotEmpty();
+		assertThat(bundle.getStores().getKeyStorePassword()).isNull();
 	}
 
 	@Test
