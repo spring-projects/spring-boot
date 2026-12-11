@@ -137,7 +137,8 @@ public final class WebServerSslBundle implements SslBundle {
 	private static SslStoreBundle createStoreBundle(Ssl ssl) {
 		KeyStore keyStore = createKeyStore(ssl);
 		KeyStore trustStore = createTrustStore(ssl);
-		return new WebServerSslStoreBundle(keyStore, trustStore, ssl.getKeyStorePassword());
+		String keyStorePassword = hasPemKeyStoreProperties(ssl) ? null : ssl.getKeyStorePassword();
+		return new WebServerSslStoreBundle(keyStore, trustStore, keyStorePassword);
 	}
 
 	private static @Nullable KeyStore createKeyStore(Ssl ssl) {
