@@ -95,6 +95,17 @@ class JavaLoggingSystemTests extends AbstractLoggingSystemTests {
 	}
 
 	@Test
+	void withFileInDirectoryWithNonAsciiName(CapturedOutput output) {
+		File directory = new File(tmpDir(), "caf\u00e9-\u65e5\u5fd7");
+		assertThat(directory.mkdirs()).isTrue();
+		this.loggingSystem.beforeInitialize();
+		this.loggingSystem.initialize(getInitializationContext(), null, getLogFile(null, directory.getPath()));
+		this.logger.info("Hello world");
+		assertThat(output).contains("Hello world");
+		assertThat(directory.listFiles(SPRING_LOG_FILTER)).isNotEmpty();
+	}
+
+	@Test
 	void testCustomFormatter(CapturedOutput output) {
 		this.loggingSystem.beforeInitialize();
 		this.loggingSystem.initialize(getInitializationContext(), null, null);
