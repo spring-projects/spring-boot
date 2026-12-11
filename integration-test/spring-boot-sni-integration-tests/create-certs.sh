@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -eo pipefail
+
 create_ssl_config() {
     cat > openssl.cnf <<_END_
     subjectAltName = @alt_names
@@ -51,8 +53,8 @@ generate_cert() {
 }
 
 if ! command -v openssl &> /dev/null; then
-    echo "openssl is required"
-    exit
+    echo "openssl is required" >&2
+    exit 1
 fi
 
 mkdir -p certs
