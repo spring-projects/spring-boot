@@ -23,8 +23,13 @@ import org.springframework.util.ClassUtils;
  * If the {@code "spring.threads.virtual.enabled"} property is enabled and the current JVM
  * is 21 or later, then the Reactor System property is set to configure the Bounded
  * Elastic Scheduler to use Virtual Threads globally.
+ * <p>
+ * If the {@code "spring.reactor.schedulers.boundedelastic.max-size"} property is set, the
+ * Reactor System property is set to configure the maximum number of threads of the
+ * default Bounded Elastic Scheduler.
  *
  * @author Brian Clozel
+ * @author Minseo Kim
  * @since 3.2.0
  */
 public class ReactorEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
@@ -47,6 +52,11 @@ public class ReactorEnvironmentPostProcessor implements EnvironmentPostProcessor
 		}
 		if (Threading.VIRTUAL.isActive(environment)) {
 			System.setProperty("reactor.schedulers.defaultBoundedElasticOnVirtualThreads", "true");
+		}
+		Integer boundedElasticMaxSize = environment.getProperty("spring.reactor.schedulers.boundedelastic.max-size",
+				Integer.class);
+		if (boundedElasticMaxSize != null) {
+			System.setProperty("reactor.schedulers.defaultBoundedElasticSize", boundedElasticMaxSize.toString());
 		}
 	}
 
