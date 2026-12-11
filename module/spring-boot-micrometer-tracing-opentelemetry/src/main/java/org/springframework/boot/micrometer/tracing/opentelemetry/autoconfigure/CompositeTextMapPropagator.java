@@ -49,21 +49,42 @@ class CompositeTextMapPropagator implements TextMapPropagator {
 	 * @param injectors the injectors
 	 * @param mutuallyExclusiveExtractors the mutually exclusive extractors. They are
 	 * applied in order, and as soon as an extractor extracts a context, the other
-	 * extractors after it are no longer invoked
+	 * extractors after it are no longer invoked. Only the first {@link B3Propagator} is
+	 * applied, as each one extracts both B3 formats
 	 * @param baggagePropagator the baggage propagator to use, or {@code null}
 	 */
 	CompositeTextMapPropagator(Collection<TextMapPropagator> injectors,
 			Collection<TextMapPropagator> mutuallyExclusiveExtractors, @Nullable TextMapPropagator baggagePropagator) {
 		this.injectors = injectors;
-		this.extractors = mutuallyExclusiveExtractors;
+		this.extractors = withoutRedundantB3Extractors(mutuallyExclusiveExtractors);
 		this.baggagePropagator = baggagePropagator;
 		Set<String> fields = new LinkedHashSet<>();
 		fields(this.injectors).forEach(fields::add);
-		fields(this.extractors).forEach(fields::add);
+		fields(mutuallyExclusiveExtractors).forEach(fields::add);
 		if (baggagePropagator != null) {
 			fields.addAll(baggagePropagator.fields());
 		}
 		this.fields = Collections.unmodifiableSet(fields);
+	}
+
+	/**
+	 * Returns the given extractors without any {@link B3Propagator} after the first. A
+	 * {@link B3Propagator} extracts both the single and the multiple headers formats,
+	 * whichever format it injects, so a second one would only repeat the same work.
+	 * @param extractors the extractors
+	 * @return the extractors without redundant B3 propagators
+	 */
+	private static List<TextMapPropagator> withoutRedundantB3Extractors(Collection<TextMapPropagator> extractors) {
+		List<TextMapPropagator> result = new ArrayList<>(extractors.size());
+		boolean hasB3 = false;
+		for (TextMapPropagator extractor : extractors) {
+			boolean isB3 = extractor instanceof B3Propagator;
+			if (!isB3 || !hasB3) {
+				result.add(extractor);
+			}
+			hasB3 = hasB3 || isB3;
+		}
+		return Collections.unmodifiableList(result);
 	}
 
 	private Stream<String> fields(Collection<TextMapPropagator> propagators) {
