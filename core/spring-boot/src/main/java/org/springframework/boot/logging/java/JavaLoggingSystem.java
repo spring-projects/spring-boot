@@ -9,8 +9,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
@@ -37,7 +35,6 @@ import org.springframework.core.annotation.Order;
 import org.springframework.core.io.Resource;
 import org.springframework.util.Assert;
 import org.springframework.util.ClassUtils;
-import org.springframework.util.FileCopyUtils;
 import org.springframework.util.StringUtils;
 
 /**
@@ -100,22 +97,26 @@ public class JavaLoggingSystem extends AbstractLoggingSystem {
 		Assert.notNull(location, "'location' must not be null");
 		try {
 			Resource resource = ApplicationResourceLoader.get().getResource(location);
-			String configuration = FileCopyUtils.copyToString(new InputStreamReader(resource.getInputStream()));
-			if (logFile != null) {
-				configuration = configuration.replace("${LOG_FILE}", StringUtils.cleanPath(logFile.toString()));
+			try (InputStream configuration = readConfiguration(resource, logFile)) {
+				LogManager.getLogManager().readConfiguration(configuration);
 			}
-			LogManager.getLogManager().readConfiguration(toInputStream(configuration));
 		}
 		catch (Exception ex) {
 			throw new IllegalStateException("Could not initialize Java logging from " + location, ex);
 		}
 	}
 
-	private InputStream toInputStream(String configuration) throws IOException {
-		// LogManager reads the stream as ISO-8859-1 so we use Properties to escape any
-		// characters that cannot be represented
+	private InputStream readConfiguration(Resource resource, @Nullable LogFile logFile) throws IOException {
+		if (logFile == null) {
+			return resource.getInputStream();
+		}
+		// LogManager uses Properties under the hood
 		Properties properties = new Properties();
-		properties.load(new StringReader(configuration));
+		try (InputStream inputStream = resource.getInputStream()) {
+			properties.load(inputStream);
+		}
+		String path = StringUtils.cleanPath(logFile.toString());
+		properties.replaceAll((key, value) -> ((String) value).replace("${LOG_FILE}", path));
 		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 		properties.store(outputStream, null);
 		return new ByteArrayInputStream(outputStream.toByteArray());
