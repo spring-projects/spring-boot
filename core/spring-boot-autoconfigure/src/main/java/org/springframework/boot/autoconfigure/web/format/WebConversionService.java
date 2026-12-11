@@ -6,13 +6,14 @@
 package org.springframework.boot.autoconfigure.web.format;
 
 import java.time.format.DateTimeFormatter;
+import java.util.Calendar;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import org.jspecify.annotations.Nullable;
 
 import org.springframework.format.datetime.DateFormatter;
-import org.springframework.format.datetime.DateFormatterRegistrar;
+import org.springframework.format.datetime.DateTimeFormatAnnotationFormatterFactory;
 import org.springframework.format.datetime.standard.DateTimeFormatterRegistrar;
 import org.springframework.format.number.NumberFormatAnnotationFormatterFactory;
 import org.springframework.format.number.money.CurrencyUnitFormatter;
@@ -95,13 +96,15 @@ public class WebConversionService extends DefaultFormattingConversionService {
 	}
 
 	private void registerJavaDate(DateTimeFormatters dateTimeFormatters) {
-		DateFormatterRegistrar dateFormatterRegistrar = new DateFormatterRegistrar();
+		// DateTimeFormatterRegistrar already registered the Date/Calendar/Long
+		// converters.
 		String datePattern = dateTimeFormatters.getDatePattern();
 		if (datePattern != null) {
 			DateFormatter dateFormatter = new DateFormatter(datePattern);
-			dateFormatterRegistrar.setFormatter(dateFormatter);
+			addFormatter(dateFormatter);
+			addFormatterForFieldType(Calendar.class, dateFormatter);
 		}
-		dateFormatterRegistrar.registerFormatters(this);
+		addFormatterForFieldAnnotation(new DateTimeFormatAnnotationFormatterFactory());
 	}
 
 }
