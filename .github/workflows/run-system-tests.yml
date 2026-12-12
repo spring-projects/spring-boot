@@ -2,7 +2,7 @@ name: Run System Tests
 on:
   push:
     branches:
-      - '4.1.x'
+      - 'temp/offline-maven-repository/4.1.x'
 permissions:
   contents: read
 jobs:
