@@ -2,7 +2,7 @@ name: CI
 on:
   push:
     branches:
-      - '4.0.x'
+      - temp/offline-maven-repository/4.0.x
 permissions:
   contents: read
 jobs:
@@ -63,11 +63,3 @@ jobs:
           maven-central-mirror-url: ${{ vars.COMMERCIAL_MAVEN_CENTRAL_MIRROR_URL }}
           maven-central-mirror-username: ${{ secrets.COMMERCIAL_ARTIFACTORY_USERNAME }}
           maven-central-mirror-password: ${{ secrets.COMMERCIAL_ARTIFACTORY_PASSWORD }}
-      - name: Send Notification
-        if: always()
-        uses: ./.github/actions/send-notification
-        with:
-          build-scan-url: ${{ steps.build.outputs.build-scan-url }}
-          run-name: ${{ format('{0} | {1} | Java {2}', github.ref_name, matrix.os.name, matrix.java.version) }}
-          status: ${{ job.status }}
-          webhook-url: ${{ secrets.GOOGLE_CHAT_WEBHOOK_URL }}
