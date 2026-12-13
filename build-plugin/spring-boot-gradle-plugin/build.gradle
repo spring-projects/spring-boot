@@ -72,9 +72,15 @@ repositories {
 
 tasks.named("populateOfflineMavenRepository").configure {
 	include("ch.qos.logback:logback-classic:1.2.11")
+	include("com.google.protobuf:protobuf-java:4.34.0")
+	include("com.google.protobuf:protoc:4.33.5")
+	include("com.google.protobuf:protoc:4.34.0")
 	include("commons-io:commons-io:2.6")
 	include("commons-io:commons-io:2.18.0")
 	include("commons-io:commons-io:2.19.0")
+	include("io.grpc:grpc-util:1.79.0")
+	include("io.grpc:protoc-gen-grpc-java:1.78.0")
+	include("io.grpc:protoc-gen-grpc-java:1.79.0")
 	include("org.apache.commons:commons-lang3:3.9")
 	include("org.apache.commons:commons-lang3:3.12.0")
 	include("org.apiguardian:apiguardian-api:1.1.2")
