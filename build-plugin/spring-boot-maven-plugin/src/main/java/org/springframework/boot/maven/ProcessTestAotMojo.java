@@ -41,6 +41,7 @@ import org.eclipse.aether.util.filter.DependencyFilterUtils;
  * Invoke the AOT engine on tests.
  *
  * @author Phillip Webb
+ * @author Sahil Agrawal
  * @since 3.0.0
  */
 @Mojo(name = "process-test-aot", defaultPhase = LifecyclePhase.PROCESS_TEST_CLASSES, threadSafe = true,
@@ -124,8 +125,7 @@ public class ProcessTestAotMojo extends AbstractAotMojo {
 		}
 		generateAotAssets(getClassPath(true), AOT_PROCESSOR_CLASS_NAME, getAotArguments());
 		compileSourceFiles(getClassPath(false), this.generatedSources, this.generatedTestClasses);
-		copyAll(this.generatedResources.toPath().resolve("META-INF/native-image"),
-				this.testClassesDirectory.toPath().resolve("META-INF/native-image"));
+		copyAll(this.generatedResources.toPath(), this.testClassesDirectory.toPath());
 		copyAll(this.generatedTestClasses.toPath(), this.testClassesDirectory.toPath());
 	}
 

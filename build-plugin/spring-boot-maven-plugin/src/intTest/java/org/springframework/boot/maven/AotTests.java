@@ -211,6 +211,18 @@ class AotTests {
 		});
 	}
 
+	@TestTemplate
+	void whenAotTestRunsResourcesAreCopiedToTestClasses(MavenBuild mavenBuild) {
+		mavenBuild.project("aot-test-resource-generation").goals("test").execute((project) -> {
+			Path generatedResources = project.toPath().resolve("target/spring-aot/test/resources");
+			assertThat(collectRelativePaths(generatedResources)).contains(Path.of("generated-resource"),
+					Path.of("nested/generated-resource"));
+			Path testClassesDirectory = project.toPath().resolve("target/test-classes");
+			assertThat(collectRelativePaths(testClassesDirectory)).contains(Path.of("generated-resource"),
+					Path.of("nested/generated-resource"));
+		});
+	}
+
 	List<Path> collectRelativePaths(Path sourceDirectory) {
 		try (Stream<Path> pathStream = Files.walk(sourceDirectory)) {
 			return pathStream.filter(Files::isRegularFile)
