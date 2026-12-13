@@ -4,20 +4,8 @@
  */
 
 pluginManagement {
-	evaluate(new File("{parentRootDir}/buildSrc/SpringRepositorySupport.groovy")).apply(this)
 	repositories {
-		exclusiveContent {
-			forRepository {
-				maven {
-					url = '{systemTestMavenRepository}'
-				}
-			}
-			filter {
-				includeGroup "org.springframework.boot"
-			}
-		}
-		spring.mavenRepositories()
-		gradlePluginPortal()
+		{offlineMavenRepository}
 	}
 	resolutionStrategy {
 		eachPlugin {

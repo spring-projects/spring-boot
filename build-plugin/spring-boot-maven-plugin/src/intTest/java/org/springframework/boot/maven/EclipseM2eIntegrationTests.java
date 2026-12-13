@@ -26,7 +26,7 @@ class EclipseM2eIntegrationTests {
 	@Test // gh-21992
 	void pluginPomIncludesOptionalShadeDependency() throws Exception {
 		String version = new Versions().get("project.version");
-		File repository = new File("build/test-maven-repository");
+		File repository = new File("build/offline-maven-repository");
 		File pluginDirectory = new File(repository, "org/springframework/boot/spring-boot-maven-plugin/" + version);
 		File[] pomFiles = pluginDirectory.listFiles(this::isPomFile);
 		Arrays.sort(pomFiles, Comparator.comparing(File::getName));

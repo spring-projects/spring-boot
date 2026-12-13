@@ -3,6 +3,12 @@
  * the NOTICE and LICENSE files distributed with this project.
  */
 
+buildscript {
+	dependencies {
+		classpath(enforcedPlatform("org.springframework.boot:spring-boot-dependencies"))
+	}
+}
+
 plugins {
 	id "war"
 	id "org.springframework.boot"
@@ -14,16 +20,14 @@ java {
 }
 
 repositories {
-	maven { url = layout.projectDirectory.dir("../docker-test-maven-repository") }
-	mavenCentral()
-	spring.mavenRepositories()
+	maven { url = layout.projectDirectory.dir("../offline-maven-repository").asFile.toURI() }
 }
 
 dependencies {
-	implementation(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
+	implementation(enforcedPlatform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 
-	providedRuntime(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
+	providedRuntime(enforcedPlatform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
 	providedRuntime("org.springframework.boot:spring-boot-starter-tomcat-runtime")
 	providedRuntime("org.glassfish.web:jakarta.servlet.jsp.jstl")
 	providedRuntime("org.apache.tomcat.embed:tomcat-embed-jasper")
