@@ -10,7 +10,7 @@ plugins {
 description = "Spring Boot TestNG smoke test"
 
 dependencies {
-	implementation(platform(project(":platform:spring-boot-dependencies")))
+	implementation(paltform(project(":platform:spring-boot-dependencies")))
 	implementation(project(":starter:spring-boot-starter-webmvc"))
 
 	testImplementation(project(":starter:spring-boot-starter-restclient-test"))

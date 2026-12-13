@@ -38,7 +38,7 @@ dependencies {
 	compileOnly("jakarta.servlet:jakarta.servlet-api")
 	compileOnly("org.springframework.boot:spring-boot-starter-tomcat")
 
-	implementation(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
+	implementation(enforcedPlatform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
 	implementation("org.springframework.boot:spring-boot-starter-webmvc") {
 		exclude group: 'org.springframework.boot', module: 'spring-boot-starter-tomcat'
 	}
