@@ -31,6 +31,19 @@ jobs:
           develocity-access-key: ${{ secrets.DEVELOCITY_ACCESS_KEY }}
           java-toolchain: ${{ matrix.java.toolchain }}
           java-version: ${{ matrix.java.version }}
+      - name: Blackhole Maven Central
+        uses: mhalbritter/maven-central-proxying/.github/actions/blackhole-maven-central@f795171fe5ccba704509488c561d46285eb0ef02
+        if: ${{ vars.COMMERCIAL_MAVEN_CENTRAL_MIRROR_URL }}
+      - name: Set up Maven Central mirror
+        uses: mhalbritter/maven-central-proxying/.github/actions/maven-central-mirror@f795171fe5ccba704509488c561d46285eb0ef02
+        if: ${{ vars.COMMERCIAL_MAVEN_CENTRAL_MIRROR_URL }}
+        with:
+          url: ${{ vars.COMMERCIAL_MAVEN_CENTRAL_MIRROR_URL }}
+          username: ${{ secrets.COMMERCIAL_ARTIFACTORY_USERNAME }}
+          password: ${{ secrets.COMMERCIAL_ARTIFACTORY_PASSWORD }}
+          plugin-portal-url: ${{ vars.COMMERCIAL_GRADLE_PLUGIN_PORTAL_MIRROR_URL }}
+          plugin-portal-username: ${{ secrets.COMMERCIAL_ARTIFACTORY_USERNAME }}
+          plugin-portal-password: ${{ secrets.COMMERCIAL_ARTIFACTORY_PASSWORD }}
       - name: Run System Tests
         id: run-system-tests
         shell: bash

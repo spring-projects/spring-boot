@@ -5,17 +5,7 @@
 
 pluginManagement {
 	repositories {
-		exclusiveContent {
-			forRepository {
-				maven {
-					url = '{systemTestMavenRepository}'
-				}
-			}
-			filter {
-				includeGroup "org.springframework.boot"
-			}
-		}
-		gradlePluginPortal()
+		{offlineMavenRepository}
 	}
 	resolutionStrategy {
 		eachPlugin {
