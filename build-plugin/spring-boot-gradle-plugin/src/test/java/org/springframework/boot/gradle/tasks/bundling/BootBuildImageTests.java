@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.gradle.api.Project;
+import org.gradle.api.internal.tasks.options.OptionReader;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -279,6 +280,16 @@ class BootBuildImageTests {
 		this.buildImage.getBindings().add("volume-name:container-dest:rw");
 		assertThat(this.buildImage.createRequest().getBindings())
 			.containsExactly(Binding.of("host-src:container-dest:ro"), Binding.of("volume-name:container-dest:rw"));
+	}
+
+	@Test
+	void whenBindingsAreSetOnTheCommandLineTheyReplaceConfiguredBindings() {
+		this.buildImage.getBindings().add("configured:/configured:ro");
+		new OptionReader().getOptions(this.buildImage)
+			.get("bindings")
+			.apply(this.buildImage, Arrays.asList("first:/first:ro", "second:/second:rw"));
+		assertThat(this.buildImage.createRequest().getBindings()).containsExactly(Binding.of("first:/first:ro"),
+				Binding.of("second:/second:rw"));
 	}
 
 	@Test

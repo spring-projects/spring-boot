@@ -195,7 +195,8 @@ Buildpack references must be in one of the following forms:
 * Buildpack in an OCI image - `[docker://]<host>/<repo>[:<tag>][@<digest>]`
 | None, indicating the builder should use the buildpacks included in it.
 
-| `bindings`
+| `bindings` +
+(`spring-boot.build-image.bindings`)
 a|https://docs.docker.com/storage/bind-mounts/[Volume bind mounts] that should be mounted to the builder container when building the image.
 The bindings will be passed unparsed and unvalidated to Docker when creating the builder container.
 Bindings must be in one of the following forms:
@@ -208,6 +209,10 @@ Where `<options>` can contain:
 * `ro` to mount the volume as read-only in the container
 * `rw` to mount the volume as readable and writable in the container
 * `volume-opt=key=value` to specify key-value pairs consisting of an option name and its value
+
+The `spring-boot.build-image.bindings` command-line property takes a comma-separated list.
+A non-empty list replaces the bindings configured in the POM.
+Use the nested POM configuration if a binding contains a comma.
 |
 
 | `network` + (`spring-boot.build-image.network`)

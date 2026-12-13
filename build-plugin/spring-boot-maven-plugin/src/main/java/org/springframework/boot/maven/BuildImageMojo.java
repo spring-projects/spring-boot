@@ -9,6 +9,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -181,6 +182,15 @@ public abstract class BuildImageMojo extends AbstractPackagerMojo {
 	@Nullable String imagePlatform;
 
 	/**
+	 * Overrides {@link Image#bindings} when supplied on the command line.
+	 * @since 4.2.1
+	 */
+	@Parameter(property = "spring-boot.build-image.bindings")
+	@SuppressWarnings("NullAway") // Maven plugin descriptor generation does not support
+									// annotated arrays
+	String[] bindings;
+
+	/**
 	 * Docker configuration options.
 	 * @since 2.4.0
 	 */
@@ -258,7 +268,7 @@ public abstract class BuildImageMojo extends AbstractPackagerMojo {
 		}
 	}
 
-	private BuildRequest getBuildRequest(Libraries libraries) {
+	BuildRequest getBuildRequest(Libraries libraries) {
 		ImagePackager imagePackager = new ImagePackager(getArchiveFile(), getBackupFile());
 		Function<Owner, TarArchive> content = (owner) -> getApplicationContent(owner, libraries, imagePackager);
 		Image image = (this.image != null) ? this.image : new Image();
@@ -294,6 +304,9 @@ public abstract class BuildImageMojo extends AbstractPackagerMojo {
 		}
 		if (image.imagePlatform == null && this.imagePlatform != null) {
 			image.setImagePlatform(this.imagePlatform);
+		}
+		if (this.bindings != null && this.bindings.length > 0) {
+			image.setBindings(Arrays.asList(this.bindings));
 		}
 		return customize(image.getBuildRequest(this.project.getArtifact(), content));
 	}

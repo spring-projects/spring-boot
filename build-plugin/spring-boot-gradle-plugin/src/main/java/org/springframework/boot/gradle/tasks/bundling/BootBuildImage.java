@@ -245,6 +245,8 @@ public abstract class BootBuildImage extends DefaultTask {
 	 */
 	@Input
 	@Optional
+	@Option(option = "bindings",
+			description = "Volume bind mounts that replace the configured bindings for the builder container")
 	public abstract ListProperty<String> getBindings();
 
 	/**

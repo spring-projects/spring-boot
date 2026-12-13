@@ -180,6 +180,10 @@ public class Image {
 		this.publish = publish;
 	}
 
+	void setBindings(List<String> bindings) {
+		this.bindings = bindings;
+	}
+
 	/**
 	 * Returns the network the build container will connect to.
 	 * @return the network
