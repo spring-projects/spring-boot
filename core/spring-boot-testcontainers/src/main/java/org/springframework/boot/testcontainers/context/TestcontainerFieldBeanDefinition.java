@@ -7,6 +7,7 @@ package org.springframework.boot.testcontainers.context;
 
 import java.lang.reflect.Field;
 
+import org.jspecify.annotations.Nullable;
 import org.testcontainers.containers.Container;
 
 import org.springframework.beans.factory.support.RootBeanDefinition;
@@ -20,11 +21,11 @@ import org.springframework.core.annotation.MergedAnnotations;
  */
 class TestcontainerFieldBeanDefinition extends RootBeanDefinition implements TestcontainerBeanDefinition {
 
-	private final Container<?> container;
+	private final Object container;
 
 	private final MergedAnnotations annotations;
 
-	TestcontainerFieldBeanDefinition(Field field, Container<?> container) {
+	TestcontainerFieldBeanDefinition(Field field, Object container) {
 		this.container = container;
 		this.annotations = MergedAnnotations.from(field);
 		this.setBeanClass(container.getClass());
@@ -33,8 +34,8 @@ class TestcontainerFieldBeanDefinition extends RootBeanDefinition implements Tes
 	}
 
 	@Override
-	public String getContainerImageName() {
-		return this.container.getDockerImageName();
+	public @Nullable String getContainerImageName() {
+		return (this.container instanceof Container<?> singleContainer) ? singleContainer.getDockerImageName() : null;
 	}
 
 	@Override

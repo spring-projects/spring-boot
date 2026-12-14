@@ -117,7 +117,7 @@ This is done by automatically defining a javadoc:org.springframework.boot.neo4j.
 
 NOTE: You'll need to add the `spring-boot-testcontainers` module as a test dependency in order to use service connections with Testcontainers.
 
-Service connection annotations are processed by javadoc:org.springframework.boot.testcontainers.service.connection.ContainerConnectionDetailsFactory[] classes registered with `spring.factories`.
+For individual containers, service connection annotations are processed by javadoc:org.springframework.boot.testcontainers.service.connection.ContainerConnectionDetailsFactory[] classes registered with `spring.factories`.
 A javadoc:org.springframework.boot.testcontainers.service.connection.ContainerConnectionDetailsFactory[] can create a javadoc:org.springframework.boot.autoconfigure.service.connection.ConnectionDetails[] bean based on a specific javadoc:org.testcontainers.containers.Container[] subclass, or the Docker image name.
 
 The following service connection factories are provided in the `spring-boot-testcontainers` jar:
@@ -222,6 +222,10 @@ Spring Boot can't tell from javadoc:org.testcontainers.containers.GenericContain
 You can also use the `name` attribute of javadoc:org.springframework.boot.testcontainers.service.connection.ServiceConnection[format=annotation] to override which connection detail will be used, for example when using custom images.
 If you are using the Docker image `registry.mycompany.com/mirror/myredis`, you'd use `@ServiceConnection(name="redis")` to ensure javadoc:org.springframework.boot.data.redis.autoconfigure.DataRedisConnectionDetails[] are created.
 
+
+For a javadoc:org.testcontainers.containers.ComposeContainer[] or javadoc:org.testcontainers.containers.DockerComposeContainer[], register a javadoc:org.springframework.boot.autoconfigure.service.connection.ConnectionDetailsFactory[] for javadoc:org.springframework.boot.testcontainers.service.connection.ComposeContainerConnectionSource[] in `META-INF/spring.factories`.
+Call the source's `accepts` method to match the connection name and requested connection details type.
+Your connection details can look up the host and mapped port of an exposed service when the application accesses them, after the Compose environment has started.
 
 
 [[testing.testcontainers.service-connections.ssl]]

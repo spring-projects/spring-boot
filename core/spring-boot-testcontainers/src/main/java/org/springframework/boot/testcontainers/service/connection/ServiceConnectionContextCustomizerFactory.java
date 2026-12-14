@@ -11,7 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.jspecify.annotations.Nullable;
+import org.testcontainers.containers.ComposeContainer;
 import org.testcontainers.containers.Container;
+import org.testcontainers.containers.DockerComposeContainer;
 
 import org.springframework.boot.origin.Origin;
 import org.springframework.context.aot.AbstractAotProcessor;
@@ -26,25 +28,25 @@ import org.springframework.util.ReflectionUtils;
 
 /**
  * Spring Test {@link ContextCustomizerFactory} to support
- * {@link ServiceConnection @ServiceConnection} annotated {@link Container} fields in
- * tests.
+ * {@link ServiceConnection @ServiceConnection} annotated Testcontainers fields in tests.
  *
  * @author Moritz Halbritter
  * @author Andy Wilkinson
  * @author Phillip Webb
  * @author Scott Frederick
+ * @author Shashwat Singh
  */
 class ServiceConnectionContextCustomizerFactory implements ContextCustomizerFactory {
 
 	@Override
 	public ContextCustomizer createContextCustomizer(Class<?> testClass,
 			List<ContextConfigurationAttributes> configAttributes) {
-		List<ContainerConnectionSource<?>> sources = new ArrayList<>();
+		List<AbstractContainerConnectionSource<?>> sources = new ArrayList<>();
 		collectSources(testClass, sources);
 		return new ServiceConnectionContextCustomizer(sources);
 	}
 
-	private void collectSources(@Nullable Class<?> candidate, List<ContainerConnectionSource<?>> sources) {
+	private void collectSources(@Nullable Class<?> candidate, List<AbstractContainerConnectionSource<?>> sources) {
 		if (candidate == Object.class || candidate == null) {
 			return;
 		}
@@ -62,23 +64,21 @@ class ServiceConnectionContextCustomizerFactory implements ContextCustomizerFact
 		collectSources(candidate.getSuperclass(), sources);
 	}
 
-	@SuppressWarnings("unchecked")
-	private <C extends Container<?>> ContainerConnectionSource<?> createSource(Field field,
-			MergedAnnotations annotations, MergedAnnotation<ServiceConnection> serviceConnection) {
+	private AbstractContainerConnectionSource<?> createSource(Field field, MergedAnnotations annotations,
+			MergedAnnotation<ServiceConnection> serviceConnection) {
 		Assert.state(Modifier.isStatic(field.getModifiers()),
 				() -> "@ServiceConnection field '%s' must be static".formatted(field.getName()));
 		Origin origin = new FieldOrigin(field);
 		Object fieldValue = getFieldValue(field);
-		Assert.state(fieldValue instanceof Container, () -> "Field '%s' in %s must be a %s".formatted(field.getName(),
-				field.getDeclaringClass().getName(), Container.class.getName()));
-		Class<C> containerType = (Class<C>) fieldValue.getClass();
-		C container = (C) fieldValue;
-		// container.getDockerImageName() fails if there is no running docker environment
-		// When running tests that doesn't matter, but running AOT processing should be
-		// possible without a Docker environment
-		String dockerImageName = isAotProcessingInProgress() ? null : container.getDockerImageName();
-		return new ContainerConnectionSource<>("test", origin, containerType, dockerImageName, serviceConnection,
-				() -> container, SslBundleSource.get(annotations), annotations);
+		Assert.state(
+				fieldValue instanceof Container<?> || fieldValue instanceof ComposeContainer
+						|| fieldValue instanceof DockerComposeContainer<?>,
+				() -> "Field '%s' in %s must be a Testcontainers container or Compose environment"
+					.formatted(field.getName(), field.getDeclaringClass().getName()));
+		String dockerImageName = (fieldValue instanceof Container<?> container && !isAotProcessingInProgress())
+				? container.getDockerImageName() : null;
+		return AbstractContainerConnectionSource.create("test", origin, fieldValue.getClass(), dockerImageName,
+				serviceConnection.synthesize(), () -> fieldValue, SslBundleSource.get(annotations), annotations);
 	}
 
 	private @Nullable Object getFieldValue(Field field) {

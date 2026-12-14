@@ -18,8 +18,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.core.annotation.AliasFor;
 
 /**
- * Indicates that a field or method is a {@link ContainerConnectionSource} which provides
- * a service that can be connected to.
+ * Indicates that a field or method provides a {@link ContainerConnectionSource} or
+ * {@link ComposeContainerConnectionSource} for a service connection.
  * <p>
  * If the underlying connection supports SSL, the {@link PemKeyStore @PemKeyStore},
  * {@link PemTrustStore @PemTrustStore}, {@link JksKeyStore @JksKeyStore},

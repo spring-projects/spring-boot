@@ -7,9 +7,12 @@ package org.springframework.boot.testcontainers.context;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
+import org.testcontainers.containers.Container;
 import org.testcontainers.lifecycle.Startable;
 
 import org.springframework.beans.factory.config.ConstructorArgumentValues;
@@ -30,11 +33,12 @@ import org.springframework.util.ReflectionUtils;
  *
  * @author Phillip Webb
  * @author Andy Wilkinson
+ * @author Shashwat Singh
  */
 class DynamicPropertySourceMethodsImporter {
 
 	void registerDynamicPropertySources(BeanDefinitionRegistry beanDefinitionRegistry, Class<?> definitionClass,
-			Set<Startable> importedContainers) {
+			Map<String, Startable> importedContainers) {
 		Set<Method> methods = MethodIntrospector.selectMethods(definitionClass, this::isAnnotated);
 		if (methods.isEmpty()) {
 			return;
@@ -44,7 +48,20 @@ class DynamicPropertySourceMethodsImporter {
 		registrarDefinition.setBeanClass(DynamicPropertySourcePropertyRegistrar.class);
 		ConstructorArgumentValues arguments = new ConstructorArgumentValues();
 		arguments.addGenericArgumentValue(methods);
-		arguments.addGenericArgumentValue(importedContainers);
+		Set<Startable> containers = new HashSet<>();
+		Set<String> composeBeans = new HashSet<>();
+		importedContainers.forEach((name, startable) -> {
+			if (startable instanceof Container<?>) {
+				containers.add(startable);
+			}
+			else {
+				composeBeans.add(name);
+			}
+		});
+		arguments.addGenericArgumentValue(containers);
+		// Let the bean lifecycle start Compose once, even when a property is read
+		// repeatedly.
+		registrarDefinition.setDependsOn(composeBeans.toArray(String[]::new));
 		registrarDefinition.setConstructorArgumentValues(arguments);
 		beanDefinitionRegistry.registerBeanDefinition(definitionClass.getName() + ".dynamicPropertyRegistrar",
 				registrarDefinition);
