@@ -12,6 +12,7 @@ import java.security.ProtectionDomain;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.Handler;
 import java.util.logging.LogManager;
@@ -202,18 +203,20 @@ public class LogbackLoggingSystem extends AbstractLoggingSystem implements BeanF
 		if (!AotDetector.useGeneratedArtifacts()) {
 			return false;
 		}
-		if (initializationContext != null) {
-			Environment environment = initializationContext.getEnvironment();
-			Assert.state(environment != null, "'environment' must not be null");
-			applySystemProperties(environment, logFile);
-		}
 		LoggerContext loggerContext = getLoggerContext();
 		stopAndReset(loggerContext);
-		withLoggingSuppressed(() -> putInitializationContextObjects(loggerContext, initializationContext));
-		SystemStatusListener.addTo(loggerContext);
-		SpringBootJoranConfigurator configurator = new SpringBootJoranConfigurator(initializationContext);
-		configurator.setContext(loggerContext);
-		boolean configuredUsingAotGeneratedArtifacts = configurator.configureUsingAotGeneratedArtifacts();
+		boolean configuredUsingAotGeneratedArtifacts = withLoggingSuppressed(() -> {
+			putInitializationContextObjects(loggerContext, initializationContext);
+			if (initializationContext != null) {
+				Environment environment = initializationContext.getEnvironment();
+				Assert.state(environment != null, "'environment' must not be null");
+				applySystemProperties(environment, logFile);
+			}
+			SystemStatusListener.addTo(loggerContext);
+			SpringBootJoranConfigurator configurator = createJoranConfigurator(initializationContext);
+			configurator.setContext(loggerContext);
+			return configurator.configureUsingAotGeneratedArtifacts();
+		});
 		if (configuredUsingAotGeneratedArtifacts) {
 			reportConfigurationErrorsIfNecessary(loggerContext);
 		}
@@ -293,9 +296,13 @@ public class LogbackLoggingSystem extends AbstractLoggingSystem implements BeanF
 
 	private void configureByResourceUrl(LoggingInitializationContext initializationContext, LoggerContext loggerContext,
 			URL url) throws JoranException {
-		JoranConfigurator configurator = new SpringBootJoranConfigurator(initializationContext);
+		JoranConfigurator configurator = createJoranConfigurator(initializationContext);
 		configurator.setContext(loggerContext);
 		configurator.doConfigure(url);
+	}
+
+	SpringBootJoranConfigurator createJoranConfigurator(LoggingInitializationContext initializationContext) {
+		return new SpringBootJoranConfigurator(initializationContext);
 	}
 
 	private void stopAndReset(LoggerContext loggerContext) {
@@ -479,10 +486,17 @@ public class LogbackLoggingSystem extends AbstractLoggingSystem implements BeanF
 	}
 
 	private void withLoggingSuppressed(Runnable action) {
+		withLoggingSuppressed(() -> {
+			action.run();
+			return null;
+		});
+	}
+
+	private <T extends @Nullable Object> T withLoggingSuppressed(Supplier<T> action) {
 		TurboFilterList turboFilters = getLoggerContext().getTurboFilterList();
 		turboFilters.add(SUPPRESS_ALL_FILTER);
 		try {
-			action.run();
+			return action.get();
 		}
 		finally {
 			turboFilters.remove(SUPPRESS_ALL_FILTER);
