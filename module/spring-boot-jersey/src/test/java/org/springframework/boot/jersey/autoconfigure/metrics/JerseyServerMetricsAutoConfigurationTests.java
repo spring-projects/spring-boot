@@ -26,8 +26,10 @@ import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.jersey.autoconfigure.JerseyAutoConfiguration;
 import org.springframework.boot.jersey.autoconfigure.ResourceConfigCustomizer;
 import org.springframework.boot.micrometer.metrics.autoconfigure.MetricsAutoConfiguration;
+import org.springframework.boot.micrometer.metrics.autoconfigure.MetricsProperties;
 import org.springframework.boot.micrometer.metrics.autoconfigure.export.simple.SimpleMetricsExportAutoConfiguration;
 import org.springframework.boot.micrometer.observation.autoconfigure.ObservationAutoConfiguration;
+import org.springframework.boot.micrometer.observation.autoconfigure.ObservationProperties;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.assertj.AssertableWebApplicationContext;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -47,6 +49,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author Michael Weirauch
  * @author Michael Simons
  * @author Moritz Halbritter
+ * @author WooSeung Kim
  */
 class JerseyServerMetricsAutoConfigurationTests {
 
@@ -71,6 +74,19 @@ class JerseyServerMetricsAutoConfigurationTests {
 	void shouldProvideAllNecessaryBeans() {
 		this.webContextRunner.run((context) -> assertThat(context).hasBean("jerseyMetricsUriTagFilter")
 			.hasSingleBean(ResourceConfigCustomizer.class));
+	}
+
+	@Test
+	void shouldBackOffIfObservationPropertiesIsNotPresent() {
+		this.webContextRunner.withClassLoader(new FilteredClassLoader(ObservationProperties.class))
+			.run((context) -> assertThat(context).doesNotHaveBean(ResourceConfigCustomizer.class));
+	}
+
+	@Test
+	void shouldNotProvideUriTagFilterIfMetricsPropertiesIsNotPresent() {
+		this.webContextRunner.withClassLoader(new FilteredClassLoader(MetricsProperties.class))
+			.run((context) -> assertThat(context).doesNotHaveBean("jerseyMetricsUriTagFilter")
+				.hasSingleBean(ResourceConfigCustomizer.class));
 	}
 
 	@Test
