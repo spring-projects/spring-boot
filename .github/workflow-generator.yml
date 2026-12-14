@@ -20,4 +20,4 @@ workflow:
             COMMERCIAL_REPO_USERNAME: secrets.COMMERCIAL_ARTIFACTORY_USERNAME
             COMMERCIAL_REPO_PASSWORD: secrets.COMMERCIAL_ARTIFACTORY_PASSWORD
           free-disk-space: true
-          runs-on: ubuntu22-4-16
+          runs-on: ubuntu-latest-4-16-usw1
