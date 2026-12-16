@@ -480,11 +480,15 @@ class PaketoBuilderTests {
 		DigestCapturingCondition digest = new DigestCapturingCondition();
 		ImageAssertions.assertThat(config).lifecycleMetadata((metadata) -> metadata.sbomLayerSha().has(digest));
 		ImageAssertions.assertThat(imageReference).layer(digest.getDigest(), (layer) -> {
-			layer.entries().contains("/layers/sbom/launch/paketo-buildpacks_bellsoft-liberica/jre/sbom.syft.json");
-			layer.jsonEntry("/layers/sbom/launch/paketo-buildpacks_bellsoft-liberica/jre/sbom.syft.json", (json) -> {
-				json.extractingJsonPathStringValue("$.Artifacts[0].Name").isEqualTo("BellSoft Liberica JRE");
-				json.extractingJsonPathStringValue("$.Artifacts[0].Version").startsWith(javaMajorVersion());
-			});
+			layer.entries()
+				.contains(
+						"/layers/sbom/launch/paketo-buildpacks_bellsoft-liberica/jre-bellsoft-liberica/sbom.syft.json");
+			layer.jsonEntry(
+					"/layers/sbom/launch/paketo-buildpacks_bellsoft-liberica/jre-bellsoft-liberica/sbom.syft.json",
+					(json) -> {
+						json.extractingJsonPathStringValue("$.Artifacts[0].Name").isEqualTo("BellSoft Liberica JRE");
+						json.extractingJsonPathStringValue("$.Artifacts[0].Version").startsWith(javaMajorVersion());
+					});
 		});
 	}
 
