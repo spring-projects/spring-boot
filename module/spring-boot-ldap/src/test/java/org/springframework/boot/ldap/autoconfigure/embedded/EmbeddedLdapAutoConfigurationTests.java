@@ -74,6 +74,7 @@ class EmbeddedLdapAutoConfigurationTests {
 	}
 
 	@Test
+	@WithSchemaLdifResource
 	void listensOnConfiguredAddress() {
 		this.contextRunner
 			.withPropertyValues("spring.ldap.embedded.base-dn:dc=spring,dc=org",
@@ -81,11 +82,10 @@ class EmbeddedLdapAutoConfigurationTests {
 			.run((context) -> {
 				InMemoryDirectoryServer server = context.getBean(InMemoryDirectoryServer.class);
 				assertThat(server.getListenAddress()).isEqualTo(InetAddress.getByName("127.0.0.1"));
-				try (LDAPConnection connection = new LDAPConnection("127.0.0.1", server.getListenPort())) {
-					assertThat(connection.isConnected()).isTrue();
-				}
 				assertThat(context.getBean(LdapConnectionDetails.class).getUrls())
-					.containsExactly("ldap://localhost:" + server.getListenPort());
+					.containsExactly("ldap://127.0.0.1:" + server.getListenPort());
+				LdapTemplate ldapTemplate = context.getBean(LdapTemplate.class);
+				assertThat(ldapTemplate.list("ou=company1,c=Sweden,dc=spring,dc=org")).hasSize(4);
 			});
 	}
 

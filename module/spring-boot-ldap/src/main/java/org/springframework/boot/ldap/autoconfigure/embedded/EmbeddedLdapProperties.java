@@ -37,8 +37,8 @@ public class EmbeddedLdapProperties {
 	private int port;
 
 	/**
-	 * Network address to which the embedded LDAP server should bind. All interfaces are
-	 * used when unset.
+	 * Network address to which the embedded LDAP server should bind. By default, all
+	 * interfaces are used.
 	 */
 	private @Nullable InetAddress address;
 

@@ -5,6 +5,7 @@
 
 package org.springframework.boot.ldap.autoconfigure.embedded;
 
+import java.net.Inet6Address;
 import java.net.InetAddress;
 
 import org.jspecify.annotations.Nullable;
@@ -45,11 +46,19 @@ class EmbeddedLdapConnectionDetailsTests {
 	}
 
 	@Test
-	void shouldKeepLocalhostUrlForLoopbackAndWildcardAddresses() throws Exception {
-		this.embeddedProperties.setAddress(InetAddress.getByName("127.0.0.1"));
-		assertThat(createConnectionDetails(null).getUrls()).containsExactly("ldap://localhost:12345");
+	void shouldUseLocalhostUrlForWildcardAddresses() throws Exception {
 		this.embeddedProperties.setAddress(InetAddress.getByName("0.0.0.0"));
 		assertThat(createConnectionDetails(null).getUrls()).containsExactly("ldap://localhost:12345");
+		this.embeddedProperties.setAddress(InetAddress.getByName("::"));
+		assertThat(createConnectionDetails(null).getUrls()).containsExactly("ldap://localhost:12345");
+	}
+
+	@Test
+	void shouldUseConfiguredLoopbackAddressInUrl() throws Exception {
+		this.embeddedProperties.setAddress(InetAddress.getByName("127.0.0.1"));
+		assertThat(createConnectionDetails(null).getUrls()).containsExactly("ldap://127.0.0.1:12345");
+		this.embeddedProperties.setAddress(InetAddress.getByName("::1"));
+		assertThat(createConnectionDetails(null).getUrls()).containsExactly("ldap://[0:0:0:0:0:0:0:1]:12345");
 	}
 
 	@Test
@@ -65,6 +74,13 @@ class EmbeddedLdapConnectionDetailsTests {
 		this.embeddedProperties.setAddress(address);
 		assertThat(createConnectionDetails(null).getUrls())
 			.containsExactly("ldap://[" + address.getHostAddress() + "]:12345");
+	}
+
+	@Test
+	void shouldNotEncodeIpv6ZoneIdInUrl() throws Exception {
+		InetAddress address = Inet6Address.getByAddress(null, InetAddress.getByName("fe80::1").getAddress(), 5);
+		this.embeddedProperties.setAddress(address);
+		assertThat(createConnectionDetails(null).getUrls()).containsExactly("ldap://[fe80:0:0:0:0:0:0:1%5]:12345");
 	}
 
 	@Test

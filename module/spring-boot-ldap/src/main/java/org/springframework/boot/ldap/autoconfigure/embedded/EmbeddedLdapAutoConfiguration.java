@@ -74,7 +74,6 @@ import org.springframework.util.StringUtils;
  * @author Raja Kolli
  * @author Moritz Halbritter
  * @author Sean Xu
- * @author Wan bin yu
  * @since 4.0.0
  */
 @AutoConfiguration(before = LdapAutoConfiguration.class)
