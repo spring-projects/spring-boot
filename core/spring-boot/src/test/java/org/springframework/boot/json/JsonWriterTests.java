@@ -39,6 +39,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
  *
  * @author Moritz Halbritter
  * @author Phillip Webb
+ * @author Aastha Asthana
  */
 class JsonWriterTests {
 
@@ -609,27 +610,34 @@ class JsonWriterTests {
 		void processNameWhenSimpleValue() {
 			JsonWriter<String> writer = JsonWriter.of((members) -> {
 				members.add();
-				members.applyingNameProcessor(NameProcessor.of(String::toUpperCase));
+				members.applyingNameProcessor(NameProcessor.of((name) -> name.toUpperCase(Locale.ROOT)));
 			});
 			assertThat(writer.writeToString("test")).isEqualTo("\"test\"");
 		}
 
 		@Test
 		void processNameWhenMember() {
-			JsonWriter<Person> writer = JsonWriter.of((members) -> {
-				members.add("first", Person::firstName);
-				members.add("last", Person::lastName);
-				members.applyingNameProcessor(NameProcessor.of(String::toUpperCase));
-			});
-			assertThat(writer.writeToString(new Person("spring", "boot", 10))).isEqualTo("""
-					{"FIRST":"spring","LAST":"boot"}""");
+			Locale defaultLocale = Locale.getDefault();
+			try {
+				Locale.setDefault(new Locale("tr"));
+				JsonWriter<Person> writer = JsonWriter.of((members) -> {
+					members.add("first", Person::firstName);
+					members.add("last", Person::lastName);
+					members.applyingNameProcessor(NameProcessor.of((name) -> name.toUpperCase(Locale.ROOT)));
+				});
+				assertThat(writer.writeToString(new Person("spring", "boot", 10))).isEqualTo("""
+						{"FIRST":"spring","LAST":"boot"}""");
+			}
+			finally {
+				Locale.setDefault(defaultLocale);
+			}
 		}
 
 		@Test
 		void processNameWhenInMap() {
 			JsonWriter<Map<?, ?>> writer = JsonWriter.of((members) -> {
 				members.add();
-				members.applyingNameProcessor(NameProcessor.of(String::toUpperCase));
+				members.applyingNameProcessor(NameProcessor.of((name) -> name.toUpperCase(Locale.ROOT)));
 			});
 			assertThat(writer.writeToString(Map.of("spring", "boot"))).isEqualTo("""
 					{"SPRING":"boot"}""");
@@ -639,7 +647,7 @@ class JsonWriterTests {
 		void processNameWhenInNestedMap() {
 			JsonWriter<Map<?, ?>> writer = JsonWriter.of((members) -> {
 				members.add();
-				members.applyingNameProcessor(NameProcessor.of(String::toUpperCase));
+				members.applyingNameProcessor(NameProcessor.of((name) -> name.toUpperCase(Locale.ROOT)));
 			});
 			assertThat(writer.writeToString(Map.of("test", Map.of("spring", "boot")))).isEqualTo("""
 					{"TEST":{"SPRING":"boot"}}""");
@@ -649,7 +657,7 @@ class JsonWriterTests {
 		void processNameWhenInPairs() {
 			JsonWriter<Map<?, ?>> writer = JsonWriter.of((members) -> {
 				members.add().usingPairs(Map::forEach);
-				members.applyingNameProcessor(NameProcessor.of(String::toUpperCase));
+				members.applyingNameProcessor(NameProcessor.of((name) -> name.toUpperCase(Locale.ROOT)));
 			});
 			assertThat(writer.writeToString(Map.of("spring", "boot"))).isEqualTo("""
 					{"SPRING":"boot"}""");
@@ -663,7 +671,7 @@ class JsonWriterTests {
 					.usingMembers((personMembers) -> personMembers.add("one", Person::toString));
 				members.from(Couple::person2)
 					.usingMembers((personMembers) -> personMembers.add("two", Person::toString));
-				members.applyingNameProcessor(NameProcessor.of(String::toUpperCase));
+				members.applyingNameProcessor(NameProcessor.of((name) -> name.toUpperCase(Locale.ROOT)));
 			});
 			assertThat(writer.writeToString(couple)).isEqualTo("""
 					{"ONE":"Spring Boot (10)","TWO":"Spring Framework (20)"}""");
@@ -677,7 +685,7 @@ class JsonWriterTests {
 					.usingMembers((personMembers) -> personMembers.add("one", Person::toString));
 				members.from(Couple::person2).usingMembers((personMembers) -> {
 					personMembers.add("two", Person::toString);
-					personMembers.applyingNameProcessor(NameProcessor.of(String::toUpperCase));
+					personMembers.applyingNameProcessor(NameProcessor.of((name) -> name.toUpperCase(Locale.ROOT)));
 				});
 				members.applyingNameProcessor(NameProcessor.of((name) -> name + "!"));
 			});
