@@ -15,6 +15,8 @@
       <option name="NAMES_COUNT_TO_USE_IMPORT_ON_DEMAND" value="500" />
       <option name="IMPORT_LAYOUT_TABLE">
         <value>
+          <package name="" withSubpackages="true" static="false" module="true" />
+          <emptyLine />
           <emptyLine />
           <package name="javax" withSubpackages="true" static="false" />
           <package name="java" withSubpackages="true" static="false" />
