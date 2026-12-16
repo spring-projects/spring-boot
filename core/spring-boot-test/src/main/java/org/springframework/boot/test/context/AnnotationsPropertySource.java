@@ -108,7 +108,7 @@ class AnnotationsPropertySource extends EnumerablePropertySource<Class<?>> {
 			matcher.appendReplacement(result, matcher.group(1) + '-' + StringUtils.uncapitalize(matcher.group(2)));
 		}
 		matcher.appendTail(result);
-		return result.toString().toLowerCase(Locale.ENGLISH);
+		return result.toString().toLowerCase(Locale.ROOT);
 	}
 
 	private String dotAppend(String prefix, String postfix) {

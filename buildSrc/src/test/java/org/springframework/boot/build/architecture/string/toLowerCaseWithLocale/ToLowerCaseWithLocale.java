@@ -11,7 +11,7 @@ class ToLowerCaseWithLocale {
 
 	void exampleMethod() {
 		String test = "Object must not be null";
-		System.out.println(test.toLowerCase(Locale.ENGLISH));
+		System.out.println(test.toLowerCase(Locale.ROOT));
 	}
 
 }

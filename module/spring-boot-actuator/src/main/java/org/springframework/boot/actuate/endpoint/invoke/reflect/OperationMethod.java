@@ -70,7 +70,7 @@ public class OperationMethod {
 
 	@Override
 	public String toString() {
-		return "Operation " + this.operationType.name().toLowerCase(Locale.ENGLISH) + " method " + this.method;
+		return "Operation " + this.operationType.name().toLowerCase(Locale.ROOT) + " method " + this.method;
 	}
 
 }

@@ -263,7 +263,7 @@ public final class ImageReference {
 	}
 
 	private static boolean isLowerCase(String path) {
-		return path.toLowerCase(Locale.ENGLISH).equals(path);
+		return path.toLowerCase(Locale.ROOT).equals(path);
 	}
 
 	private static boolean matchesPathRegex(String path) {

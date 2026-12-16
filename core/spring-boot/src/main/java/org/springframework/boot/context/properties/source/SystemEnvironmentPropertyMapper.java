@@ -68,7 +68,7 @@ final class SystemEnvironmentPropertyMapper implements PropertyMapper {
 	}
 
 	private CharSequence processElementValue(CharSequence value) {
-		String result = value.toString().toLowerCase(Locale.ENGLISH);
+		String result = value.toString().toLowerCase(Locale.ROOT);
 		return isNumber(result) ? "[" + result + "]" : result;
 	}
 

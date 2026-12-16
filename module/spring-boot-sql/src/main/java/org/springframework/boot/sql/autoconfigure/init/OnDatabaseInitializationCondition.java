@@ -62,7 +62,7 @@ public abstract class OnDatabaseInitializationCondition extends SpringBootCondit
 	private DatabaseInitializationMode getDatabaseInitializationMode(Environment environment,
 			@Nullable String propertyName) {
 		if (StringUtils.hasText(propertyName)) {
-			String candidate = environment.getProperty(propertyName, "embedded").toUpperCase(Locale.ENGLISH);
+			String candidate = environment.getProperty(propertyName, "embedded").toUpperCase(Locale.ROOT);
 			if (StringUtils.hasText(candidate)) {
 				return DatabaseInitializationMode.valueOf(candidate);
 			}

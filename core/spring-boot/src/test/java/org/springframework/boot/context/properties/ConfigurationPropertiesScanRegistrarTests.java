@@ -60,7 +60,7 @@ class ConfigurationPropertiesScanRegistrarTests {
 				"foo-org.springframework.boot.context.properties.scan.valid.ConfigurationPropertiesScanConfiguration$FooProperties"))
 			.isTrue();
 		assertThat(beanFactory.getBeanDefinitionNames())
-			.filteredOn((name) -> name.toLowerCase(Locale.ENGLISH).contains("fooproperties"))
+			.filteredOn((name) -> name.toLowerCase(Locale.ROOT).contains("fooproperties"))
 			.hasSize(1);
 	}
 

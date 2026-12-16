@@ -547,7 +547,7 @@ public final class ConfigurationPropertyName implements Comparable<Configuration
 			string = buildToString(format);
 			this.string[format.ordinal()] = string;
 		}
-		return (!upperCase) ? string : string.toUpperCase(Locale.ENGLISH);
+		return (!upperCase) ? string : string.toUpperCase(Locale.ROOT);
 	}
 
 	private String buildToString(ToStringFormat format) {

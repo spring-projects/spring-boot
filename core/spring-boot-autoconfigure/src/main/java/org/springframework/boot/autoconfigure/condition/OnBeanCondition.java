@@ -780,7 +780,7 @@ class OnBeanCondition extends FilteringSpringBootCondition implements Configurat
 			}
 			if (this.strategy != null) {
 				string.append("SearchStrategy: ");
-				string.append(this.strategy.toString().toLowerCase(Locale.ENGLISH));
+				string.append(this.strategy.toString().toLowerCase(Locale.ROOT));
 			}
 			string.append(")");
 			return string.toString();

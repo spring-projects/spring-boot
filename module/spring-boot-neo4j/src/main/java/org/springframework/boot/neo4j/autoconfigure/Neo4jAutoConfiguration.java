@@ -84,7 +84,7 @@ public final class Neo4jAutoConfiguration {
 	}
 
 	private boolean isSimpleScheme(String scheme) {
-		String lowerCaseScheme = scheme.toLowerCase(Locale.ENGLISH);
+		String lowerCaseScheme = scheme.toLowerCase(Locale.ROOT);
 		return !Scheme.isSecurityScheme(lowerCaseScheme);
 	}
 

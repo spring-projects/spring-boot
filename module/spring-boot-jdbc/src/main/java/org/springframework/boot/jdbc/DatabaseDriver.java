@@ -127,8 +127,7 @@ public enum DatabaseDriver {
 
 		@Override
 		protected boolean matchProductName(String productName) {
-			return super.matchProductName(productName)
-					|| productName.toLowerCase(Locale.ENGLISH).startsWith("firebird");
+			return super.matchProductName(productName) || productName.toLowerCase(Locale.ROOT).startsWith("firebird");
 		}
 	},
 
@@ -139,7 +138,7 @@ public enum DatabaseDriver {
 
 		@Override
 		protected boolean matchProductName(String productName) {
-			return super.matchProductName(productName) || productName.toLowerCase(Locale.ENGLISH).startsWith("db2/");
+			return super.matchProductName(productName) || productName.toLowerCase(Locale.ROOT).startsWith("db2/");
 		}
 	},
 
@@ -161,7 +160,7 @@ public enum DatabaseDriver {
 
 		@Override
 		protected boolean matchProductName(String productName) {
-			return super.matchProductName(productName) || productName.toLowerCase(Locale.ENGLISH).contains("as/400");
+			return super.matchProductName(productName) || productName.toLowerCase(Locale.ROOT).contains("as/400");
 		}
 	},
 
@@ -256,7 +255,7 @@ public enum DatabaseDriver {
 	 * @return the identifier
 	 */
 	public String getId() {
-		return name().toLowerCase(Locale.ENGLISH);
+		return name().toLowerCase(Locale.ROOT);
 	}
 
 	/**
@@ -264,7 +263,7 @@ public enum DatabaseDriver {
 	 * @return the url prefixes
 	 */
 	protected Collection<String> getUrlPrefixes() {
-		return Collections.singleton(name().toLowerCase(Locale.ENGLISH));
+		return Collections.singleton(name().toLowerCase(Locale.ROOT));
 	}
 
 	protected boolean matchProductName(String productName) {
@@ -303,7 +302,7 @@ public enum DatabaseDriver {
 	public static DatabaseDriver fromJdbcUrl(@Nullable String url) {
 		if (StringUtils.hasLength(url)) {
 			Assert.isTrue(url.startsWith("jdbc"), "'url' must start with \"jdbc\"");
-			String urlWithoutPrefix = url.substring("jdbc".length()).toLowerCase(Locale.ENGLISH);
+			String urlWithoutPrefix = url.substring("jdbc".length()).toLowerCase(Locale.ROOT);
 			for (DatabaseDriver driver : values()) {
 				for (String urlPrefix : driver.getUrlPrefixes()) {
 					String prefix = ":" + urlPrefix + ":";

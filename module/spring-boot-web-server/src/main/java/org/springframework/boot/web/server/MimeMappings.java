@@ -86,7 +86,7 @@ public sealed class MimeMappings implements Iterable<MimeMappings.Mapping> {
 	public @Nullable String add(String extension, String mimeType) {
 		Assert.notNull(extension, "'extension' must not be null");
 		Assert.notNull(mimeType, "'mimeType' must not be null");
-		Mapping previous = this.map.put(extension.toLowerCase(Locale.ENGLISH), new Mapping(extension, mimeType));
+		Mapping previous = this.map.put(extension.toLowerCase(Locale.ROOT), new Mapping(extension, mimeType));
 		return (previous != null) ? previous.getMimeType() : null;
 	}
 
@@ -97,7 +97,7 @@ public sealed class MimeMappings implements Iterable<MimeMappings.Mapping> {
 	 */
 	public @Nullable String remove(String extension) {
 		Assert.notNull(extension, "'extension' must not be null");
-		Mapping previous = this.map.remove(extension.toLowerCase(Locale.ENGLISH));
+		Mapping previous = this.map.remove(extension.toLowerCase(Locale.ROOT));
 		return (previous != null) ? previous.getMimeType() : null;
 	}
 
@@ -108,7 +108,7 @@ public sealed class MimeMappings implements Iterable<MimeMappings.Mapping> {
 	 */
 	public @Nullable String get(String extension) {
 		Assert.notNull(extension, "'extension' must not be null");
-		Mapping mapping = this.map.get(extension.toLowerCase(Locale.ENGLISH));
+		Mapping mapping = this.map.get(extension.toLowerCase(Locale.ROOT));
 		return (mapping != null) ? mapping.getMimeType() : null;
 	}
 
@@ -287,7 +287,7 @@ public sealed class MimeMappings implements Iterable<MimeMappings.Mapping> {
 		@Override
 		public @Nullable String get(String extension) {
 			Assert.notNull(extension, "'extension' must not be null");
-			extension = extension.toLowerCase(Locale.ENGLISH);
+			extension = extension.toLowerCase(Locale.ROOT);
 			Map<String, Mapping> loaded = this.loaded;
 			if (loaded != null) {
 				return get(loaded, extension);

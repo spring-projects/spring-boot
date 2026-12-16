@@ -320,7 +320,7 @@ public final class ConnectionFactoryBuilder {
 
 		private ValidationDepth toValidationDepth(Object object) {
 			return toType(ValidationDepth.class, object,
-					(string) -> ValidationDepth.valueOf(string.toUpperCase(Locale.ENGLISH)));
+					(string) -> ValidationDepth.valueOf(string.toUpperCase(Locale.ROOT)));
 		}
 
 		private <T> T toType(Class<T> type, Object object, Function<String, T> converter) {

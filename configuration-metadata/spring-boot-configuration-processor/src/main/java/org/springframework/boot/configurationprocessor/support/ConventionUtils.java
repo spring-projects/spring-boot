@@ -50,7 +50,7 @@ public abstract class ConventionUtils {
 			previous = current;
 
 		}
-		return dashed.toString().toLowerCase(Locale.ENGLISH);
+		return dashed.toString().toLowerCase(Locale.ROOT);
 	}
 
 }
