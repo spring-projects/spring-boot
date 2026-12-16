@@ -5,7 +5,9 @@
 
 package org.springframework.boot.validation.autoconfigure;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -17,12 +19,15 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 import org.mockito.Mockito;
 
+import org.springframework.aop.support.AopUtils;
 import org.springframework.beans.factory.BeanFactoryUtils;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.autoconfigure.context.ConfigurationPropertiesAutoConfiguration;
 import org.springframework.boot.test.context.assertj.AssertableApplicationContext;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.boot.test.context.runner.ContextConsumer;
 import org.springframework.boot.validation.autoconfigure.ValidationAutoConfigurationTests.CustomValidatorConfiguration.TestBeanPostProcessor;
 import org.springframework.boot.validation.beanvalidation.MethodValidationExcludeFilter;
 import org.springframework.context.annotation.Bean;
@@ -50,6 +55,7 @@ import static org.mockito.Mockito.mock;
  * @author Stephane Nicoll
  * @author Phillip Webb
  * @author Yanming Zhou
+ * @author Taha Berk Amca
  */
 class ValidationAutoConfigurationTests {
 
@@ -186,6 +192,18 @@ class ValidationAutoConfigurationTests {
 	}
 
 	@Test
+	void methodValidationReusesCglibProxyClassAcrossContexts() {
+		assertCglibProxyClassReused(this.contextRunner.withUserConfiguration(SampleService.class), 0);
+	}
+
+	@Test
+	void methodValidationReusesCglibProxyClassWithConfigurationProperties() {
+		assertCglibProxyClassReused(this.contextRunner
+			.withConfiguration(AutoConfigurations.of(ConfigurationPropertiesAutoConfiguration.class))
+			.withUserConfiguration(SampleService.class), 1);
+	}
+
+	@Test
 	void validationCanBeConfiguredToUseJdkProxy() {
 		this.contextRunner.withUserConfiguration(AnotherSampleServiceConfiguration.class)
 			.withPropertyValues("spring.aop.proxy-target-class=false")
@@ -271,6 +289,20 @@ class ValidationAutoConfigurationTests {
 
 	private boolean isPrimaryBean(AssertableApplicationContext context, String beanName) {
 		return ((BeanDefinitionRegistry) context.getSourceApplicationContext()).getBeanDefinition(beanName).isPrimary();
+	}
+
+	private void assertCglibProxyClassReused(ApplicationContextRunner runner, int expectedFilterCount) {
+		List<Class<?>> proxyClasses = new ArrayList<>();
+		ContextConsumer<AssertableApplicationContext> recordProxyClass = (context) -> {
+			assertThat(context.getBeansOfType(MethodValidationExcludeFilter.class)).hasSize(expectedFilterCount);
+			SampleService bean = context.getBean(SampleService.class);
+			assertThat(bean).matches(AopUtils::isCglibProxy);
+			proxyClasses.add(bean.getClass());
+		};
+		runner.run(recordProxyClass);
+		runner.run(recordProxyClass);
+		assertThat(proxyClasses).hasSize(2);
+		assertThat(proxyClasses.get(1)).isSameAs(proxyClasses.get(0));
 	}
 
 	@Configuration(proxyBeanMethods = false)
