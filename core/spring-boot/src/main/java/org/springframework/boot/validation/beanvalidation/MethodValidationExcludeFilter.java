@@ -7,7 +7,6 @@ package org.springframework.boot.validation.beanvalidation;
 
 import java.lang.annotation.Annotation;
 
-import org.springframework.core.annotation.MergedAnnotations;
 import org.springframework.core.annotation.MergedAnnotations.SearchStrategy;
 
 /**
@@ -47,7 +46,7 @@ public interface MethodValidationExcludeFilter {
 	 */
 	static MethodValidationExcludeFilter byAnnotation(Class<? extends Annotation> annotationType,
 			SearchStrategy searchStrategy) {
-		return (type) -> MergedAnnotations.from(type, searchStrategy).isPresent(annotationType);
+		return new AnnotationMethodValidationExcludeFilter(annotationType, searchStrategy);
 	}
 
 }
