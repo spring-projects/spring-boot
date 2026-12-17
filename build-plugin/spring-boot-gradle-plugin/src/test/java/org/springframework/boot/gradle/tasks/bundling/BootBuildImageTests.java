@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import org.gradle.api.Project;
 import org.gradle.api.internal.tasks.options.OptionReader;
@@ -285,8 +286,7 @@ class BootBuildImageTests {
 	@Test
 	void whenBindingsAreSetOnTheCommandLineTheyReplaceConfiguredBindings() {
 		this.buildImage.getBindings().add("configured:/configured:ro");
-		new OptionReader().getOptions(this.buildImage)
-			.get("bindings")
+		Objects.requireNonNull(new OptionReader().getOptions(this.buildImage).get("bindings"))
 			.apply(this.buildImage, Arrays.asList("first:/first:ro", "second:/second:rw"));
 		assertThat(this.buildImage.createRequest().getBindings()).containsExactly(Binding.of("first:/first:ro"),
 				Binding.of("second:/second:rw"));
