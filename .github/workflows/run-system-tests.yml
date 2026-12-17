@@ -32,10 +32,10 @@ jobs:
           java-toolchain: ${{ matrix.java.toolchain }}
           java-version: ${{ matrix.java.version }}
       - name: Blackhole Maven Central
-        uses: mhalbritter/maven-central-proxying/.github/actions/blackhole-maven-central@f795171fe5ccba704509488c561d46285eb0ef02
+        uses: spring-io/maven-central-mirror-action/.github/actions/blackhole-maven-central@49515bbafbcf7a8737aac47f7c9afa53106379a6 # v0.0.1
         if: ${{ vars.COMMERCIAL_MAVEN_CENTRAL_MIRROR_URL }}
       - name: Set up Maven Central mirror
-        uses: mhalbritter/maven-central-proxying/.github/actions/maven-central-mirror@f795171fe5ccba704509488c561d46285eb0ef02
+        uses: spring-io/maven-central-mirror-action/.github/actions/maven-central-mirror@49515bbafbcf7a8737aac47f7c9afa53106379a6 # v0.0.1
         if: ${{ vars.COMMERCIAL_MAVEN_CENTRAL_MIRROR_URL }}
         with:
           url: ${{ vars.COMMERCIAL_MAVEN_CENTRAL_MIRROR_URL }}
