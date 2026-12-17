@@ -14,6 +14,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
@@ -26,6 +27,8 @@ import org.junit.jupiter.api.condition.JRE;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
 import org.springframework.beans.factory.support.BeanDefinitionOverrideException;
@@ -51,8 +54,10 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.AsyncConfigurer;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.SchedulingConfigurer;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
+import org.springframework.scheduling.config.ScheduledTaskRegistrar;
 import org.springframework.util.ConcurrencyThrottleSupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -479,6 +484,84 @@ class TaskExecutionAutoConfigurationTests {
 	}
 
 	@Test
+	void enableAsyncWithConfigurationClassImplementingAsyncConfigurerKeepsItsBeanMethods() {
+		this.contextRunner.withUserConfiguration(AsyncConfigurerWithBeanMethodConfiguration.class).run((context) -> {
+			assertThat(context).hasNotFailed();
+			assertThat(context).hasSingleBean(AsyncConfigurerWithBeanMethodConfiguration.class);
+			assertThat(context).hasBean("helper");
+		});
+	}
+
+	@Test
+	void enableAsyncWithConfigurationClassImplementingAsyncConfigurerKeepsSchedulingConfigurer() {
+		AtomicBoolean configureTasksCalled = new AtomicBoolean();
+		this.contextRunner.withBean(AtomicBoolean.class, () -> configureTasksCalled)
+			.withUserConfiguration(AsyncAndSchedulingConfigurerConfiguration.class)
+			.run((context) -> {
+				assertThat(context).hasNotFailed();
+				assertThat(configureTasksCalled).isTrue();
+			});
+	}
+
+	@Test
+	void enableAsyncWithConfigurationClassImplementingAsyncConfigurerLinksToApplicationTaskExecutor() {
+		this.contextRunner.withPropertyValues("spring.task.execution.thread-name-prefix=auto-task-")
+			.withUserConfiguration(AsyncConfigurerWithoutExecutorConfiguration.class, TestBean.class)
+			.run((context) -> {
+				assertThat(context).hasSingleBean(AsyncConfigurerWithoutExecutorConfiguration.class);
+				AsyncConfigurer asyncConfigurer = context.getBean(AsyncConfigurer.class);
+				assertThat(asyncConfigurer.getAsyncExecutor()).isSameAs(context.getBean("applicationTaskExecutor"));
+				assertThat(asyncConfigurer.getAsyncUncaughtExceptionHandler())
+					.isSameAs(AsyncConfigurerWithoutExecutorConfiguration.exceptionHandler);
+				TestBean bean = context.getBean(TestBean.class);
+				String text = bean.echo("something").get();
+				assertThat(text).contains("auto-task-").contains("something");
+			});
+	}
+
+	@Test
+	void enableAsyncWithAsyncConfigurerInheritingFinalGetAsyncExecutorUsesItsExecutor() {
+		this.contextRunner.withPropertyValues("spring.task.execution.thread-name-prefix=auto-task-")
+			.withUserConfiguration(FinalGetAsyncExecutorConfiguration.class, TestBean.class)
+			.run((context) -> {
+				TestBean bean = context.getBean(TestBean.class);
+				String text = bean.echo("something").get();
+				assertThat(text).contains("final-method-task-").contains("something");
+			});
+	}
+
+	@Test
+	void enableAsyncWithConfigurationClassDeclaringGetAsyncExecutorAsBeanMethodWhenModeIsForce() {
+		this.contextRunner.withPropertyValues("spring.task.execution.mode=force")
+			.withUserConfiguration(AsyncConfigurerWithExecutorBeanMethodConfiguration.class, TestBean.class)
+			.run((context) -> {
+				assertThat(context).hasNotFailed();
+				assertThat(context).hasSingleBean(AsyncConfigurerWithExecutorBeanMethodConfiguration.class);
+				AsyncConfigurer asyncConfigurer = context.getBean(AsyncConfigurer.class);
+				assertThat(asyncConfigurer.getAsyncExecutor()).isSameAs(context.getBean("getAsyncExecutor"));
+				TestBean bean = context.getBean(TestBean.class);
+				String text = bean.echo("something").get();
+				assertThat(text).contains("bean-method-task-").contains("something");
+			});
+	}
+
+	@Test
+	void enableAsyncWithConfigurationClassReturningInjectedExecutorUsesIt() {
+		this.contextRunner.withPropertyValues("spring.task.execution.mode=force")
+			.withBean("customTaskExecutor", Executor.class, () -> createCustomAsyncExecutor("injected-task-"))
+			.withUserConfiguration(AsyncConfigurerWithInjectedExecutorConfiguration.class, TestBean.class)
+			.run((context) -> {
+				assertThat(context).hasSingleBean(AsyncConfigurerWithInjectedExecutorConfiguration.class);
+				assertThat(context).hasBean("helper");
+				AsyncConfigurer asyncConfigurer = context.getBean(AsyncConfigurer.class);
+				assertThat(asyncConfigurer.getAsyncExecutor()).isSameAs(context.getBean("customTaskExecutor"));
+				TestBean bean = context.getBean(TestBean.class);
+				String text = bean.echo("something").get();
+				assertThat(text).contains("injected-task-").contains("something");
+			});
+	}
+
+	@Test
 	void enableAsyncUsesAutoConfiguredExecutorWhenModeIsForceAndHasPrimaryCustomTaskExecutor() {
 		this.contextRunner
 			.withPropertyValues("spring.task.execution.thread-name-prefix=auto-task-",
@@ -654,6 +737,97 @@ class TaskExecutionAutoConfigurationTests {
 	@Configuration(proxyBeanMethods = false)
 	@EnableScheduling
 	static class SchedulingConfiguration {
+
+	}
+
+	@Configuration
+	@EnableAsync
+	static class AsyncConfigurerWithBeanMethodConfiguration implements AsyncConfigurer {
+
+		@Bean
+		String helper() {
+			return "helper";
+		}
+
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	@EnableAsync
+	@EnableScheduling
+	static class AsyncAndSchedulingConfigurerConfiguration implements AsyncConfigurer, SchedulingConfigurer {
+
+		private final AtomicBoolean configureTasksCalled;
+
+		AsyncAndSchedulingConfigurerConfiguration(AtomicBoolean configureTasksCalled) {
+			this.configureTasksCalled = configureTasksCalled;
+		}
+
+		@Override
+		public void configureTasks(ScheduledTaskRegistrar taskRegistrar) {
+			this.configureTasksCalled.set(true);
+		}
+
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	@EnableAsync
+	static class AsyncConfigurerWithoutExecutorConfiguration implements AsyncConfigurer {
+
+		static final AsyncUncaughtExceptionHandler exceptionHandler = mock(AsyncUncaughtExceptionHandler.class);
+
+		@Override
+		public AsyncUncaughtExceptionHandler getAsyncUncaughtExceptionHandler() {
+			return exceptionHandler;
+		}
+
+	}
+
+	abstract static class AbstractFinalGetAsyncExecutorConfigurer implements AsyncConfigurer {
+
+		private final Executor executor = new SimpleAsyncTaskExecutor("final-method-task-");
+
+		@Override
+		public final Executor getAsyncExecutor() {
+			return this.executor;
+		}
+
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	@EnableAsync
+	static class FinalGetAsyncExecutorConfiguration extends AbstractFinalGetAsyncExecutorConfigurer {
+
+	}
+
+	@Configuration
+	@EnableAsync
+	static class AsyncConfigurerWithExecutorBeanMethodConfiguration implements AsyncConfigurer {
+
+		@Bean
+		@Override
+		public Executor getAsyncExecutor() {
+			return new SimpleAsyncTaskExecutor("bean-method-task-");
+		}
+
+	}
+
+	@Configuration
+	@EnableAsync
+	static class AsyncConfigurerWithInjectedExecutorConfiguration implements AsyncConfigurer {
+
+		@Autowired
+		@Qualifier("customTaskExecutor")
+		private Executor executor;
+
+		@Override
+		public Executor getAsyncExecutor() {
+			return this.executor;
+		}
+
+		@Bean
+		String helper() {
+			return "helper";
+		}
 
 	}
 

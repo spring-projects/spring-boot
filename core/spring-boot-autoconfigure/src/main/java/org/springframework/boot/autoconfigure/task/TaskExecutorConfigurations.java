@@ -5,12 +5,16 @@
 
 package org.springframework.boot.autoconfigure.task;
 
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.List;
 import java.util.concurrent.Executor;
 
 import io.micrometer.context.ContextSnapshot;
+import org.aopalliance.intercept.MethodInterceptor;
 import org.jspecify.annotations.Nullable;
 
+import org.springframework.aop.framework.ProxyFactory;
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.BeanFactory;
@@ -41,6 +45,8 @@ import org.springframework.core.task.support.CompositeTaskDecorator;
 import org.springframework.core.task.support.ContextPropagatingTaskDecorator;
 import org.springframework.scheduling.annotation.AsyncConfigurer;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.util.ClassUtils;
+import org.springframework.util.ReflectionUtils;
 
 /**
  * {@link TaskExecutor} configurations to be imported by
@@ -180,11 +186,43 @@ class TaskExecutorConfigurations {
 				public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
 					if (bean instanceof AsyncConfigurer asyncConfigurer
 							&& !(bean instanceof ApplicationTaskExecutorAsyncConfigurer)) {
-						return new ApplicationTaskExecutorAsyncConfigurer(beanFactory.getObject(), asyncConfigurer);
+						return wrap(beanFactory.getObject(), asyncConfigurer);
 					}
 					return bean;
 				}
 			};
+		}
+
+		private static Object wrap(BeanFactory beanFactory, AsyncConfigurer asyncConfigurer) {
+			Class<?> type = asyncConfigurer.getClass();
+			if (Modifier.isFinal(type.getModifiers()) || hasFinalAsyncConfigurerMethod(type)) {
+				return new ApplicationTaskExecutorAsyncConfigurer(beanFactory, asyncConfigurer);
+			}
+			// Keep the type of the bean so that it can still be used as a configuration
+			// class or as any other callback interface that it implements
+			ApplicationTaskExecutorAsyncConfigurer fallback = new ApplicationTaskExecutorAsyncConfigurer(beanFactory,
+					null);
+			ProxyFactory proxyFactory = new ProxyFactory(asyncConfigurer);
+			proxyFactory.setProxyTargetClass(true);
+			proxyFactory.addAdvice((MethodInterceptor) (invocation) -> {
+				Object result = invocation.proceed();
+				Method method = invocation.getMethod();
+				return (result == null && method.getName().equals("getAsyncExecutor")
+						&& method.getParameterCount() == 0) ? fallback.getAsyncExecutor() : result;
+			});
+			return proxyFactory.getProxy(type.getClassLoader());
+		}
+
+		private static boolean hasFinalAsyncConfigurerMethod(Class<?> type) {
+			// CGLIB subclasses declare their overrides as final, so check the user class
+			Class<?> userClass = ClassUtils.getUserClass(type);
+			for (String methodName : new String[] { "getAsyncExecutor", "getAsyncUncaughtExceptionHandler" }) {
+				Method method = ReflectionUtils.findMethod(userClass, methodName);
+				if (method != null && Modifier.isFinal(method.getModifiers())) {
+					return true;
+				}
+			}
+			return false;
 		}
 
 	}
