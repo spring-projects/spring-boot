@@ -94,6 +94,16 @@ class StandardConfigDataLocationResolverTests {
 	}
 
 	@Test
+	void resolveWhenLocationExtensionHasNoSeparatingDotThrowsException() {
+		for (String value : new String[] { "file:myproperties", "file:properties", "file:appyml" }) {
+			assertThatIllegalStateException().as(value)
+				.isThrownBy(() -> this.resolver.resolve(this.context, ConfigDataLocation.of(value)))
+				.withMessageStartingWith("Unable to load config data from")
+				.satisfies((ex) -> assertThat(ex.getCause()).hasMessageStartingWith("File extension is not known"));
+		}
+	}
+
+	@Test
 	void resolveWhenLocationHasUnknownPrefixAndNoMatchingLoaderThrowsException() {
 		ConfigDataLocation location = ConfigDataLocation
 			.of("typo:src/test/resources/configdata/properties/application.unknown");

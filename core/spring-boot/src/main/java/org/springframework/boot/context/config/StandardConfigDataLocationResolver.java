@@ -44,6 +44,7 @@ import org.springframework.util.StringUtils;
  * @author Phillip Webb
  * @author Scott Frederick
  * @author Sijun Yang
+ * @author Aastha Asthana
  * @since 2.4.0
  */
 public class StandardConfigDataLocationResolver
@@ -237,7 +238,7 @@ public class StandardConfigDataLocationResolver
 
 	private @Nullable String getLoadableFileExtension(PropertySourceLoader loader, String file) {
 		for (String fileExtension : loader.getFileExtensions()) {
-			if (StringUtils.endsWithIgnoreCase(file, fileExtension)) {
+			if (StringUtils.endsWithIgnoreCase(file, "." + fileExtension)) {
 				return fileExtension;
 			}
 		}
