@@ -5,6 +5,7 @@
 
 package org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -107,13 +108,14 @@ class CompositeTextMapPropagatorTests {
 	}
 
 	@Test
-	void createWhenConsumingBothB3FormatsUsesOneB3Extractor() {
+	void extractWhenConsumingBothB3FormatsLooksUpB3HeadersOnce() {
 		Propagation properties = new Propagation();
 		properties.setConsume(List.of(PropagationType.W3C, PropagationType.B3, PropagationType.B3_MULTI));
-		CompositeTextMapPropagator propagator = (CompositeTextMapPropagator) CompositeTextMapPropagator
-			.create(properties, null);
-		assertThat(propagator.getExtractors()).containsExactly(W3CTraceContextPropagator.getInstance(),
-				B3Propagator.injectingSingleHeader());
+		TextMapPropagator propagator = CompositeTextMapPropagator.create(properties, null);
+		RecordingMapTextMapGetter getter = new RecordingMapTextMapGetter();
+		Context context = propagator.extract(Context.root(), Collections.emptyMap(), getter);
+		assertThat(context).isSameAs(Context.root());
+		assertThat(getter.lookups).containsOnlyOnce("b3", "X-B3-TraceId");
 		assertThat(propagator.fields()).containsAll(B3Propagator.injectingSingleHeader().fields())
 			.containsAll(B3Propagator.injectingMultiHeaders().fields());
 	}
@@ -174,6 +176,18 @@ class CompositeTextMapPropagatorTests {
 				return null;
 			}
 			return carrier.get(key);
+		}
+
+	}
+
+	private static final class RecordingMapTextMapGetter implements TextMapGetter<Map<String, String>> {
+
+		private final List<String> lookups = new ArrayList<>();
+
+		@Override
+		public @Nullable String get(@Nullable Map<String, String> carrier, String key) {
+			this.lookups.add(key);
+			return (carrier != null) ? carrier.get(key) : null;
 		}
 
 	}

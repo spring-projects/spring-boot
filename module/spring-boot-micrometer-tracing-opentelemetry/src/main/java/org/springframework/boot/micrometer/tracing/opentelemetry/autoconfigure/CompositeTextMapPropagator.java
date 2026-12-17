@@ -76,13 +76,15 @@ class CompositeTextMapPropagator implements TextMapPropagator {
 	 */
 	private static List<TextMapPropagator> withoutRedundantB3Extractors(Collection<TextMapPropagator> extractors) {
 		List<TextMapPropagator> result = new ArrayList<>(extractors.size());
-		boolean hasB3 = false;
+		boolean b3Added = false;
 		for (TextMapPropagator extractor : extractors) {
-			boolean isB3 = extractor instanceof B3Propagator;
-			if (!isB3 || !hasB3) {
-				result.add(extractor);
+			if (extractor instanceof B3Propagator) {
+				if (b3Added) {
+					continue;
+				}
+				b3Added = true;
 			}
-			hasB3 = hasB3 || isB3;
+			result.add(extractor);
 		}
 		return Collections.unmodifiableList(result);
 	}

@@ -218,9 +218,6 @@ class CompositePropagationFactory extends Propagation.Factory {
 	 */
 	private static class CompositePropagation implements Propagation<String> {
 
-		/**
-		 * The class of Brave's B3 propagation, whichever format it injects.
-		 */
 		private static final Class<?> B3_PROPAGATION_CLASS = B3Propagation.get().getClass();
 
 		private final List<Propagation<String>> injectors;
@@ -231,9 +228,9 @@ class CompositePropagationFactory extends Propagation.Factory {
 
 		CompositePropagation(PropagationFactories injectorFactories, PropagationFactories extractorFactories) {
 			this.injectors = injectorFactories.get();
-			List<Propagation<String>> extractors = extractorFactories.get();
-			this.extractors = withoutRedundantB3Extractors(extractors);
-			this.keys = Stream.concat(keys(this.injectors), keys(extractors)).distinct().toList();
+			List<Propagation<String>> allExtractors = extractorFactories.get();
+			this.extractors = withoutRedundantB3Extractors(allExtractors);
+			this.keys = Stream.concat(keys(this.injectors), keys(allExtractors)).distinct().toList();
 		}
 
 		/**
@@ -245,13 +242,15 @@ class CompositePropagationFactory extends Propagation.Factory {
 		 */
 		private static List<Propagation<String>> withoutRedundantB3Extractors(List<Propagation<String>> extractors) {
 			List<Propagation<String>> result = new ArrayList<>(extractors.size());
-			boolean hasB3 = false;
+			boolean b3Added = false;
 			for (Propagation<String> extractor : extractors) {
-				boolean isB3 = B3_PROPAGATION_CLASS.isInstance(extractor);
-				if (!isB3 || !hasB3) {
-					result.add(extractor);
+				if (B3_PROPAGATION_CLASS.isInstance(extractor)) {
+					if (b3Added) {
+						continue;
+					}
+					b3Added = true;
 				}
-				hasB3 = hasB3 || isB3;
+				result.add(extractor);
 			}
 			return Collections.unmodifiableList(result);
 		}
