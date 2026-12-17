@@ -691,6 +691,12 @@
       "defaultValue": true
     },
     {
+      "name": "spring.reactor.schedulers.boundedelastic.max-size",
+      "type": "java.lang.Integer",
+      "sourceType": "org.springframework.boot.reactor.ReactorEnvironmentPostProcessor",
+      "description": "Maximum number of threads that the default bounded elastic scheduler can create. Defaults to ten times the number of available processors."
+    },
+    {
       "name": "trace",
       "type": "java.lang.Boolean",
       "description": "Enable trace logs.",
