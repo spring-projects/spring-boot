@@ -49,7 +49,6 @@ import org.springframework.aot.hint.RuntimeHints;
 import org.springframework.aot.hint.RuntimeHintsRegistrar;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigurationPackages;
@@ -161,9 +160,8 @@ public final class JacksonAutoConfiguration {
 
 		@Bean
 		StandardJsonMapperBuilderCustomizer standardJsonMapperBuilderCustomizer(ObjectProvider<JacksonModule> modules,
-				AutowireCapableBeanFactory beanFactory) {
-			return new StandardJsonMapperBuilderCustomizer(this.jacksonProperties, modules.stream().toList(),
-					beanFactory);
+				ApplicationContext context) {
+			return new StandardJsonMapperBuilderCustomizer(this.jacksonProperties, modules.stream().toList(), context);
 		}
 
 		static final class StandardJsonFactoryBuilderCustomizer
@@ -184,8 +182,8 @@ public final class JacksonAutoConfiguration {
 				extends AbstractMapperBuilderCustomizer<JsonMapper.Builder> implements JsonMapperBuilderCustomizer {
 
 			StandardJsonMapperBuilderCustomizer(JacksonProperties jacksonProperties, Collection<JacksonModule> modules,
-					AutowireCapableBeanFactory beanFactory) {
-				super(jacksonProperties, modules, beanFactory);
+					ApplicationContext context) {
+				super(jacksonProperties, modules, context);
 			}
 
 			@Override
@@ -261,9 +259,9 @@ public final class JacksonAutoConfiguration {
 
 		@Bean
 		StandardCborMapperBuilderCustomizer standardCborMapperBuilderCustomizer(ObjectProvider<JacksonModule> modules,
-				JacksonCborProperties cborProperties, AutowireCapableBeanFactory beanFactory) {
+				JacksonCborProperties cborProperties, ApplicationContext context) {
 			return new StandardCborMapperBuilderCustomizer(this.jacksonProperties, modules.stream().toList(),
-					cborProperties, beanFactory);
+					cborProperties, context);
 		}
 
 		static final class StandardCborFactoryBuilderCustomizer
@@ -286,8 +284,8 @@ public final class JacksonAutoConfiguration {
 			private final JacksonCborProperties cborProperties;
 
 			StandardCborMapperBuilderCustomizer(JacksonProperties jacksonProperties, Collection<JacksonModule> modules,
-					JacksonCborProperties cborProperties, AutowireCapableBeanFactory beanFactory) {
-				super(jacksonProperties, modules, beanFactory);
+					JacksonCborProperties cborProperties, ApplicationContext context) {
+				super(jacksonProperties, modules, context);
 				this.cborProperties = cborProperties;
 			}
 
@@ -344,9 +342,9 @@ public final class JacksonAutoConfiguration {
 
 		@Bean
 		StandardXmlMapperBuilderCustomizer standardXmlMapperBuilderCustomizer(ObjectProvider<JacksonModule> modules,
-				JacksonXmlProperties xmlProperties, AutowireCapableBeanFactory beanFactory) {
+				JacksonXmlProperties xmlProperties, ApplicationContext context) {
 			return new StandardXmlMapperBuilderCustomizer(this.jacksonProperties, modules.stream().toList(),
-					xmlProperties, beanFactory);
+					xmlProperties, context);
 		}
 
 		@Configuration(proxyBeanMethods = false)
@@ -389,8 +387,8 @@ public final class JacksonAutoConfiguration {
 			private final JacksonXmlProperties xmlProperties;
 
 			StandardXmlMapperBuilderCustomizer(JacksonProperties jacksonProperties, Collection<JacksonModule> modules,
-					JacksonXmlProperties xmlProperties, AutowireCapableBeanFactory beanFactory) {
-				super(jacksonProperties, modules, beanFactory);
+					JacksonXmlProperties xmlProperties, ApplicationContext context) {
+				super(jacksonProperties, modules, context);
 				this.xmlProperties = xmlProperties;
 			}
 
@@ -484,11 +482,15 @@ public final class JacksonAutoConfiguration {
 
 		private final HandlerInstantiator handlerInstantiator;
 
+		private final ClassLoader classLoader;
+
 		AbstractMapperBuilderCustomizer(JacksonProperties jacksonProperties, Collection<JacksonModule> modules,
-				AutowireCapableBeanFactory beanFactory) {
+				ApplicationContext context) {
 			this.jacksonProperties = jacksonProperties;
 			this.modules = modules;
-			this.handlerInstantiator = new SpringBeanHandlerInstantiator(beanFactory);
+			this.handlerInstantiator = new SpringBeanHandlerInstantiator(context.getAutowireCapableBeanFactory());
+			ClassLoader classLoader = context.getClassLoader();
+			this.classLoader = (classLoader != null) ? classLoader : getClass().getClassLoader();
 		}
 
 		@Override
@@ -508,7 +510,7 @@ public final class JacksonAutoConfiguration {
 					.disable(MapperFeature.DEFAULT_VIEW_INCLUSION);
 			}
 			if (this.jacksonProperties.isFindAndAddModules()) {
-				builder.findAndAddModules(getClass().getClassLoader());
+				builder.findAndAddModules(this.classLoader);
 			}
 			Include propertyInclusion = this.jacksonProperties.getDefaultPropertyInclusion();
 			if (propertyInclusion != null) {

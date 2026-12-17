@@ -5,10 +5,14 @@
 
 package org.springframework.boot.jackson.autoconfigure;
 
+import java.io.IOException;
+import java.net.URL;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.Date;
+import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -849,6 +853,27 @@ class JacksonAutoConfigurationTests {
 	void shouldFindAndAddModulesByDefault(MapperType mapperType) {
 		this.contextRunner.run((context) -> assertThat(mapperType.getMapper(context).registeredModules())
 			.hasAtLeastOneElementOfType(KotlinModule.class));
+	}
+
+	@EnumSource
+	@ParameterizedTest
+	void shouldFindAndAddModulesUsingApplicationContextClassLoader(MapperType mapperType) {
+		this.contextRunner.withClassLoader(new ClassLoader(getClass().getClassLoader()) {
+
+			private static final String JACKSON_MODULE_META_INF_SERVICES = "META-INF/services/"
+					+ JacksonModule.class.getName();
+
+			@Override
+			public Enumeration<URL> getResources(String name) throws IOException {
+				if (JACKSON_MODULE_META_INF_SERVICES.equals(name)) {
+					return Collections.emptyEnumeration();
+				}
+				return super.getResources(name);
+			}
+
+		})
+			.run((context) -> assertThat(mapperType.getMapper(context).registeredModules())
+				.doesNotHaveAnyElementsOfTypes(KotlinModule.class));
 	}
 
 	@EnumSource
