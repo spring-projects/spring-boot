@@ -8,7 +8,6 @@ package org.springframework.boot.maven;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.net.ConnectException;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -306,17 +305,13 @@ public class StartMojo extends AbstractRunMojo {
 				return SpringApplicationAdminClient.connect(this.port, this.password);
 			}
 			catch (IOException ex) {
-				if (hasCauseWithType(ex, ConnectException.class)) {
+				if (SpringApplicationAdminClient.isMBeanServerNotUpYet(ex)) {
 					String message = "MBean server at port " + this.port + " is not up yet...";
 					getLog().debug(message);
 					return null;
 				}
 				throw ex;
 			}
-		}
-
-		private boolean hasCauseWithType(Throwable t, Class<? extends Exception> type) {
-			return type.isInstance(t) || t.getCause() != null && hasCauseWithType(t.getCause(), type);
 		}
 
 	}

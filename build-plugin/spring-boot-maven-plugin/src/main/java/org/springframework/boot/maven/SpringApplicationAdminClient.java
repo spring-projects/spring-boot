@@ -6,6 +6,8 @@
 package org.springframework.boot.maven;
 
 import java.io.IOException;
+import java.net.ConnectException;
+import java.rmi.NoSuchObjectException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -19,6 +21,7 @@ import javax.management.ReflectionException;
 import javax.management.remote.JMXConnector;
 import javax.management.remote.JMXConnectorFactory;
 import javax.management.remote.JMXServiceURL;
+import javax.naming.NameNotFoundException;
 
 import org.apache.maven.plugin.MojoExecutionException;
 
@@ -108,6 +111,24 @@ class SpringApplicationAdminClient {
 		Map<String, Object> env = new HashMap<>();
 		env.put("jmx.remote.credentials", new String[] { "maven-build", password });
 		return JMXConnectorFactory.connect(serviceUrl, env);
+	}
+
+	/**
+	 * Return whether the given exception, thrown by {@link #connect(int, String)},
+	 * indicates that the MBean server is not up yet so that connecting should be retried.
+	 * Besides a refused connection, this covers the window in which the JMX agent has
+	 * opened the port of its RMI registry but the {@code jmxrmi} entry cannot be looked
+	 * up yet.
+	 * @param ex the exception thrown when connecting
+	 * @return {@code true} if connecting should be retried
+	 */
+	static boolean isMBeanServerNotUpYet(IOException ex) {
+		return hasCauseWithType(ex, ConnectException.class) || hasCauseWithType(ex, NameNotFoundException.class)
+				|| hasCauseWithType(ex, NoSuchObjectException.class);
+	}
+
+	private static boolean hasCauseWithType(Throwable t, Class<? extends Exception> type) {
+		return type.isInstance(t) || t.getCause() != null && hasCauseWithType(t.getCause(), type);
 	}
 
 }
