@@ -68,6 +68,7 @@ dependencies {
 	testImplementation("org.mockito:mockito-core")
 	testImplementation("org.mockito:mockito-junit-jupiter")
 	testImplementation("org.springframework:spring-core")
+	testCompileOnly("org.apache.maven.plugin-tools:maven-plugin-annotations")
 
 	intTestImplementation(project(":buildpack:spring-boot-buildpack-platform"))
 	intTestImplementation(project(":loader:spring-boot-loader-tools"))
