@@ -14,9 +14,9 @@ import org.springframework.core.annotation.MergedAnnotations.SearchStrategy;
  * {@link MethodValidationExcludeFilter} that excludes a type when a given annotation is
  * present.
  *
- * @author Taha Berk Amca
  * @param annotationType the annotation to check
  * @param searchStrategy the annotation search strategy
+ * @author Taha Berk Amca
  */
 record AnnotationMethodValidationExcludeFilter(Class<? extends Annotation> annotationType,
 		SearchStrategy searchStrategy) implements MethodValidationExcludeFilter {

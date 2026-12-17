@@ -47,6 +47,21 @@ class MethodValidationExcludeFilterTests {
 		assertThat(filter.isExcluded(AnnotatedSuperClass.class)).isFalse();
 	}
 
+	@Test
+	void byAnnotationWithSameArgumentsReturnsEqualFilters() {
+		MethodValidationExcludeFilter filter = MethodValidationExcludeFilter.byAnnotation(Indicator.class);
+		MethodValidationExcludeFilter other = MethodValidationExcludeFilter.byAnnotation(Indicator.class);
+		assertThat(filter).isEqualTo(other).hasSameHashCodeAs(other).hasToString(other.toString());
+	}
+
+	@Test
+	void byAnnotationWithDifferentSearchStrategyReturnsDifferentFilters() {
+		MethodValidationExcludeFilter filter = MethodValidationExcludeFilter.byAnnotation(Indicator.class);
+		MethodValidationExcludeFilter other = MethodValidationExcludeFilter.byAnnotation(Indicator.class,
+				SearchStrategy.DIRECT);
+		assertThat(filter).isNotEqualTo(other).doesNotHaveToString(other.toString());
+	}
+
 	static class Plain {
 
 	}

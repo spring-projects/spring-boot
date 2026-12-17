@@ -5,10 +5,9 @@
 
 package org.springframework.boot.validation.autoconfigure;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import jakarta.validation.ConstraintViolationException;
@@ -27,7 +26,6 @@ import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.context.ConfigurationPropertiesAutoConfiguration;
 import org.springframework.boot.test.context.assertj.AssertableApplicationContext;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
-import org.springframework.boot.test.context.runner.ContextConsumer;
 import org.springframework.boot.validation.autoconfigure.ValidationAutoConfigurationTests.CustomValidatorConfiguration.TestBeanPostProcessor;
 import org.springframework.boot.validation.beanvalidation.MethodValidationExcludeFilter;
 import org.springframework.context.annotation.Bean;
@@ -193,14 +191,16 @@ class ValidationAutoConfigurationTests {
 
 	@Test
 	void methodValidationReusesCglibProxyClassAcrossContexts() {
-		assertCglibProxyClassReused(this.contextRunner.withUserConfiguration(SampleService.class), 0);
+		assertCglibProxyClassReused(this.contextRunner.withUserConfiguration(SampleService.class));
 	}
 
 	@Test
 	void methodValidationReusesCglibProxyClassWithConfigurationProperties() {
-		assertCglibProxyClassReused(this.contextRunner
+		ApplicationContextRunner runner = this.contextRunner
 			.withConfiguration(AutoConfigurations.of(ConfigurationPropertiesAutoConfiguration.class))
-			.withUserConfiguration(SampleService.class), 1);
+			.withUserConfiguration(SampleService.class);
+		runner.run((context) -> assertThat(context).hasSingleBean(MethodValidationExcludeFilter.class));
+		assertCglibProxyClassReused(runner);
 	}
 
 	@Test
@@ -291,18 +291,18 @@ class ValidationAutoConfigurationTests {
 		return ((BeanDefinitionRegistry) context.getSourceApplicationContext()).getBeanDefinition(beanName).isPrimary();
 	}
 
-	private void assertCglibProxyClassReused(ApplicationContextRunner runner, int expectedFilterCount) {
-		List<Class<?>> proxyClasses = new ArrayList<>();
-		ContextConsumer<AssertableApplicationContext> recordProxyClass = (context) -> {
-			assertThat(context.getBeansOfType(MethodValidationExcludeFilter.class)).hasSize(expectedFilterCount);
+	private void assertCglibProxyClassReused(ApplicationContextRunner runner) {
+		assertThat(getSampleServiceProxyClass(runner)).isSameAs(getSampleServiceProxyClass(runner));
+	}
+
+	private Class<?> getSampleServiceProxyClass(ApplicationContextRunner runner) {
+		AtomicReference<Class<?>> proxyClass = new AtomicReference<>();
+		runner.run((context) -> {
 			SampleService bean = context.getBean(SampleService.class);
-			assertThat(bean).matches(AopUtils::isCglibProxy);
-			proxyClasses.add(bean.getClass());
-		};
-		runner.run(recordProxyClass);
-		runner.run(recordProxyClass);
-		assertThat(proxyClasses).hasSize(2);
-		assertThat(proxyClasses.get(1)).isSameAs(proxyClasses.get(0));
+			assertThat(AopUtils.isCglibProxy(bean)).isTrue();
+			proxyClass.set(bean.getClass());
+		});
+		return proxyClass.get();
 	}
 
 	@Configuration(proxyBeanMethods = false)
