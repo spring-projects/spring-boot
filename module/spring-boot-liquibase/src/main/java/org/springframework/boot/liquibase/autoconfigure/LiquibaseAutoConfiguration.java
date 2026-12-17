@@ -104,7 +104,7 @@ public final class LiquibaseAutoConfiguration {
 			liquibase.setDatabaseChangeLogTable(properties.getDatabaseChangeLogTable());
 			liquibase.setDatabaseChangeLogLockTable(properties.getDatabaseChangeLogLockTable());
 			liquibase.setDropFirst(properties.isDropFirst());
-			liquibase.setShouldRun(properties.isEnabled());
+			liquibase.setShouldRun(properties.isShouldRun());
 			if (!CollectionUtils.isEmpty(properties.getLabelFilter())) {
 				liquibase.setLabelFilter(StringUtils.collectionToCommaDelimitedString(properties.getLabelFilter()));
 			}

@@ -178,6 +178,8 @@ This behavior can be customized by using the configprop:spring.liquibase.enabled
 It is not possible to use two different ways to initialize the database (for example Liquibase for application startup, JPA for test runs).
 ====
 
+To retain the auto-configured `SpringLiquibase` bean and defer database migrations for programmatic execution, set configprop:spring.liquibase.should-run[] to `false`.
+
 By default, the master change log is read from `db/changelog/db.changelog-master.yaml`, but you can change the location by setting `spring.liquibase.change-log`.
 In addition to YAML, Liquibase also supports JSON, XML, and SQL change log formats.
 

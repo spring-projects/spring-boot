@@ -64,6 +64,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.contentOf;
+import static org.mockito.BDDMockito.then;
+import static org.mockito.Mockito.mock;
 
 /**
  * Tests for {@link LiquibaseAutoConfiguration}.
@@ -121,7 +123,45 @@ class LiquibaseAutoConfigurationTests {
 				assertThat(liquibase.getDefaultSchema()).isNull();
 				assertThat(liquibase.isDropFirst()).isFalse();
 				assertThat(liquibase.isClearCheckSums()).isFalse();
+				JdbcTemplate jdbcTemplate = new JdbcTemplate(liquibase.getDataSource());
+				assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM customer", Integer.class)).isZero();
 			}));
+	}
+
+	@Test
+	@WithDbChangelogMasterYamlResource
+	void whenShouldRunIsFalseThenMigrationsCanBeRunProgrammatically() {
+		this.contextRunner.withUserConfiguration(EmbeddedDataSourceConfiguration.class)
+			.withPropertyValues("spring.liquibase.should-run=false")
+			.run((context) -> {
+				assertThat(context).hasSingleBean(SpringLiquibase.class);
+				JdbcTemplate jdbcTemplate = new JdbcTemplate(context.getBean(DataSource.class));
+				assertThat(jdbcTemplate.queryForObject(
+						"SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'CUSTOMER'", Integer.class))
+					.isZero();
+				SpringLiquibase liquibase = context.getBean(SpringLiquibase.class);
+				liquibase.setShouldRun(true);
+				liquibase.afterPropertiesSet();
+				assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM customer", Integer.class)).isZero();
+			});
+	}
+
+	@Test
+	void whenShouldRunIsFalseThenNoDatabaseConnectionIsOpened() {
+		DataSource dataSource = mock(DataSource.class);
+		this.contextRunner.withBean(DataSource.class, () -> dataSource)
+			.withPropertyValues("spring.liquibase.should-run=false")
+			.run((context) -> {
+				assertThat(context).hasSingleBean(SpringLiquibase.class);
+				then(dataSource).shouldHaveNoInteractions();
+			});
+	}
+
+	@Test
+	void whenLiquibaseIsDisabledThenNoSpringLiquibaseIsCreatedEvenWhenShouldRunIsTrue() {
+		this.contextRunner.withUserConfiguration(EmbeddedDataSourceConfiguration.class)
+			.withPropertyValues("spring.liquibase.enabled=false", "spring.liquibase.should-run=true")
+			.run((context) -> assertThat(context).doesNotHaveBean(SpringLiquibase.class));
 	}
 
 	@Test

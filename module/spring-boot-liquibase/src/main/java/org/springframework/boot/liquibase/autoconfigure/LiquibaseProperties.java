@@ -82,6 +82,11 @@ public class LiquibaseProperties {
 	private boolean enabled = true;
 
 	/**
+	 * Whether to run Liquibase migrations on startup.
+	 */
+	private boolean shouldRun = true;
+
+	/**
 	 * Login user of the database to migrate.
 	 */
 	private @Nullable String user;
@@ -233,6 +238,14 @@ public class LiquibaseProperties {
 
 	public void setEnabled(boolean enabled) {
 		this.enabled = enabled;
+	}
+
+	public boolean isShouldRun() {
+		return this.shouldRun;
+	}
+
+	public void setShouldRun(boolean shouldRun) {
+		this.shouldRun = shouldRun;
 	}
 
 	public @Nullable String getUser() {
