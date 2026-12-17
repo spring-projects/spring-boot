@@ -233,6 +233,9 @@ do as they were designed before this was clarified.
 | Semantic Resilience
 | https://github.com/Vicente-MD/jev-resilience
 
+| https://sendery.co/[Sendery]
+| https://github.com/sendery-co/sendery-spring-boot
+
 | https://sentry.io[Sentry]
 | https://github.com/getsentry/sentry-java/tree/master/sentry-spring-boot-starter
 
