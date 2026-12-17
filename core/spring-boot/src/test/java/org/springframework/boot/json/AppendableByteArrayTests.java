@@ -45,6 +45,11 @@ class AppendableByteArrayTests {
 	}
 
 	@Test
+	void flushesStatefulEncoderWhenOutputBufferIsFull() throws Exception {
+		assertByteArray(5, 1, Charset.forName("ISO-2022-JP"), (appendable) -> appendable.append('\u65E5'));
+	}
+
+	@Test
 	void writesMultipleSmallStrings() throws Exception {
 		assertByteArray(StandardCharsets.UTF_8, (appendable) -> appendable.append("{").append("hello").append("}"));
 	}

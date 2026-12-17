@@ -43,6 +43,8 @@ class AppendableByteArray implements Appendable {
 
 	private final int expansionSize;
 
+	private final CharBuffer emptyInput = CharBuffer.allocate(0);
+
 	private ByteBuffer out;
 
 	private char highSurrogate;
@@ -96,21 +98,32 @@ class AppendableByteArray implements Appendable {
 			return this;
 		}
 		if (result.isOverflow()) {
-			ByteBuffer out = this.out;
-			this.out = ByteBuffer.allocate(out.capacity() + this.expansionSize);
-			out.flip();
-			this.out.put(out);
+			expand();
 			return append(in, endOfInput);
 		}
 		result.throwException();
 		return this;
 	}
 
+	private void expand() {
+		ByteBuffer out = this.out;
+		this.out = ByteBuffer.allocate(out.capacity() + this.expansionSize);
+		out.flip();
+		this.out.put(out);
+	}
+
 	byte[] toByteArray() throws IOException {
-		if (this.highSurrogate != 0) {
-			CharBuffer in = CharBuffer.wrap(new char[] { this.highSurrogate });
-			this.highSurrogate = 0;
-			append(in, true);
+		CharBuffer in = (this.highSurrogate != 0) ? CharBuffer.wrap(new char[] { this.highSurrogate })
+				: this.emptyInput;
+		this.highSurrogate = 0;
+		append(in, true);
+		CoderResult flushResult = this.encoder.flush(this.out);
+		while (flushResult.isOverflow()) {
+			expand();
+			flushResult = this.encoder.flush(this.out);
+		}
+		if (flushResult.isError()) {
+			flushResult.throwException();
 		}
 		this.out.flip();
 		int limit = this.out.limit();
