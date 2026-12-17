@@ -8,11 +8,13 @@ package org.springframework.boot.testcontainers.context;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
+import org.testcontainers.containers.ComposeContainer;
 import org.testcontainers.containers.Container;
+import org.testcontainers.containers.DockerComposeContainer;
 import org.testcontainers.lifecycle.Startable;
 
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
@@ -24,18 +26,20 @@ import org.springframework.util.ReflectionUtils;
  * Used by {@link ImportTestcontainersRegistrar} to import {@link Container} fields.
  *
  * @author Phillip Webb
+ * @author Shashwat Singh
  */
 class ContainerFieldsImporter {
 
-	Set<Startable> registerBeanDefinitions(BeanDefinitionRegistry registry, Class<?> definitionClass) {
-		Set<Startable> importedContainers = new HashSet<>();
+	Map<String, Startable> registerBeanDefinitions(BeanDefinitionRegistry registry, Class<?> definitionClass) {
+		Map<String, Startable> importedContainers = new HashMap<>();
 		for (Field field : getContainerFields(definitionClass)) {
 			assertValid(field);
-			Container<?> container = getContainer(field);
+			Object container = getContainer(field);
+			String beanName = generateBeanName(field);
 			if (container instanceof Startable startable) {
-				importedContainers.add(startable);
+				importedContainers.put(beanName, startable);
 			}
-			registerBeanDefinition(registry, field, container);
+			registerBeanDefinition(registry, field, container, beanName);
 		}
 		return importedContainers;
 	}
@@ -47,7 +51,9 @@ class ContainerFieldsImporter {
 	}
 
 	private boolean isContainerField(Field candidate) {
-		return Container.class.isAssignableFrom(candidate.getType());
+		Class<?> type = candidate.getType();
+		return Container.class.isAssignableFrom(type) || ComposeContainer.class.isAssignableFrom(type)
+				|| DockerComposeContainer.class.isAssignableFrom(type);
 	}
 
 	private void assertValid(Field field) {
@@ -55,18 +61,17 @@ class ContainerFieldsImporter {
 				() -> "Container field '" + field.getName() + "' must be static");
 	}
 
-	private Container<?> getContainer(Field field) {
+	private Object getContainer(Field field) {
 		ReflectionUtils.makeAccessible(field);
-		Container<?> container = (Container<?>) ReflectionUtils.getField(field, null);
+		Object container = ReflectionUtils.getField(field, null);
 		Assert.state(container != null, () -> "Container field '" + field.getName() + "' must not have a null value");
 		return container;
 	}
 
-	private void registerBeanDefinition(BeanDefinitionRegistry registry, Field field, Container<?> container) {
-		ContainerImageMetadata containerMetadata = new ContainerImageMetadata(container.getDockerImageName());
+	private void registerBeanDefinition(BeanDefinitionRegistry registry, Field field, Object container,
+			String beanName) {
 		TestcontainerFieldBeanDefinition beanDefinition = new TestcontainerFieldBeanDefinition(field, container);
-		containerMetadata.addTo(beanDefinition);
-		String beanName = generateBeanName(field);
+		new ContainerImageMetadata(beanDefinition.getContainerImageName()).addTo(beanDefinition);
 		registry.registerBeanDefinition(beanName, beanDefinition);
 	}
 

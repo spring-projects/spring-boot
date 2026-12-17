@@ -52,11 +52,12 @@ class ConnectionDetailsRegistrar {
 		this.connectionDetailsFactories = connectionDetailsFactories;
 	}
 
-	void registerBeanDefinitions(BeanDefinitionRegistry registry, Collection<ContainerConnectionSource<?>> sources) {
+	void registerBeanDefinitions(BeanDefinitionRegistry registry,
+			Collection<AbstractContainerConnectionSource<?>> sources) {
 		sources.forEach((source) -> registerBeanDefinitions(registry, source));
 	}
 
-	void registerBeanDefinitions(BeanDefinitionRegistry registry, ContainerConnectionSource<?> source) {
+	void registerBeanDefinitions(BeanDefinitionRegistry registry, AbstractContainerConnectionSource<?> source) {
 		try {
 			this.connectionDetailsFactories.getConnectionDetails(source, true)
 				.forEach((connectionDetailsType, connectionDetails) -> registerBeanDefinition(registry, source,
@@ -70,7 +71,7 @@ class ConnectionDetailsRegistrar {
 		}
 	}
 
-	private void rethrowConnectionDetails(ContainerConnectionSource<?> source, RuntimeException ex,
+	private void rethrowConnectionDetails(AbstractContainerConnectionSource<?> source, RuntimeException ex,
 			BiFunction<String, Throwable, RuntimeException> exceptionFactory) {
 		if (!StringUtils.hasText(source.getConnectionName())) {
 			StringBuilder message = new StringBuilder(ex.getMessage());
@@ -82,8 +83,9 @@ class ConnectionDetailsRegistrar {
 	}
 
 	@SuppressWarnings("unchecked")
-	private <T> void registerBeanDefinition(BeanDefinitionRegistry registry, ContainerConnectionSource<?> source,
-			Class<?> connectionDetailsType, ConnectionDetails connectionDetails) {
+	private <T> void registerBeanDefinition(BeanDefinitionRegistry registry,
+			AbstractContainerConnectionSource<?> source, Class<?> connectionDetailsType,
+			ConnectionDetails connectionDetails) {
 		String[] existingBeans = this.beanFactory.getBeanNamesForType(connectionDetailsType);
 		if (!ObjectUtils.isEmpty(existingBeans)) {
 			logger.debug(LogMessage.of(() -> "Skipping registration of %s due to existing beans %s".formatted(source,
@@ -101,7 +103,7 @@ class ConnectionDetailsRegistrar {
 		registry.registerBeanDefinition(beanName, beanDefinition);
 	}
 
-	private String getBeanName(ContainerConnectionSource<?> source, ConnectionDetails connectionDetails) {
+	private String getBeanName(AbstractContainerConnectionSource<?> source, ConnectionDetails connectionDetails) {
 		List<String> parts = new ArrayList<>();
 		parts.add(ClassUtils.getShortNameAsProperty(connectionDetails.getClass()));
 		parts.add("for");
