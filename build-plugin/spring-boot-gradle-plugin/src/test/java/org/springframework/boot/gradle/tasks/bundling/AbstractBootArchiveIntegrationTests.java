@@ -258,7 +258,7 @@ abstract class AbstractBootArchiveIntegrationTests {
 		try (JarFile jarFile = new JarFile(new File(this.gradleBuild.getProjectDir(), "build/libs").listFiles()[0])) {
 			Attributes mainAttributes = jarFile.getManifest().getMainAttributes();
 			assertThat(mainAttributes.getValue("Start-Class"))
-				.isEqualTo("com.example." + this.taskName.toLowerCase(Locale.ENGLISH) + ".main.CustomMainClass");
+				.isEqualTo("com.example." + this.taskName.toLowerCase(Locale.ROOT) + ".main.CustomMainClass");
 		}
 		task = this.gradleBuild.build(this.taskName).task(":" + this.taskName);
 		assertThat(task).isNotNull();
@@ -650,7 +650,7 @@ abstract class AbstractBootArchiveIntegrationTests {
 				"src/main/java/com/example/" + this.taskName.toLowerCase(Locale.ROOT) + "/" + name);
 		output.mkdirs();
 		FileSystemUtils.copyRecursively(
-				new File("src/test/resources/com/example/" + this.taskName.toLowerCase(Locale.ENGLISH) + "/" + name),
+				new File("src/test/resources/com/example/" + this.taskName.toLowerCase(Locale.ROOT) + "/" + name),
 				output);
 	}
 

@@ -60,7 +60,7 @@ class DataJpaRepositoriesRegistrar extends AbstractRepositoryConfigurationSource
 	private void configureBootstrapMode(Environment environment) {
 		String property = environment.getProperty("spring.data.jpa.repositories.bootstrap-mode");
 		if (StringUtils.hasText(property)) {
-			this.bootstrapMode = BootstrapMode.valueOf(property.toUpperCase(Locale.ENGLISH));
+			this.bootstrapMode = BootstrapMode.valueOf(property.toUpperCase(Locale.ROOT));
 		}
 	}
 

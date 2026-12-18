@@ -51,7 +51,7 @@ public final class EndpointId {
 			logWarning(value);
 		}
 		this.value = value;
-		this.lowerCaseValue = value.toLowerCase(Locale.ENGLISH);
+		this.lowerCaseValue = value.toLowerCase(Locale.ROOT);
 		this.lowerCaseAlphaNumeric = getAlphaNumerics(this.lowerCaseValue);
 	}
 

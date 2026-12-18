@@ -344,7 +344,7 @@ public class ConfigurationMetadataAnnotationProcessor extends AbstractProcessor 
 		String endpointKey = ItemMetadata.newItemMetadataPrefix("management.endpoint.", endpointId);
 		String defaultAccess = elementValues.getOrDefault("defaultAccess", "unrestricted")
 			.toString()
-			.toLowerCase(Locale.ENGLISH);
+			.toLowerCase(Locale.ROOT);
 		String type = this.metadataEnv.getTypeUtils().getQualifiedName(element);
 		this.metadataCollector.addOrKeepEarliest(ItemMetadata.newGroup(endpointKey, type, type, null));
 		ItemMetadata accessProperty = ItemMetadata.newProperty(endpointKey, "access", endpointAccessEnum(), type, null,

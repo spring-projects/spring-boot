@@ -172,7 +172,7 @@ public class JavaCompilerFieldValuesParser implements FieldValuesParser {
 				Member selectedMember = expression.getSelectedMember();
 				// Type matching the expression, assuming an enum
 				if (selectedMember != null && selectedMember.expression().equals(variableType)) {
-					return ConventionUtils.toDashedCase(selectedMember.identifier().toLowerCase(Locale.ENGLISH));
+					return ConventionUtils.toDashedCase(selectedMember.identifier().toLowerCase(Locale.ROOT));
 				}
 				return null;
 			}

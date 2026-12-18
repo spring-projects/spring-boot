@@ -164,7 +164,7 @@ class JsonReader {
 	private Deprecation.Level parseDeprecationLevel(String value) {
 		if (value != null) {
 			try {
-				return Deprecation.Level.valueOf(value.toUpperCase(Locale.ENGLISH));
+				return Deprecation.Level.valueOf(value.toUpperCase(Locale.ROOT));
 			}
 			catch (IllegalArgumentException ex) {
 				// let's use the default

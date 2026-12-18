@@ -104,7 +104,7 @@ public class Library {
 		this.version = version;
 		this.groups = groups;
 		this.versionProperty = "Spring Boot".equals(name) ? null
-				: name.toLowerCase(Locale.ENGLISH).replace(' ', '-') + ".version";
+				: name.toLowerCase(Locale.ROOT).replace(' ', '-') + ".version";
 		this.upgradePolicy = upgradePolicy;
 		this.prohibitedVersions = prohibitedVersions;
 		this.firstParty = firstParty;

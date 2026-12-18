@@ -234,7 +234,7 @@ public class ApplicationPidFileWriter implements ApplicationListener<SpringAppli
 		private final String[] properties;
 
 		SystemProperty(String name) {
-			this.properties = new String[] { name.toUpperCase(Locale.ENGLISH), name.toLowerCase(Locale.ENGLISH) };
+			this.properties = new String[] { name.toUpperCase(Locale.ROOT), name.toLowerCase(Locale.ROOT) };
 		}
 
 		@Override

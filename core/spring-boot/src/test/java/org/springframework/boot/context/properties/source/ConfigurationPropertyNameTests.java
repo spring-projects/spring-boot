@@ -519,7 +519,7 @@ class ConfigurationPropertyNameTests {
 	@Test
 	void subNameOfAdaptedNameWithValueProcessorWhenOffsetLessThanSizeShouldReturnSubName() {
 		ConfigurationPropertyName name = ConfigurationPropertyName.adapt("MY_LOGGING_LEVEL_ONE", '_',
-				(value) -> value.toString().toLowerCase(Locale.ENGLISH));
+				(value) -> value.toString().toLowerCase(Locale.ROOT));
 		assertThat(name.subName(1)).hasToString("logging.level.one");
 		assertThat(name.subName(2)).hasToString("level.one");
 	}

@@ -75,7 +75,7 @@ public interface HealthContributorNameGenerator {
 	static HealthContributorNameGenerator withoutSuffixes(String... suffixes) {
 		return (beanName) -> {
 			for (String suffix : suffixes) {
-				if (beanName != null && beanName.toLowerCase(Locale.ENGLISH).endsWith(suffix)) {
+				if (beanName != null && beanName.toLowerCase(Locale.ROOT).endsWith(suffix)) {
 					return beanName.substring(0, beanName.length() - suffix.length());
 				}
 			}

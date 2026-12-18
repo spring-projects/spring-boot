@@ -48,7 +48,7 @@ class OnRepositoryTypeCondition extends SpringBootCondition {
 	private RepositoryType getTypeProperty(Environment environment, String store) {
 		return RepositoryType
 			.valueOf(environment.getProperty(String.format("spring.data.%s.repositories.type", store), "auto")
-				.toUpperCase(Locale.ENGLISH));
+				.toUpperCase(Locale.ROOT));
 	}
 
 }

@@ -207,7 +207,7 @@ class EndpointMetadataGenerationTests extends AbstractMetadataGenerationTests {
 	private Metadata.MetadataItemCondition defaultAccess(String endpointId, String endpointSuffix,
 			TestAccess defaultValue) {
 		return Metadata.withAccess("management.endpoint." + endpointSuffix + ".access")
-			.withDefaultValue(defaultValue.name().toLowerCase(Locale.ENGLISH))
+			.withDefaultValue(defaultValue.name().toLowerCase(Locale.ROOT))
 			.withDescription("Permitted level of access for the %s endpoint.".formatted(endpointId));
 	}
 

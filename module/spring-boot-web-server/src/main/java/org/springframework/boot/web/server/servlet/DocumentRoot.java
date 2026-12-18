@@ -87,7 +87,7 @@ public class DocumentRoot {
 			this.logger.debug("Code archive: " + file);
 		}
 		if (file != null && file.exists() && !file.isDirectory()
-				&& file.getName().toLowerCase(Locale.ENGLISH).endsWith(extension)) {
+				&& file.getName().toLowerCase(Locale.ROOT).endsWith(extension)) {
 			return file.getAbsoluteFile();
 		}
 		return null;

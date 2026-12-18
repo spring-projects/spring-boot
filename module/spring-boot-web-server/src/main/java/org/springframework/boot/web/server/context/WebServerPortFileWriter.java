@@ -102,8 +102,8 @@ public class WebServerPortFileWriter implements ApplicationListener<WebServerIni
 		String extension = StringUtils.getFilenameExtension(filename);
 		String filenameWithoutExtension = (extension != null)
 				? filename.substring(0, filename.length() - extension.length() - 1) : filename;
-		String suffix = (!isUpperCase(filename)) ? namespace.toLowerCase(Locale.ENGLISH)
-				: namespace.toUpperCase(Locale.ENGLISH);
+		String suffix = (!isUpperCase(filename)) ? namespace.toLowerCase(Locale.ROOT)
+				: namespace.toUpperCase(Locale.ROOT);
 		return new File(this.file.getParentFile(),
 				filenameWithoutExtension + "-" + suffix + ((!StringUtils.hasLength(extension)) ? "" : "." + extension));
 	}

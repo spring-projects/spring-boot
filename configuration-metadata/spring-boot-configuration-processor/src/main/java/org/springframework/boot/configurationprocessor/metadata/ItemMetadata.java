@@ -209,7 +209,7 @@ public final class ItemMetadata implements Comparable<ItemMetadata> {
 	}
 
 	public static String newItemMetadataPrefix(String prefix, String suffix) {
-		return prefix.toLowerCase(Locale.ENGLISH) + ConventionUtils.toDashedCase(suffix);
+		return prefix.toLowerCase(Locale.ROOT) + ConventionUtils.toDashedCase(suffix);
 	}
 
 	/**

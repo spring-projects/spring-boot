@@ -164,7 +164,7 @@ public abstract class AnsiOutput {
 					}
 				}
 			}
-			if (OPERATING_SYSTEM_NAME.toLowerCase(Locale.ENGLISH).contains("win")) {
+			if (OPERATING_SYSTEM_NAME.toLowerCase(Locale.ROOT).contains("win")) {
 				return WINDOWS_ANSI_COMPATIBLE.contains(OPERATING_SYSTEM_NAME);
 			}
 			return true;

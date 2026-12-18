@@ -37,7 +37,7 @@ public final class Layouts {
 	 */
 	public static Layout forFile(File file) {
 		Assert.notNull(file, "'file' must not be null");
-		String lowerCaseFileName = file.getName().toLowerCase(Locale.ENGLISH);
+		String lowerCaseFileName = file.getName().toLowerCase(Locale.ROOT);
 		if (lowerCaseFileName.endsWith(".jar")) {
 			return new Jar();
 		}

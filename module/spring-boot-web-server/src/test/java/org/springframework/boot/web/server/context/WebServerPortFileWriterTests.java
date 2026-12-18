@@ -88,7 +88,7 @@ class WebServerPortFileWriterTests {
 	@Test
 	void createUpperCaseManagementPortFile() {
 		File file = new File(this.tempDir, "port.file");
-		file = new File(file.getParentFile(), file.getName().toUpperCase(Locale.ENGLISH));
+		file = new File(file.getParentFile(), file.getName().toUpperCase(Locale.ROOT));
 		WebServerPortFileWriter listener = new WebServerPortFileWriter(file);
 		listener.onApplicationEvent(mockEvent("management", 9090));
 		String managementFile = file.getName();
