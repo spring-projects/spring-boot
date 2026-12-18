@@ -1,3 +1,6 @@
+org.springframework.beans.factory.aot.BeanRegistrationAotProcessor=\
+org.springframework.boot.testcontainers.context.ImportTestcontainersBeanRegistrationAotProcessor
+
 org.springframework.beans.factory.aot.BeanRegistrationExcludeFilter=\
 org.springframework.boot.testcontainers.service.connection.ConnectionDetailsRegistrar$ServiceConnectionBeanRegistrationExcludeFilter
 

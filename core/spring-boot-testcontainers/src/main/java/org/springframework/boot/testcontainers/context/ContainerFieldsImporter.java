@@ -8,15 +8,17 @@ package org.springframework.boot.testcontainers.context;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
 import org.testcontainers.containers.Container;
 import org.testcontainers.lifecycle.Startable;
 
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.boot.autoconfigure.container.ContainerImageMetadata;
+import org.springframework.context.aot.AbstractAotProcessor;
 import org.springframework.util.Assert;
 import org.springframework.util.ReflectionUtils;
 
@@ -27,15 +29,15 @@ import org.springframework.util.ReflectionUtils;
  */
 class ContainerFieldsImporter {
 
-	Set<Startable> registerBeanDefinitions(BeanDefinitionRegistry registry, Class<?> definitionClass) {
-		Set<Startable> importedContainers = new HashSet<>();
+	Map<String, Startable> registerBeanDefinitions(BeanDefinitionRegistry registry, Class<?> definitionClass) {
+		Map<String, Startable> importedContainers = new LinkedHashMap<>();
 		for (Field field : getContainerFields(definitionClass)) {
 			assertValid(field);
 			Container<?> container = getContainer(field);
+			String beanName = registerBeanDefinition(registry, field, container);
 			if (container instanceof Startable startable) {
-				importedContainers.add(startable);
+				importedContainers.put(beanName, startable);
 			}
-			registerBeanDefinition(registry, field, container);
 		}
 		return importedContainers;
 	}
@@ -62,12 +64,26 @@ class ContainerFieldsImporter {
 		return container;
 	}
 
-	private void registerBeanDefinition(BeanDefinitionRegistry registry, Field field, Container<?> container) {
-		ContainerImageMetadata containerMetadata = new ContainerImageMetadata(container.getDockerImageName());
-		TestcontainerFieldBeanDefinition beanDefinition = new TestcontainerFieldBeanDefinition(field, container);
+	private String registerBeanDefinition(BeanDefinitionRegistry registry, Field field, Container<?> container) {
+		String dockerImageName = getDockerImageName(container);
+		ContainerImageMetadata containerMetadata = new ContainerImageMetadata(dockerImageName);
+		TestcontainerFieldBeanDefinition beanDefinition = new TestcontainerFieldBeanDefinition(field, container,
+				dockerImageName);
 		containerMetadata.addTo(beanDefinition);
 		String beanName = generateBeanName(field);
 		registry.registerBeanDefinition(beanName, beanDefinition);
+		return beanName;
+	}
+
+	private @Nullable String getDockerImageName(Container<?> container) {
+		// container.getDockerImageName() fails if there is no running docker environment
+		// When running tests that doesn't matter, but running AOT processing should be
+		// possible without a Docker environment
+		return isAotProcessingInProgress() ? null : container.getDockerImageName();
+	}
+
+	private boolean isAotProcessingInProgress() {
+		return Boolean.getBoolean(AbstractAotProcessor.AOT_PROCESSING);
 	}
 
 	private String generateBeanName(Field field) {

@@ -7,12 +7,14 @@ package org.springframework.boot.testcontainers.context;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
 import org.testcontainers.lifecycle.Startable;
 
-import org.springframework.beans.factory.config.ConstructorArgumentValues;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.beans.factory.support.RootBeanDefinition;
 import org.springframework.core.MethodIntrospector;
@@ -33,19 +35,20 @@ import org.springframework.util.ReflectionUtils;
  */
 class DynamicPropertySourceMethodsImporter {
 
+	static final String METADATA_ATTRIBUTE = DynamicPropertySourceMethodsImporter.class.getName() + ".metadata";
+
 	void registerDynamicPropertySources(BeanDefinitionRegistry beanDefinitionRegistry, Class<?> definitionClass,
-			Set<Startable> importedContainers) {
+			Map<String, Startable> importedContainers) {
 		Set<Method> methods = MethodIntrospector.selectMethods(definitionClass, this::isAnnotated);
 		if (methods.isEmpty()) {
 			return;
 		}
 		methods.forEach(this::assertValid);
-		RootBeanDefinition registrarDefinition = new RootBeanDefinition();
-		registrarDefinition.setBeanClass(DynamicPropertySourcePropertyRegistrar.class);
-		ConstructorArgumentValues arguments = new ConstructorArgumentValues();
-		arguments.addGenericArgumentValue(methods);
-		arguments.addGenericArgumentValue(importedContainers);
-		registrarDefinition.setConstructorArgumentValues(arguments);
+		Set<Startable> containers = new LinkedHashSet<>(importedContainers.values());
+		RootBeanDefinition registrarDefinition = new RootBeanDefinition(DynamicPropertySourcePropertyRegistrar.class,
+				() -> new DynamicPropertySourcePropertyRegistrar(methods, containers));
+		registrarDefinition.setAttribute(METADATA_ATTRIBUTE,
+				new DynamicPropertySourceMetadata(definitionClass, methods, List.copyOf(importedContainers.keySet())));
 		beanDefinitionRegistry.registerBeanDefinition(definitionClass.getName() + ".dynamicPropertyRegistrar",
 				registrarDefinition);
 	}
@@ -61,6 +64,11 @@ class DynamicPropertySourceMethodsImporter {
 		Assert.state(types.length == 1 && types[0] == DynamicPropertyRegistry.class,
 				() -> "@DynamicPropertySource method '" + method.getName()
 						+ "' must accept a single DynamicPropertyRegistry argument");
+	}
+
+	record DynamicPropertySourceMetadata(Class<?> definitionClass, Set<Method> methods,
+			List<String> containerBeanNames) {
+
 	}
 
 	static class DynamicPropertySourcePropertyRegistrar implements DynamicPropertyRegistrar {
