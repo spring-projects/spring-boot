@@ -7,11 +7,14 @@ package org.springframework.boot.http.client.autoconfigure;
 
 import java.time.Duration;
 
+import javax.net.ssl.SSLContext;
+
 import org.junit.jupiter.api.Test;
 
 import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.boot.http.client.HttpCookieHandling;
 import org.springframework.boot.http.client.HttpRedirects;
+import org.springframework.boot.ssl.DefaultSslBundleRegistry;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslBundles;
 
@@ -110,6 +113,92 @@ class HttpClientSettingsPropertyMapperTests {
 		properties.getSsl().setBundle("test-bundle");
 		assertThatIllegalStateException().isThrownBy(() -> mapper.map(properties))
 			.withMessage("No 'sslBundles' available");
+	}
+
+	@Test
+	void mapWhenSslEnabledWithoutBundleUsesSystemDefault() throws Exception {
+		HttpClientSettingsPropertyMapper mapper = new HttpClientSettingsPropertyMapper(null, null);
+		TestHttpClientSettingsProperties properties = new TestHttpClientSettingsProperties();
+		properties.getSsl().setEnabled(true);
+		HttpClientSettings result = mapper.map(properties);
+		assertThat(result.sslBundle()).isNotNull();
+		assertThat(result.sslBundle().createSslContext()).isSameAs(SSLContext.getDefault());
+	}
+
+	@Test
+	void mapWhenSslEnabledWithEmptyBundleUsesSystemDefault() throws Exception {
+		SslBundles sslBundles = new DefaultSslBundleRegistry();
+		HttpClientSettingsPropertyMapper mapper = new HttpClientSettingsPropertyMapper(sslBundles, null);
+		TestHttpClientSettingsProperties properties = new TestHttpClientSettingsProperties();
+		properties.getSsl().setEnabled(true);
+		properties.getSsl().setBundle("");
+		HttpClientSettings result = mapper.map(properties);
+		assertThat(result.sslBundle()).isNotNull();
+		assertThat(result.sslBundle().createSslContext()).isSameAs(SSLContext.getDefault());
+	}
+
+	@Test
+	void mapWhenSslEnabledWithBundleMapsSslBundle() {
+		SslBundle sslBundle = mock(SslBundle.class);
+		SslBundles sslBundles = mock(SslBundles.class);
+		given(sslBundles.getBundle("test-bundle")).willReturn(sslBundle);
+		HttpClientSettingsPropertyMapper mapper = new HttpClientSettingsPropertyMapper(sslBundles, null);
+		TestHttpClientSettingsProperties properties = new TestHttpClientSettingsProperties();
+		properties.getSsl().setEnabled(true);
+		properties.getSsl().setBundle("test-bundle");
+		HttpClientSettings result = mapper.map(properties);
+		assertThat(result.sslBundle()).isSameAs(sslBundle);
+	}
+
+	@Test
+	void mapWhenSslDisabledWithBundleDoesNotUseBundle() {
+		HttpClientSettingsPropertyMapper mapper = new HttpClientSettingsPropertyMapper(null, null);
+		TestHttpClientSettingsProperties properties = new TestHttpClientSettingsProperties();
+		properties.getSsl().setEnabled(false);
+		properties.getSsl().setBundle("test-bundle");
+		HttpClientSettings result = mapper.map(properties);
+		assertThat(result.sslBundle()).isNull();
+	}
+
+	@Test
+	void mapWhenSslDisabledOverridesBaseSettingsSslBundle() {
+		SslBundle baseSslBundle = mock(SslBundle.class);
+		HttpClientSettings baseSettings = HttpClientSettings.ofSslBundle(baseSslBundle);
+		HttpClientSettingsPropertyMapper mapper = new HttpClientSettingsPropertyMapper(null, baseSettings);
+		TestHttpClientSettingsProperties properties = new TestHttpClientSettingsProperties();
+		properties.getSsl().setEnabled(false);
+		HttpClientSettings result = mapper.map(properties);
+		assertThat(result.sslBundle()).isNull();
+	}
+
+	@Test
+	void mapWhenSslNotConfiguredUsesBaseSettingsSslBundle() {
+		SslBundle baseSslBundle = mock(SslBundle.class);
+		HttpClientSettings baseSettings = HttpClientSettings.ofSslBundle(baseSslBundle);
+		HttpClientSettingsPropertyMapper mapper = new HttpClientSettingsPropertyMapper(null, baseSettings);
+		TestHttpClientSettingsProperties properties = new TestHttpClientSettingsProperties();
+		HttpClientSettings result = mapper.map(properties);
+		assertThat(result.sslBundle()).isSameAs(baseSslBundle);
+	}
+
+	@Test
+	void mapWhenSslBundleIsEmptyStringTreatsBundleAsUnset() {
+		SslBundles sslBundles = new DefaultSslBundleRegistry();
+		HttpClientSettingsPropertyMapper mapper = new HttpClientSettingsPropertyMapper(sslBundles, null);
+		TestHttpClientSettingsProperties properties = new TestHttpClientSettingsProperties();
+		properties.getSsl().setBundle("");
+		HttpClientSettings result = mapper.map(properties);
+		assertThat(result.sslBundle()).isNull();
+	}
+
+	@Test
+	void mapWhenSslBundleIsBlankTreatsBundleAsUnset() {
+		SslBundles sslBundles = new DefaultSslBundleRegistry();
+		HttpClientSettingsPropertyMapper mapper = new HttpClientSettingsPropertyMapper(sslBundles, null);
+		TestHttpClientSettingsProperties properties = new TestHttpClientSettingsProperties();
+		properties.getSsl().setBundle("   ");
+		HttpClientSettings result = mapper.map(properties);
+		assertThat(result.sslBundle()).isNull();
 	}
 
 	static class TestHttpClientSettingsProperties extends HttpClientSettingsProperties {

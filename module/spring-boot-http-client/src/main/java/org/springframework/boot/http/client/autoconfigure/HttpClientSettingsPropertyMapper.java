@@ -12,6 +12,7 @@ import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.util.Assert;
+import org.springframework.util.StringUtils;
 
 /**
  * Utility that can be used to map {@link HttpClientSettingsProperties} to
@@ -32,22 +33,32 @@ public class HttpClientSettingsPropertyMapper {
 	}
 
 	public HttpClientSettings map(@Nullable HttpClientSettingsProperties properties) {
-		HttpClientSettings settings = HttpClientSettings.defaults();
+		HttpClientSettings settings = this.settings;
 		if (properties != null) {
 			PropertyMapper map = PropertyMapper.get();
 			settings = map.from(properties::getRedirects).to(settings, HttpClientSettings::withRedirects);
 			settings = map.from(properties::getConnectTimeout).to(settings, HttpClientSettings::withConnectTimeout);
 			settings = map.from(properties::getReadTimeout).to(settings, HttpClientSettings::withReadTimeout);
 			settings = map.from(properties::getCookieHandling).to(settings, HttpClientSettings::withCookieHandling);
-			settings = map.from(properties::getSsl)
-				.as(HttpClientSettingsProperties.Ssl::getBundle)
-				.as(this::getSslBundle)
-				.to(settings, HttpClientSettings::withSslBundle);
+			settings = mapSsl(properties.getSsl(), settings);
 		}
-		return settings.orElse(this.settings);
+		return settings;
 	}
 
-	private SslBundle getSslBundle(String name) {
+	private HttpClientSettings mapSsl(HttpClientSettingsProperties.Ssl ssl, HttpClientSettings settings) {
+		if (ssl.isEnabled()) {
+			return settings.withSslBundle(getSslBundle(ssl.getBundle()));
+		}
+		if (ssl.explicitlyDisabled()) {
+			return settings.withSslBundle(null);
+		}
+		return settings;
+	}
+
+	private SslBundle getSslBundle(@Nullable String name) {
+		if (!StringUtils.hasText(name)) {
+			return SslBundle.systemDefault();
+		}
 		Assert.state(this.sslBundles != null, "No 'sslBundles' available");
 		return this.sslBundles.getBundle(name);
 	}

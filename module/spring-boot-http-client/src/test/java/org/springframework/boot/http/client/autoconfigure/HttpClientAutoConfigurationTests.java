@@ -7,6 +7,8 @@ package org.springframework.boot.http.client.autoconfigure;
 
 import java.time.Duration;
 
+import javax.net.ssl.SSLContext;
+
 import org.junit.jupiter.api.Test;
 
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -61,6 +63,22 @@ class HttpClientAutoConfigurationTests {
 		this.contextRunner.withBean(InetAddressFilter.class, () -> matcher)
 			.run((context) -> assertThat(context.getBean(HttpClientSettings.class).inetAddressFilter())
 				.isEqualTo(matcher));
+	}
+
+	@Test
+	void createsHttpClientSettingsWithSslEnabledAndNoBundle() {
+		this.contextRunner.withPropertyValues("spring.http.clients.ssl.enabled=true").run((context) -> {
+			HttpClientSettings settings = context.getBean(HttpClientSettings.class);
+			assertThat(settings.sslBundle()).isNotNull();
+			assertThat(settings.sslBundle().createSslContext()).isSameAs(SSLContext.getDefault());
+		});
+	}
+
+	@Test
+	void createsHttpClientSettingsWithSslDisabledAndBundle() {
+		this.contextRunner
+			.withPropertyValues("spring.http.clients.ssl.enabled=false", "spring.http.clients.ssl.bundle=test")
+			.run((context) -> assertThat(context.getBean(HttpClientSettings.class).sslBundle()).isNull());
 	}
 
 	@Configuration(proxyBeanMethods = false)

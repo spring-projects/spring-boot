@@ -39,8 +39,11 @@ class HttpServiceClientPropertiesTests {
 		environment.setProperty("spring.http.serviceclient.c1.redirects", "dont-follow");
 		environment.setProperty("spring.http.serviceclient.c1.connect-timeout", "10s");
 		environment.setProperty("spring.http.serviceclient.c1.read-timeout", "20s");
+		environment.setProperty("spring.http.serviceclient.c1.ssl.enabled", "true");
 		environment.setProperty("spring.http.serviceclient.c1.ssl.bundle", "usual");
 		environment.setProperty("spring.http.serviceclient.c2.base-url", "https://example.com/rossen");
+		environment.setProperty("spring.http.serviceclient.c2.ssl.enabled", "false");
+		environment.setProperty("spring.http.serviceclient.c2.ssl.bundle", "unused");
 		environment.setProperty("spring.http.serviceclient.c3.base-url", "https://example.com/phil");
 		HttpServiceClientProperties properties = HttpServiceClientProperties.bind(environment);
 		HttpClientProperties c1 = properties.get("c1");
@@ -51,10 +54,13 @@ class HttpServiceClientPropertiesTests {
 		assertThat(c1.getRedirects()).isEqualTo(HttpRedirects.DONT_FOLLOW);
 		assertThat(c1.getConnectTimeout()).isEqualTo(Duration.ofSeconds(10));
 		assertThat(c1.getReadTimeout()).isEqualTo(Duration.ofSeconds(20));
+		assertThat(c1.getSsl().isEnabled()).isTrue();
 		assertThat(c1.getSsl().getBundle()).isEqualTo("usual");
 		HttpClientProperties c2 = properties.get("c2");
 		assertThat(c2).isNotNull();
 		assertThat(c2.getBaseUrl()).isEqualTo("https://example.com/rossen");
+		assertThat(c2.getSsl().isEnabled()).isFalse();
+		assertThat(c2.getSsl().getBundle()).isEqualTo("unused");
 		HttpClientProperties c3 = properties.get("c3");
 		assertThat(c3).isNotNull();
 		assertThat(c3.getBaseUrl()).isEqualTo("https://example.com/phil");

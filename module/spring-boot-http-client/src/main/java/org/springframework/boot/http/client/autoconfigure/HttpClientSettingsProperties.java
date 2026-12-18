@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.boot.http.client.HttpCookieHandling;
 import org.springframework.boot.http.client.HttpRedirects;
+import org.springframework.util.StringUtils;
 
 /**
  * Base class for configuration properties configure {@link HttpClientSettings}.
@@ -89,9 +90,27 @@ public abstract class HttpClientSettingsProperties {
 	public static class Ssl {
 
 		/**
+		 * Whether to enable SSL support. Enabled automatically if "bundle" is provided
+		 * unless specified otherwise.
+		 */
+		private @Nullable Boolean enabled;
+
+		/**
 		 * SSL bundle to use.
 		 */
 		private @Nullable String bundle;
+
+		public boolean isEnabled() {
+			return (this.enabled != null) ? this.enabled : StringUtils.hasText(this.bundle);
+		}
+
+		public void setEnabled(boolean enabled) {
+			this.enabled = enabled;
+		}
+
+		boolean explicitlyDisabled() {
+			return Boolean.FALSE.equals(this.enabled);
+		}
 
 		public @Nullable String getBundle() {
 			return this.bundle;
