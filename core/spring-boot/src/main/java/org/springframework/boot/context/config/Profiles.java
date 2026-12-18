@@ -73,6 +73,7 @@ public class Profiles implements Iterable<String> {
 		if (additionalProfiles != null) {
 			validator.validate(additionalProfiles, () -> "Invalid profile property value found in additional profiles");
 		}
+		binder.bind("spring.profiles.group", STRING_STRINGS_MAP);
 		this.groups = binder.bind("spring.profiles.group", STRING_STRINGS_MAP, validator)
 			.orElseGet(LinkedMultiValueMap::new);
 		this.activeProfiles = expandProfiles(getActivatedProfiles(environment, binder, validator, additionalProfiles));
@@ -97,6 +98,7 @@ public class Profiles implements Iterable<String> {
 		validator.validate(environmentPropertyProfiles,
 				() -> "Invalid profile property value found in Environment under '%s'".formatted(type.getName()));
 		Set<String> environmentProfiles = new LinkedHashSet<>(Arrays.asList(type.get(environment)));
+		binder.bind(type.getName(), STRING_SET);
 		BindResult<Set<String>> boundProfiles = binder.bind(type.getName(), STRING_SET, validator);
 		if (hasProgrammaticallySetProfiles(type, environmentPropertyValue, environmentPropertyProfiles,
 				environmentProfiles)) {

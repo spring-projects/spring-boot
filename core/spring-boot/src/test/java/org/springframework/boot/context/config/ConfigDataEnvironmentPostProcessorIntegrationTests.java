@@ -1077,6 +1077,29 @@ class ConfigDataEnvironmentPostProcessorIntegrationTests {
 
 	@Test
 	@WithResource(name = "application.properties", content = """
+			spring.application.name=demo
+			#---
+			spring.config.activate.on-profile=prod
+			spring.profiles.active=prod-database
+			""")
+	void runWhenHasActiveProfileInInactiveProfileDocumentThrowsException() {
+		assertThatExceptionOfType(InactiveConfigDataAccessException.class).isThrownBy(() -> this.application.run());
+	}
+
+	@Test
+	@WithResource(name = "application.properties", content = """
+			spring.application.name=demo
+			#---
+			spring.config.activate.on-profile=prod
+			spring.profiles.group.dev=dev-database
+			""")
+	void runWhenHasProfileGroupInInactiveProfileDocumentThrowsException() {
+		assertThatExceptionOfType(InactiveConfigDataAccessException.class)
+			.isThrownBy(() -> this.application.run("--spring.profiles.active=dev"));
+	}
+
+	@Test
+	@WithResource(name = "application.properties", content = """
 			my.import=imported
 			spring.config.import=classpath:${my.import}.properties
 			""")
