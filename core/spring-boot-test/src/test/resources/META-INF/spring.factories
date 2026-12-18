@@ -3,3 +3,6 @@ org.springframework.boot.test.context.bootstrap.TestDefaultTestExecutionListener
 
 org.springframework.test.context.ApplicationContextFailureProcessor=\
 org.springframework.boot.test.context.SpringBootContextLoaderTests.ContextLoaderApplicationContextFailureProcessor
+
+org.springframework.boot.test.context.ImportsContextCustomizerAnnotationFilter=\
+org.springframework.boot.test.context.ImportsContextCustomizerTests$TestAnnotationFilter

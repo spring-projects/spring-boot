@@ -8,6 +8,7 @@ package org.springframework.boot.test.context;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 
 import kotlin.Metadata;
@@ -23,6 +24,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.ImportSelector;
 import org.springframework.core.annotation.AliasFor;
+import org.springframework.core.annotation.AnnotationFilter;
 import org.springframework.core.type.AnnotationMetadata;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -93,6 +95,32 @@ class ImportsContextCustomizerTests {
 	void importsCanBeScatteredOnMultipleAnnotations() {
 		assertThat(new ImportsContextCustomizer(SingleImportAnnotationTestClass.class))
 			.isEqualTo(new ImportsContextCustomizer(MultipleImportAnnotationTestClass.class));
+	}
+
+	@Test
+	void customizersForTestClassesWithFilteredCustomAnnotationsAreEqual() {
+		List<AnnotationFilter> filters = List.of(Indicator1.class.getName()::equals,
+				Indicator2.class.getName()::equals);
+		ImportsContextCustomizer first = new ImportsContextCustomizer(FirstImportSelectorAnnotatedClass.class, filters);
+		ImportsContextCustomizer second = new ImportsContextCustomizer(SecondImportSelectorAnnotatedClass.class,
+				filters);
+		assertThat(first).isEqualTo(second);
+		assertThat(first).hasSameHashCodeAs(second);
+	}
+
+	@Test
+	void customizersForTestClassesWithPartiallyFilteredCustomAnnotationsAreNotEqual() {
+		List<AnnotationFilter> filters = List.of(Indicator1.class.getName()::equals);
+		assertThat(new ImportsContextCustomizer(FirstImportSelectorAnnotatedClass.class, filters))
+			.isNotEqualTo(new ImportsContextCustomizer(SecondImportSelectorAnnotatedClass.class, filters));
+	}
+
+	@Test
+	void customizersLoadAnnotationFiltersFromSpringFactories() {
+		ImportsContextCustomizer first = new ImportsContextCustomizer(FirstSpringFactoriesFilteredTestClass.class);
+		ImportsContextCustomizer second = new ImportsContextCustomizer(SecondSpringFactoriesFilteredTestClass.class);
+		assertThat(first).isEqualTo(second);
+		assertThat(first).hasSameHashCodeAs(second);
 	}
 
 	@Import(TestImportSelector.class)
@@ -272,6 +300,34 @@ class ImportsContextCustomizerTests {
 
 	@Configuration(proxyBeanMethods = false)
 	static class TestConfig {
+
+	}
+
+	@FilteredCustomAnnotation("first")
+	@Import(TestImportSelector.class)
+	static class FirstSpringFactoriesFilteredTestClass {
+
+	}
+
+	@FilteredCustomAnnotation("second")
+	@Import(TestImportSelector.class)
+	static class SecondSpringFactoriesFilteredTestClass {
+
+	}
+
+	@Retention(RetentionPolicy.RUNTIME)
+	@interface FilteredCustomAnnotation {
+
+		String value();
+
+	}
+
+	static class TestAnnotationFilter implements ImportsContextCustomizerAnnotationFilter {
+
+		@Override
+		public boolean matches(String typeName) {
+			return FilteredCustomAnnotation.class.getName().equals(typeName);
+		}
 
 	}
 

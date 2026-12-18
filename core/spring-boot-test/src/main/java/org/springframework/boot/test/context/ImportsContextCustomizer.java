@@ -8,6 +8,7 @@ package org.springframework.boot.test.context;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -39,6 +40,7 @@ import org.springframework.core.annotation.AnnotationFilter;
 import org.springframework.core.annotation.MergedAnnotation;
 import org.springframework.core.annotation.MergedAnnotations;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.io.support.SpringFactoriesLoader;
 import org.springframework.core.style.ToStringCreator;
 import org.springframework.core.type.AnnotationMetadata;
 import org.springframework.test.context.ContextCustomizer;
@@ -64,8 +66,18 @@ class ImportsContextCustomizer implements ContextCustomizer {
 	private final ContextCustomizerKey key;
 
 	ImportsContextCustomizer(Class<?> testClass) {
+		this(testClass, loadAnnotationFilters(testClass.getClassLoader()));
+	}
+
+	ImportsContextCustomizer(Class<?> testClass, Collection<? extends AnnotationFilter> annotationFilters) {
 		this.testClassNames = collectClassNames(testClass);
-		this.key = new ContextCustomizerKey(testClass);
+		this.key = new ContextCustomizerKey(testClass, annotationFilters);
+	}
+
+	private static List<ImportsContextCustomizerAnnotationFilter> loadAnnotationFilters(
+			@Nullable ClassLoader classLoader) {
+		return SpringFactoriesLoader.forDefaultResourceLocation(classLoader)
+			.load(ImportsContextCustomizerAnnotationFilter.class);
 	}
 
 	private static String[] collectClassNames(Class<?> source) {
@@ -224,7 +236,7 @@ class ImportsContextCustomizer implements ContextCustomizer {
 	 */
 	static class ContextCustomizerKey {
 
-		private static final Set<AnnotationFilter> ANNOTATION_FILTERS;
+		private static final Set<AnnotationFilter> DEFAULT_ANNOTATION_FILTERS;
 		static {
 			Set<AnnotationFilter> annotationFilters = new LinkedHashSet<>();
 			annotationFilters.add(AnnotationFilter.PLAIN);
@@ -232,11 +244,22 @@ class ImportsContextCustomizer implements ContextCustomizer {
 			annotationFilters.add(AnnotationFilter.packages("kotlin.annotation"));
 			annotationFilters.add(AnnotationFilter.packages("org.spockframework", "spock"));
 			annotationFilters.add(AnnotationFilter.packages("org.junit"));
-			ANNOTATION_FILTERS = Collections.unmodifiableSet(annotationFilters);
+			DEFAULT_ANNOTATION_FILTERS = Collections.unmodifiableSet(annotationFilters);
 		}
+
+		private final Set<AnnotationFilter> annotationFilters;
+
 		private final Set<Object> key;
 
-		ContextCustomizerKey(Class<?> testClass) {
+		ContextCustomizerKey(Class<?> testClass, Collection<? extends AnnotationFilter> annotationFilters) {
+			if (annotationFilters.isEmpty()) {
+				this.annotationFilters = DEFAULT_ANNOTATION_FILTERS;
+			}
+			else {
+				Set<AnnotationFilter> combined = new LinkedHashSet<>(DEFAULT_ANNOTATION_FILTERS);
+				combined.addAll(annotationFilters);
+				this.annotationFilters = Collections.unmodifiableSet(combined);
+			}
 			MergedAnnotations annotations = MergedAnnotations.search(MergedAnnotations.SearchStrategy.TYPE_HIERARCHY)
 				.withAnnotationFilter(this::isFilteredAnnotation)
 				.from(testClass);
@@ -256,7 +279,7 @@ class ImportsContextCustomizer implements ContextCustomizer {
 		}
 
 		private boolean isFilteredAnnotation(String typeName) {
-			return ANNOTATION_FILTERS.stream().anyMatch((filter) -> filter.matches(typeName));
+			return this.annotationFilters.stream().anyMatch((filter) -> filter.matches(typeName));
 		}
 
 		private @Nullable Set<Object> determineImports(MergedAnnotations annotations, Class<?> testClass) {
