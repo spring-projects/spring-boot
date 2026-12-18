@@ -191,6 +191,17 @@ class AotTests {
 	}
 
 	@TestTemplate
+	void whenAotTestRunsResourcesAreGeneratedAndCopiedToTargetTestClasses(MavenBuild mavenBuild) {
+		mavenBuild.project("aot-test-resource-generation").goals("test").execute((project) -> {
+			Path targetTestClasses = project.toPath().resolve("target/test-classes");
+			assertThat(collectRelativePaths(targetTestClasses)).contains(
+					Path.of("META-INF", "native-image", "org.springframework.boot.maven.it",
+							"aot-test-resource-generation", "reachability-metadata.json"),
+					Path.of("generated-resource"), Path.of("nested/generated-resource"));
+		});
+	}
+
+	@TestTemplate
 	void whenTestAotRunsWithTestSkipItIsAlsoSkipped(MavenBuild mavenBuild) {
 		mavenBuild.project("aot-test-skip").goals("test").execute((project) -> {
 			Path aotDirectory = project.toPath().resolve("target/spring-aot/test");
