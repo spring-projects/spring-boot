@@ -8,6 +8,7 @@ package org.springframework.boot.cache.metrics;
 import java.util.concurrent.TimeUnit;
 
 import io.micrometer.core.instrument.FunctionCounter;
+import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tag;
 import io.micrometer.core.instrument.TimeGauge;
@@ -62,7 +63,7 @@ public class RedisCacheMetrics extends CacheMeterBinder<RedisCache> {
 			.tags(getTagsWithCacheName())
 			.description("Cache removals")
 			.register(registry);
-		FunctionCounter.builder("cache.gets", this.cache, (cache) -> cache.getStatistics().getPending())
+		Gauge.builder("cache.gets", this.cache, (cache) -> cache.getStatistics().getPending())
 			.tags(getTagsWithCacheName())
 			.tag("result", "pending")
 			.description("The number of pending requests")
