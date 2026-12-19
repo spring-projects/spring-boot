@@ -606,6 +606,21 @@ class ConfigurationMetadataAnnotationProcessorTests extends AbstractMetadataGene
 	}
 
 	@Test
+	void recordPropertiesWithSharedNamePrefix() {
+		String source = """
+				/**
+				 * @param hostname the full name
+				 * @param host the short name
+				 */
+				@org.springframework.boot.configurationsample.TestConfigurationProperties("demo")
+				public record ServerProperties(String hostname, String host) {
+				}
+				""";
+		ConfigurationMetadata metadata = compile(source);
+		assertThat(metadata).has(Metadata.withProperty("demo.host", String.class).withDescription("the short name"));
+	}
+
+	@Test
 	void recordPropertiesWithDescriptions() {
 		ConfigurationMetadata metadata = compile(ExampleRecord.class);
 		assertThat(metadata).has(Metadata.withProperty("record.descriptions.some-string", String.class)
