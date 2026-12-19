@@ -13,6 +13,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
 
 import org.jspecify.annotations.Nullable;
 
@@ -336,7 +337,7 @@ public abstract class AbstractJsonMarshalTester<T> {
 	 * @throws IOException on read error
 	 */
 	protected T readObject(InputStream inputStream, ResolvableType type) throws IOException {
-		BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
+		BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
 		return readObject(reader, type);
 	}
 
