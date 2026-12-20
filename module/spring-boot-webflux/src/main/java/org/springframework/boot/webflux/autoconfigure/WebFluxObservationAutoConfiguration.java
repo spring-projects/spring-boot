@@ -23,6 +23,7 @@ import org.springframework.boot.micrometer.observation.autoconfigure.Observation
 import org.springframework.boot.micrometer.observation.autoconfigure.condition.ConditionalOnSemanticConventions;
 import org.springframework.boot.micrometer.observation.autoconfigure.condition.SemanticConventions;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.server.reactive.observation.DefaultServerRequestObservationConvention;
 import org.springframework.http.server.reactive.observation.OpenTelemetryServerRequestObservationConvention;
@@ -39,27 +40,15 @@ import org.springframework.http.server.reactive.observation.ServerRequestObserva
  * @since 4.0.0
  */
 @AutoConfiguration(afterName = {
+		"org.springframework.boot.micrometer.metrics.autoconfigure.CompositeMeterRegistryAutoConfiguration",
+		"org.springframework.boot.micrometer.metrics.autoconfigure.MetricsAutoConfiguration",
 		"org.springframework.boot.micrometer.metrics.autoconfigure.export.simple.SimpleMetricsExportAutoConfiguration",
 		"org.springframework.boot.micrometer.observation.autoconfigure.ObservationAutoConfiguration" })
-@ConditionalOnClass({ Observation.class, MeterRegistry.class })
-@ConditionalOnBean({ ObservationRegistry.class, MeterRegistry.class })
+@ConditionalOnClass({ Observation.class, ObservationProperties.class })
+@ConditionalOnBean(ObservationRegistry.class)
 @ConditionalOnWebApplication(type = Type.REACTIVE)
-@EnableConfigurationProperties({ MetricsProperties.class, ObservationProperties.class })
+@EnableConfigurationProperties(ObservationProperties.class)
 public final class WebFluxObservationAutoConfiguration {
-
-	private final ObservationProperties observationProperties;
-
-	WebFluxObservationAutoConfiguration(ObservationProperties observationProperties) {
-		this.observationProperties = observationProperties;
-	}
-
-	@Bean
-	@Order(0)
-	MaximumAllowableTagsMeterFilter metricsHttpServerUriTagFilter(MetricsProperties metricsProperties) {
-		String meterNamePrefix = this.observationProperties.getHttp().getServer().getRequests().getName();
-		int maxUriTags = metricsProperties.getWeb().getServer().getMaxUriTags();
-		return new MaximumAllowableTagsMeterFilter(meterNamePrefix, "uri", maxUriTags);
-	}
 
 	@ConditionalOnMissingBean(ServerRequestObservationConvention.class)
 	static class ServerRequestObservationConventionConfiguration {
@@ -76,6 +65,23 @@ public final class WebFluxObservationAutoConfiguration {
 		@ConditionalOnSemanticConventions(SemanticConventions.OPEN_TELEMETRY)
 		OpenTelemetryServerRequestObservationConvention openTelemetryServerRequestObservationConvention() {
 			return new OpenTelemetryServerRequestObservationConvention();
+		}
+
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnClass({ MeterRegistry.class, MetricsProperties.class })
+	@ConditionalOnBean(MeterRegistry.class)
+	@EnableConfigurationProperties(MetricsProperties.class)
+	static class MeterFilterConfiguration {
+
+		@Bean
+		@Order(0)
+		MaximumAllowableTagsMeterFilter metricsHttpServerUriTagFilter(ObservationProperties observationProperties,
+				MetricsProperties metricsProperties) {
+			String meterNamePrefix = observationProperties.getHttp().getServer().getRequests().getName();
+			int maxUriTags = metricsProperties.getWeb().getServer().getMaxUriTags();
+			return new MaximumAllowableTagsMeterFilter(meterNamePrefix, "uri", maxUriTags);
 		}
 
 	}

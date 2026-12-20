@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.micrometer.metrics.MaximumAllowableTagsMeterFilter;
 import org.springframework.boot.micrometer.metrics.autoconfigure.MetricsAutoConfiguration;
 import org.springframework.boot.micrometer.observation.autoconfigure.ObservationAutoConfiguration;
 import org.springframework.boot.test.context.assertj.AssertableReactiveWebApplicationContext;
@@ -101,6 +102,18 @@ class WebFluxObservationAutoConfigurationTests {
 	void openTelemetryConventionConfiguredViaProperties() {
 		this.contextRunner.withPropertyValues("management.observations.conventions=opentelemetry")
 			.run((context) -> assertThat(context).hasSingleBean(OpenTelemetryServerRequestObservationConvention.class));
+	}
+
+	@Test
+	void shouldSupplyServerRequestObservationConventionWhenMeterRegistryIsMissing() {
+		new ReactiveWebApplicationContextRunner()
+			.withConfiguration(AutoConfigurations.of(ObservationAutoConfiguration.class,
+					WebFluxObservationAutoConfiguration.class))
+			.withPropertyValues("management.observations.conventions=opentelemetry")
+			.run((context) -> {
+				assertThat(context).hasSingleBean(OpenTelemetryServerRequestObservationConvention.class);
+				assertThat(context).doesNotHaveBean(MaximumAllowableTagsMeterFilter.class);
+			});
 	}
 
 	@Test
