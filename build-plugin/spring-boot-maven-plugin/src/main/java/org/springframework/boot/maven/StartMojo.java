@@ -8,6 +8,7 @@ package org.springframework.boot.maven;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.ConnectException;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,6 +19,7 @@ import java.nio.file.attribute.AclFileAttributeView;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.nio.file.attribute.UserPrincipal;
+import java.rmi.NoSuchObjectException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -31,6 +33,7 @@ import javax.inject.Inject;
 import javax.management.MBeanServerConnection;
 import javax.management.ReflectionException;
 import javax.management.remote.JMXConnector;
+import javax.naming.NameNotFoundException;
 
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
@@ -288,7 +291,7 @@ public class StartMojo extends AbstractRunMojo {
 		return this.resolvedTestClasspath;
 	}
 
-	private class CreateJmxConnector implements Callable<@Nullable JMXConnector> {
+	class CreateJmxConnector implements Callable<@Nullable JMXConnector> {
 
 		private final int port;
 
@@ -305,13 +308,31 @@ public class StartMojo extends AbstractRunMojo {
 				return SpringApplicationAdminClient.connect(this.port, this.password);
 			}
 			catch (IOException ex) {
-				if (SpringApplicationAdminClient.isMBeanServerNotUpYet(ex)) {
+				if (isNotUpYet(ex)) {
 					String message = "MBean server at port " + this.port + " is not up yet...";
 					getLog().debug(message);
 					return null;
 				}
 				throw ex;
 			}
+		}
+
+		/**
+		 * Return whether the exception indicates that the MBean server is not up yet. The
+		 * JMX agent of the forked application exports its connector server on the port
+		 * before its RMI registry, and the registry before its {@code jmxrmi} entry is
+		 * set. A lookup in these windows fails with a {@link NoSuchObjectException} or a
+		 * {@link NameNotFoundException} rather than a {@link ConnectException}.
+		 * @param ex the exception thrown when connecting
+		 * @return {@code true} if connecting should be retried
+		 */
+		private boolean isNotUpYet(IOException ex) {
+			return hasCauseWithType(ex, ConnectException.class) || hasCauseWithType(ex, NoSuchObjectException.class)
+					|| hasCauseWithType(ex, NameNotFoundException.class);
+		}
+
+		private boolean hasCauseWithType(Throwable t, Class<? extends Exception> type) {
+			return type.isInstance(t) || t.getCause() != null && hasCauseWithType(t.getCause(), type);
 		}
 
 	}

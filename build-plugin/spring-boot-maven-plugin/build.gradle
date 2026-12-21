@@ -65,6 +65,8 @@ dependencies {
 	runtimeOnly("io.micrometer:micrometer-observation")
 	runtimeOnly("org.sonatype.plexus:plexus-build-api")
 
+	testCompileOnly("org.apache.maven.plugin-tools:maven-plugin-annotations")
+
 	testImplementation("org.apache.maven:maven-core") {
 		exclude(group: "javax.annotation", module: "javax.annotation-api")
 		exclude(group: "javax.inject", module: "javax.inject")
