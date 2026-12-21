@@ -7,6 +7,7 @@ package org.springframework.boot.devtools.livereload;
 
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 import org.springframework.util.Assert;
 
@@ -31,7 +32,7 @@ class Frame {
 	Frame(String payload) {
 		Assert.notNull(payload, "'payload' must not be null");
 		this.type = Type.TEXT;
-		this.payload = payload.getBytes();
+		this.payload = payload.getBytes(StandardCharsets.UTF_8);
 	}
 
 	Frame(Type type) {
@@ -55,7 +56,7 @@ class Frame {
 
 	@Override
 	public String toString() {
-		return new String(this.payload);
+		return new String(this.payload, StandardCharsets.UTF_8);
 	}
 
 	void write(OutputStream outputStream) throws IOException {

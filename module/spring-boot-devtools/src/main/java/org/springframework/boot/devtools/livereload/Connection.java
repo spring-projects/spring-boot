@@ -10,6 +10,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
@@ -140,8 +141,7 @@ class Connection {
 		Assert.state(matcher.find(), "No Sec-WebSocket-Key");
 		String response = matcher.group(1).trim() + WEBSOCKET_GUID;
 		MessageDigest messageDigest = MessageDigest.getInstance("SHA-1");
-		messageDigest.update(response.getBytes(), 0, response.length());
-		return Base64.getEncoder().encodeToString(messageDigest.digest());
+		return Base64.getEncoder().encodeToString(messageDigest.digest(response.getBytes(StandardCharsets.US_ASCII)));
 	}
 
 	/**
