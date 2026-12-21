@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.io.Reader;
 import java.io.StringReader;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -133,6 +134,14 @@ abstract class AbstractJsonMarshalTesterTests {
 		InputStream stream = new ByteArrayInputStream(JSON.getBytes());
 		AbstractJsonMarshalTester<Object> tester = createTester(TYPE);
 		assertThat(tester.read(stream)).isEqualTo(OBJECT);
+	}
+
+	@Test
+	void readInputStreamWhenContentIsNotAsciiShouldDecodeUtf8() throws Exception {
+		String json = "{\"name\":\"Spring äöü€\",\"age\":123}";
+		InputStream stream = new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8));
+		AbstractJsonMarshalTester<Object> tester = createTester(TYPE);
+		assertThat(tester.read(stream)).isEqualTo(createExampleObject("Spring äöü€", 123));
 	}
 
 	@Test
