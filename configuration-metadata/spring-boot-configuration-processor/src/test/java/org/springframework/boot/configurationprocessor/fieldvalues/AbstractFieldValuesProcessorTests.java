@@ -79,6 +79,13 @@ public abstract class AbstractFieldValuesProcessorTests {
 		assertThat(values.get("integerArray")).isEqualTo(new Object[] { 42, 24 });
 		assertThat(values.get("intArrayUnsupportedExpression")).isNull();
 		assertThat(values.get("unknownArray")).isNull();
+		assertThat(values.get("stringList")).isEqualTo(new Object[] { "FOO", "BAR" });
+		assertThat(values.get("singleElementList")).isEqualTo(new Object[] { "FOO" });
+		assertThat(values.get("emptyList")).isEqualTo(new Object[0]);
+		assertThat(values.get("mutableList")).isEqualTo(new Object[] { "messages" });
+		assertThat(values.get("qualifiedList")).isEqualTo(new Object[] { 42, 24 });
+		assertThat(values.get("listWithUnsupportedExpression")).isNull();
+		assertThat(values.get("listWithCapacity")).isNull();
 		assertThat(values.get("durationNone")).isNull();
 		assertThat(values.get("durationNanos")).isEqualTo("5ns");
 		assertThat(values.get("durationMillis")).isEqualTo("10ms");

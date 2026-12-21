@@ -14,6 +14,7 @@ import java.util.List;
  *
  * @author Phillip Webb
  * @author Stephane Nicoll
+ * @author Ali Hossam
  */
 class ExpressionTree extends ReflectionWrapper {
 
@@ -24,6 +25,8 @@ class ExpressionTree extends ReflectionWrapper {
 	private final Class<?> methodInvocationTreeType = findClass("com.sun.source.tree.MethodInvocationTree");
 
 	private final Method methodInvocationArgumentsMethod = findMethod(this.methodInvocationTreeType, "getArguments");
+
+	private final Class<?> newClassTreeType = findClass("com.sun.source.tree.NewClassTree");
 
 	private final Class<?> memberSelectTreeType = findClass("com.sun.source.tree.MemberSelectTree");
 
@@ -44,17 +47,55 @@ class ExpressionTree extends ReflectionWrapper {
 	}
 
 	Object getLiteralValue() throws Exception {
-		if (this.literalTreeType.isInstance(getInstance())) {
-			return this.literalValueMethod.invoke(getInstance());
+		return getLiteralValue(getInstance());
+	}
+
+	private Object getLiteralValue(Object expression) throws Exception {
+		return this.literalTreeType.isInstance(expression) ? this.literalValueMethod.invoke(expression) : null;
+	}
+
+	Object[] getListValues() throws Exception {
+		Object instance = getInstance();
+		if (this.newClassTreeType.isInstance(instance)) {
+			instance = getArrayListArgument(instance);
 		}
-		return null;
+		if (!this.methodInvocationTreeType.isInstance(instance)) {
+			return null;
+		}
+		String method = findMethod(this.methodInvocationTreeType, "getMethodSelect").invoke(instance).toString();
+		if (!method.equals("List.of") && !method.equals("java.util.List.of")) {
+			return null;
+		}
+		List<?> arguments = (List<?>) this.methodInvocationArgumentsMethod.invoke(instance);
+		Object[] values = new Object[arguments.size()];
+		for (int i = 0; i < arguments.size(); i++) {
+			values[i] = getLiteralValue(arguments.get(i));
+			if (values[i] == null) {
+				return null;
+			}
+		}
+		return values;
+	}
+
+	private Object getArrayListArgument(Object instance) throws Exception {
+		String type = findMethod(this.newClassTreeType, "getIdentifier").invoke(instance).toString();
+		int index = type.indexOf('<');
+		String rawType = (index != -1) ? type.substring(0, index) : type;
+		if (!rawType.equals("ArrayList") && !rawType.equals("java.util.ArrayList")) {
+			return null;
+		}
+		List<?> arguments = (List<?>) findMethod(this.newClassTreeType, "getArguments").invoke(instance);
+		if (arguments.size() != 1 || findMethod(this.newClassTreeType, "getClassBody").invoke(instance) != null) {
+			return null;
+		}
+		return arguments.get(0);
 	}
 
 	Object getFactoryValue() throws Exception {
 		if (this.methodInvocationTreeType.isInstance(getInstance())) {
 			List<?> arguments = (List<?>) this.methodInvocationArgumentsMethod.invoke(getInstance());
 			if (arguments.size() == 1) {
-				return new ExpressionTree(arguments.get(0)).getLiteralValue();
+				return getLiteralValue(arguments.get(0));
 			}
 		}
 		return null;
