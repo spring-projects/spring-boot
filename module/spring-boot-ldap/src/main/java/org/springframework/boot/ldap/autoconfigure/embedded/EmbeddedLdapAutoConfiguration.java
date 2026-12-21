@@ -6,6 +6,7 @@
 package org.springframework.boot.ldap.autoconfigure.embedded;
 
 import java.io.InputStream;
+import java.net.InetAddress;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -118,15 +119,16 @@ public final class EmbeddedLdapAutoConfiguration implements DisposableBean {
 
 	private InMemoryListenerConfig createListenerConfig(ObjectProvider<SslBundles> sslBundles) throws LDAPException {
 		SslBundle sslBundle = getSslBundle(sslBundles.getIfAvailable());
+		InetAddress address = this.embeddedProperties.getAddress();
 		if (sslBundle != null) {
 			Assert.state(!sslBundle.getOptions().isSpecified(), "SSL options cannot be specified with embedded LDAP");
 			SSLContext sslContext = sslBundle.createSslContext();
 			SSLServerSocketFactory serverSocketFactory = sslContext.getServerSocketFactory();
 			SSLSocketFactory clientSocketFactory = sslContext.getSocketFactory();
-			return InMemoryListenerConfig.createLDAPSConfig("LDAPS", null, this.embeddedProperties.getPort(),
+			return InMemoryListenerConfig.createLDAPSConfig("LDAPS", address, this.embeddedProperties.getPort(),
 					serverSocketFactory, clientSocketFactory);
 		}
-		return InMemoryListenerConfig.createLDAPConfig("LDAP", this.embeddedProperties.getPort());
+		return InMemoryListenerConfig.createLDAPConfig("LDAP", address, this.embeddedProperties.getPort(), null);
 	}
 
 	private @Nullable SslBundle getSslBundle(@Nullable SslBundles sslBundles) {

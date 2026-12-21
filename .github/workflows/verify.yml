@@ -67,13 +67,13 @@ jobs:
           path: send-notification
           sparse-checkout: .github/actions/send-notification
       - name: Set Up Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'liberica'
           java-version: 17
       - name: Set Up Homebrew
         if: ${{ !vars.COMMERCIAL }}
-        uses: Homebrew/actions/setup-homebrew@c262868c096d909fc278daa87ed9772967331ea3 # 2026.11.02.1
+        uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
         with:
           stable: true
       - name: Downgrade Homebrew
@@ -81,7 +81,7 @@ jobs:
         shell: bash
         run: cd $(brew --prefix)/Homebrew && git fetch --tags && git checkout 7.0.13 && cd -
       - name: Set Up Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-provider: basic
           cache-read-only: false
@@ -91,10 +91,10 @@ jobs:
           mkdir -p $HOME/.gradle
           echo 'org.gradle.daemon=false' >> $HOME/.gradle/gradle.properties
       - name: Blackhole Maven Central
-        uses: mhalbritter/maven-central-proxying/.github/actions/blackhole-maven-central@f795171fe5ccba704509488c561d46285eb0ef02
+        uses: spring-io/maven-central-mirror-action/.github/actions/blackhole-maven-central@49515bbafbcf7a8737aac47f7c9afa53106379a6 # v0.0.1
         if: ${{ inputs.maven-central-mirror-url }}
       - name: Set up Maven Central mirror
-        uses: mhalbritter/maven-central-proxying/.github/actions/maven-central-mirror@f795171fe5ccba704509488c561d46285eb0ef02
+        uses: spring-io/maven-central-mirror-action/.github/actions/maven-central-mirror@49515bbafbcf7a8737aac47f7c9afa53106379a6 # v0.0.1
         if: ${{ inputs.maven-central-mirror-url }}
         with:
           url: ${{ secrets.maven-central-mirror-url }}
@@ -115,7 +115,7 @@ jobs:
         run: ./gradlew spring-boot-release-verification-tests:test
       - name: Upload Build Reports on Failure
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: build-reports
           path: '**/build/reports/'

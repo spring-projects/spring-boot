@@ -19,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
  *
  * @author Andy Wilkinson
  * @author Scott Frederick
+ * @author MyungJoo Song
  */
 class Neo4jEnvironmentTests {
 
@@ -50,6 +51,13 @@ class Neo4jEnvironmentTests {
 	void whenNeo4jPasswordIsProvidedThenAuthTokenIsBasic() {
 		Neo4jEnvironment environment = new Neo4jEnvironment(Map.of("NEO4J_PASSWORD", "custom-password"));
 		assertThat(environment.getAuthToken()).isEqualTo(AuthTokens.basic("neo4j", "custom-password"));
+	}
+
+	@Test
+	void whenNeo4jAuthFileIsSetThenThrowsException() {
+		assertThatIllegalStateException()
+			.isThrownBy(() -> new Neo4jEnvironment(Map.of("NEO4J_AUTH_FILE", "/run/secrets/auth")))
+			.withMessage("NEO4J_AUTH_FILE is not supported");
 	}
 
 }

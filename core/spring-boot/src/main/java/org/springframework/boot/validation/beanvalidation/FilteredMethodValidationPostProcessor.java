@@ -21,6 +21,7 @@ import org.springframework.validation.beanvalidation.MethodValidationPostProcess
  * {@link MethodValidationExcludeFilter exclusion filters}.
  *
  * @author Andy Wilkinson
+ * @author Taha Berk Amca
  * @since 2.4.0
  */
 public class FilteredMethodValidationPostProcessor extends MethodValidationPostProcessor {
@@ -54,16 +55,23 @@ public class FilteredMethodValidationPostProcessor extends MethodValidationPostP
 		Assert.state(advisor != null, "'advisor' must not be null");
 		ClassFilter classFilter = advisor.getPointcut().getClassFilter();
 		MethodMatcher methodMatcher = advisor.getPointcut().getMethodMatcher();
-		advisor.setPointcut(new ComposablePointcut(classFilter, methodMatcher).intersection(this::isIncluded));
+		advisor.setPointcut(new ComposablePointcut(classFilter, methodMatcher)
+			.intersection(new MethodValidationClassFilter(this.excludeFilters)));
 	}
 
-	private boolean isIncluded(Class<?> candidate) {
-		for (MethodValidationExcludeFilter exclusionFilter : this.excludeFilters) {
-			if (exclusionFilter.isExcluded(candidate)) {
-				return false;
+	private record MethodValidationClassFilter(
+			Collection<MethodValidationExcludeFilter> excludeFilters) implements ClassFilter {
+
+		@Override
+		public boolean matches(Class<?> candidate) {
+			for (MethodValidationExcludeFilter exclusionFilter : this.excludeFilters) {
+				if (exclusionFilter.isExcluded(candidate)) {
+					return false;
+				}
 			}
+			return true;
 		}
-		return true;
+
 	}
 
 }

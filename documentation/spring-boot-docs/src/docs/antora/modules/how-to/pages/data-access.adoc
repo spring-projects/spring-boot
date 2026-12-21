@@ -71,7 +71,7 @@ app:
     jdbc-url: "jdbc:mysql://localhost/test"
     username: "dbuser"
     password: "dbpass"
-    pool-size: 30
+    maximum-pool-size: 30
 ----
 
 To address this problem, make use of javadoc:org.springframework.boot.jdbc.autoconfigure.DataSourceProperties[] which will handle the `url` to `jdbc-url` translation for you.
@@ -132,17 +132,17 @@ spring:
     url: "jdbc:mysql://localhost/first"
     username: "dbuser"
     password: "dbpass"
-    configuration:
+    hikari:
       maximum-pool-size: 30
 app:
   datasource:
-    url: "jdbc:mysql://localhost/second"
+    jdbc-url: "jdbc:mysql://localhost/second"
     username: "dbuser"
     password: "dbpass"
-    max-total: 30
+    maximum-pool-size: 30
 ----
 
-More advanced, implementation-specific, configuration of the auto-configured javadoc:javax.sql.DataSource[] is available through the `spring.datasource.configuration.*` properties.
+More advanced configuration of the auto-configured javadoc:javax.sql.DataSource[] is available through the xref:reference:data/sql.adoc#data.sql.datasource.configuration[implementation-specific prefixes], for example `+spring.datasource.hikari.*+`.
 You can apply the same concept to the additional javadoc:javax.sql.DataSource[] as well, as shown in the following example:
 
 include-code::MyCompleteAdditionalDataSourceConfiguration[]
