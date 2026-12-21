@@ -9,6 +9,7 @@ import java.io.FilterOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 import org.springframework.util.FileCopyUtils;
 
@@ -42,7 +43,7 @@ class ConnectionOutputStream extends FilterOutputStream {
 			response.append(header).append("\r\n");
 		}
 		response.append("\r\n");
-		write(response.toString().getBytes());
+		write(response.toString().getBytes(StandardCharsets.US_ASCII));
 	}
 
 }

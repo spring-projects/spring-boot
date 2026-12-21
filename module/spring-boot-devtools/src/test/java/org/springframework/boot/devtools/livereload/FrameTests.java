@@ -7,6 +7,7 @@ package org.springframework.boot.devtools.livereload;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
@@ -40,7 +41,14 @@ class FrameTests {
 	void textPayload() {
 		Frame frame = new Frame("abc");
 		assertThat(frame.getType()).isEqualTo(Frame.Type.TEXT);
-		assertThat(frame.getPayload()).isEqualTo("abc".getBytes());
+		assertThat(frame.getPayload()).isEqualTo("abc".getBytes(StandardCharsets.UTF_8));
+	}
+
+	@Test
+	void textPayloadIsEncodedAsUtf8() {
+		Frame frame = new Frame("caf\u00e9");
+		assertThat(frame.getPayload()).isEqualTo(new byte[] { 0x63, 0x61, 0x66, (byte) 0xC3, (byte) 0xA9 });
+		assertThat(frame).hasToString("caf\u00e9");
 	}
 
 	@Test
