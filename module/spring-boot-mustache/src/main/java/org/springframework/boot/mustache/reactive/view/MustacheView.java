@@ -113,7 +113,7 @@ public class MustacheView extends AbstractUrlBasedView {
 			return null;
 		}
 		Resource resource = applicationContext.getResource(url);
-		if (resource == null || !resource.exists()) {
+		if (!resource.exists()) {
 			return null;
 		}
 		return resource;
