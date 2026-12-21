@@ -51,7 +51,6 @@ import org.springframework.boot.servlet.filter.OrderedFormContentFilter;
 import org.springframework.boot.servlet.filter.OrderedHiddenHttpMethodFilter;
 import org.springframework.boot.servlet.filter.OrderedRequestContextFilter;
 import org.springframework.boot.validation.autoconfigure.ValidatorAdapter;
-import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcProperties.Apiversion;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcProperties.Apiversion.Use;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcProperties.Format;
@@ -191,10 +190,6 @@ public final class WebMvcAutoConfiguration {
 
 		private final ListableBeanFactory beanFactory;
 
-		private final ObjectProvider<DispatcherServletPath> dispatcherServletPath;
-
-		private final ObjectProvider<ServletRegistrationBean<?>> servletRegistrations;
-
 		private final ObjectProvider<ServerHttpMessageConvertersCustomizer> httpMessageConvertersCustomizerProvider;
 
 		private final ObjectProvider<ResourceHandlerRegistrationCustomizer> resourceHandlerRegistrationCustomizers;
@@ -211,8 +206,6 @@ public final class WebMvcAutoConfiguration {
 				ListableBeanFactory beanFactory,
 				ObjectProvider<ServerHttpMessageConvertersCustomizer> httpMessageConvertersCustomizerProvider,
 				ObjectProvider<ResourceHandlerRegistrationCustomizer> resourceHandlerRegistrationCustomizerProvider,
-				ObjectProvider<DispatcherServletPath> dispatcherServletPath,
-				ObjectProvider<ServletRegistrationBean<?>> servletRegistrations,
 				ObjectProvider<ApiVersionResolver> apiVersionResolvers,
 				ObjectProvider<ApiVersionParser<?>> apiVersionParser,
 				ObjectProvider<ApiVersionDeprecationHandler> apiVersionDeprecationHandler) {
@@ -221,8 +214,6 @@ public final class WebMvcAutoConfiguration {
 			this.beanFactory = beanFactory;
 			this.httpMessageConvertersCustomizerProvider = httpMessageConvertersCustomizerProvider;
 			this.resourceHandlerRegistrationCustomizers = resourceHandlerRegistrationCustomizerProvider;
-			this.dispatcherServletPath = dispatcherServletPath;
-			this.servletRegistrations = servletRegistrations;
 			this.apiVersionResolvers = apiVersionResolvers;
 			this.apiVersionParser = apiVersionParser;
 			this.apiVersionDeprecationHandler = apiVersionDeprecationHandler;
