@@ -9,6 +9,8 @@ import java.util.Collections;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
@@ -21,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
  * @author Phillip Webb
  * @author Jinseong Hwang
  * @author Scott Frederick
+ * @author MyungJoo Song
  */
 class MariaDbEnvironmentTests {
 
@@ -184,6 +187,15 @@ class MariaDbEnvironmentTests {
 		MariaDbEnvironment environment = new MariaDbEnvironment(Map.of("MARIADB_ALLOW_EMPTY_ROOT_PASSWORD", "true",
 				"MARIADB_DATABASE", "db", "MYSQL_DATABASE", "otherdb"));
 		assertThat(environment.getDatabase()).isEqualTo("db");
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "MARIADB_DATABASE_FILE", "MARIADB_PASSWORD_FILE", "MARIADB_ROOT_PASSWORD_FILE",
+			"MARIADB_USER_FILE", "MYSQL_DATABASE_FILE", "MYSQL_PASSWORD_FILE", "MYSQL_ROOT_PASSWORD_FILE",
+			"MYSQL_USER_FILE" })
+	void createWhenHasFileEnvironmentVariableThrowsException(String variable) {
+		assertThatIllegalStateException().isThrownBy(() -> new MariaDbEnvironment(Map.of(variable, "bad")))
+			.withMessage("%s is not supported".formatted(variable));
 	}
 
 }

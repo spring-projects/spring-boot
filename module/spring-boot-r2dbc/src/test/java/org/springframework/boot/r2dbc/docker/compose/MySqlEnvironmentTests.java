@@ -9,6 +9,8 @@ import java.util.Collections;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
@@ -21,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
  * @author Phillip Webb
  * @author Jinseong Hwang
  * @author Scott Frederick
+ * @author MyungJoo Song
  */
 class MySqlEnvironmentTests {
 
@@ -104,6 +107,14 @@ class MySqlEnvironmentTests {
 		MySqlEnvironment environment = new MySqlEnvironment(
 				Map.of("MYSQL_ALLOW_EMPTY_PASSWORD", "true", "MYSQL_DATABASE", "db"));
 		assertThat(environment.getDatabase()).isEqualTo("db");
+	}
+
+	@ParameterizedTest
+	@ValueSource(
+			strings = { "MYSQL_DATABASE_FILE", "MYSQL_PASSWORD_FILE", "MYSQL_ROOT_PASSWORD_FILE", "MYSQL_USER_FILE" })
+	void createWhenHasFileEnvironmentVariableThrowsException(String variable) {
+		assertThatIllegalStateException().isThrownBy(() -> new MySqlEnvironment(Map.of(variable, "bad")))
+			.withMessage("%s is not supported".formatted(variable));
 	}
 
 }

@@ -9,6 +9,8 @@ import java.util.Collections;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
@@ -22,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
  * @author Scott Frederick
  * @author Sidmar Theodoro
  * @author He Zean
+ * @author MyungJoo Song
  */
 class PostgresEnvironmentTests {
 
@@ -140,6 +143,13 @@ class PostgresEnvironmentTests {
 		PostgresEnvironment environment = new PostgresEnvironment(
 				Map.of("POSTGRESQL_DATABASE", "db", "POSTGRESQL_PASSWORD", "secret"));
 		assertThat(environment.getDatabase()).isEqualTo("db");
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "POSTGRES_DB_FILE", "POSTGRES_PASSWORD_FILE", "POSTGRES_USER_FILE" })
+	void createWhenHasFileEnvironmentVariableThrowsException(String variable) {
+		assertThatIllegalStateException().isThrownBy(() -> new PostgresEnvironment(Map.of(variable, "bad")))
+			.withMessage("%s is not supported".formatted(variable));
 	}
 
 }
