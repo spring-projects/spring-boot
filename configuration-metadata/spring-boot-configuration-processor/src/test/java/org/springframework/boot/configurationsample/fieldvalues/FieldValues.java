@@ -119,7 +119,7 @@ public class FieldValues {
 
 	private List<String> singleElementList = List.of("FOO");
 
-	private List<Integer> emptyList = List.of();
+	private List<Integer> emptyList = List.<Integer>of();
 
 	private List<String> mutableList = new ArrayList<>(List.of("messages"));
 
