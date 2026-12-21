@@ -142,6 +142,7 @@ Spring Boot auto-configures a `RSocketGraphQlClient.Builder<?>` bean that you ca
 include-code::RSocketGraphQlClientExample[tag=builder]
 
 And then send a request:
+
 include-code::RSocketGraphQlClientExample[tag=request]
 
 
