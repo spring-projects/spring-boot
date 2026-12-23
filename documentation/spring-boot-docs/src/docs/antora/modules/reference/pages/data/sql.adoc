@@ -221,6 +221,25 @@ If you rely on auto-configuration to create the underlying javadoc:org.springfra
 
 
 
+[[data.sql.transaction-management]]
+== Transaction Management
+
+Spring Boot automatically enables annotation-driven transaction management only if a javadoc:org.springframework.transaction.TransactionManager[] bean is available.
+If no transaction manager bean is available and you have not explicitly enabled transaction management, methods annotated with javadoc:org.springframework.transaction.annotation.Transactional[format=annotation] can run without a transaction.
+Spring Boot does not log a warning about the missing transaction manager in this case.
+
+Spring Boot does not auto-configure a JDBC transaction manager if there is no single candidate javadoc:javax.sql.DataSource[] bean.
+For example, your application may have several equally eligible data source beans.
+It may also have no data source bean if you exclude javadoc:org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration[] and create data sources yourself.
+See the xref:how-to:data-access.adoc#howto.data-access.configure-two-datasources[] section of the "`How-to Guides`" for an example of configuring multiple data sources with a single default candidate.
+You can also define a transaction manager bean for the data source used by your JDBC operations.
+
+If you explicitly enable transaction management in proxy mode with javadoc:org.springframework.transaction.annotation.EnableTransactionManagement[format=annotation] and no transaction manager is available, invoking a transactional method through its proxy fails with a javadoc:org.springframework.beans.factory.NoSuchBeanDefinitionException[].
+
+See {url-spring-framework-docs}/data-access/transaction/declarative/annotations.html[annotation-driven transaction management] in the Spring Framework reference documentation.
+
+
+
 [[data.sql.jpa-and-spring-data]]
 == JPA and Spring Data JPA
 
