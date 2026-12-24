@@ -11,12 +11,12 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.StringJoiner;
 
 import org.jspecify.annotations.Nullable;
 
 import org.springframework.util.Assert;
 import org.springframework.util.ClassUtils;
-import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 
@@ -371,19 +371,20 @@ public final class ConditionMessage {
 		 */
 		public ConditionMessage items(Style style, @Nullable Collection<?> items) {
 			Assert.notNull(style, "'style' must not be null");
-			StringBuilder message = new StringBuilder(this.reason);
-			items = style.applyTo(items);
-			if ((this.condition == null || items == null || items.size() <= 1)
-					&& StringUtils.hasLength(this.singular)) {
-				message.append(" ").append(this.singular);
+			StringJoiner values = new StringJoiner(", ");
+			int count = 0;
+			if (items != null) {
+				for (Object item : items) {
+					Object value = style.applyToItem(item);
+					if (value != null) {
+						values.add(value.toString());
+						count++;
+					}
+				}
 			}
-			else if (StringUtils.hasLength(this.plural)) {
-				message.append(" ").append(this.plural);
-			}
-			if (!CollectionUtils.isEmpty(items)) {
-				message.append(" ").append(StringUtils.collectionToDelimitedString(items, ", "));
-			}
-			return this.condition.because(message.toString());
+			String article = (count <= 1 && StringUtils.hasLength(this.singular)) ? this.singular : this.plural;
+			String prefix = StringUtils.hasLength(article) ? this.reason + " " + article : this.reason;
+			return this.condition.because((count > 0) ? prefix + " " + values : prefix);
 		}
 
 	}

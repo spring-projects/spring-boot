@@ -6,6 +6,7 @@
 package org.springframework.boot.autoconfigure.condition;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
@@ -179,6 +180,42 @@ class ConditionMessageTests {
 	void availableShouldConstructMessage() {
 		ConditionMessage message = ConditionMessage.forCondition(Test.class).available("JMX");
 		assertThat(message).hasToString("@Test JMX is available");
+	}
+
+	@Test
+	void quotedItemsUseSingularWhenOnlyOneItemIsNotNull() {
+		ConditionMessage message = ConditionMessage.forCondition(Test.class)
+			.found("bean", "beans")
+			.items(Style.QUOTE, Arrays.asList(null, "a", null));
+		assertThat(message).hasToString("@Test found bean 'a'");
+	}
+
+	@Test
+	void itemsUseSingularWithoutTrailingSpaceWhenAllItemsAreNull() {
+		ConditionMessage message = ConditionMessage.forCondition(Test.class)
+			.didNotFind("bean", "beans")
+			.items(Arrays.asList(null, null));
+		assertThat(message).hasToString("@Test did not find bean");
+	}
+
+	@Test
+	void itemsPreserveEmptyStringsAndSkipNullsBetweenItems() {
+		ConditionMessage message = ConditionMessage.forCondition(Test.class)
+			.found("bean", "beans")
+			.items(Arrays.asList("", null, "b"));
+		assertThat(message).hasToString("@Test found beans , b");
+	}
+
+	@Test
+	void itemsFallBackToPluralWhenSingularIsEmpty() {
+		ConditionMessage message = ConditionMessage.forCondition(Test.class).found("", "beans").items("a");
+		assertThat(message).hasToString("@Test found beans a");
+	}
+
+	@Test
+	void itemsKeepSeparatorBeforeSingleEmptyString() {
+		ConditionMessage message = ConditionMessage.forCondition(Test.class).found("bean", "beans").items("");
+		assertThat(message).hasToString("@Test found bean ");
 	}
 
 	@Test
