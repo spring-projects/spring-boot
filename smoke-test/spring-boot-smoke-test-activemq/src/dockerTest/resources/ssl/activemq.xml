@@ -1,0 +1,16 @@
+<beans xmlns="http://www.springframework.org/schema/beans"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+			http://activemq.apache.org/schema/core http://activemq.apache.org/schema/core/activemq-core.xsd">
+
+	<broker xmlns="http://activemq.apache.org/schema/core" brokerName="localhost" persistent="false" useJmx="false">
+		<sslContext>
+			<sslContext keyStore="file:/opt/apache-activemq/conf/test-server.p12" keyStoreType="PKCS12" keyStorePassword="password"
+					trustStore="file:/opt/apache-activemq/conf/test-ca.p12" trustStoreType="PKCS12" trustStorePassword="password"/>
+		</sslContext>
+		<transportConnectors>
+			<transportConnector name="ssl" uri="ssl://0.0.0.0:61616?needClientAuth=true"/>
+		</transportConnectors>
+	</broker>
+
+</beans>
