@@ -21,6 +21,7 @@ import org.springframework.util.StringUtils;
  *
  * @author Phillip Webb
  * @author Stephane Nicoll
+ * @author Dian Fu
  * @since 4.0.0
  */
 public final class MeterValue {
@@ -62,7 +63,7 @@ public final class MeterValue {
 
 	private @Nullable Long getTimerValue() {
 		if (this.value instanceof Double doubleValue) {
-			return TimeUnit.MILLISECONDS.toNanos(doubleValue.longValue());
+			return Math.round(doubleValue * TimeUnit.MILLISECONDS.toNanos(1));
 		}
 		if (this.value instanceof Duration duration) {
 			return duration.toNanos();
