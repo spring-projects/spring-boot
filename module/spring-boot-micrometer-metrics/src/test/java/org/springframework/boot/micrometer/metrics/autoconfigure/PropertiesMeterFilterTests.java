@@ -15,6 +15,8 @@ import io.micrometer.core.instrument.config.MeterFilterReply;
 import io.micrometer.core.instrument.distribution.DistributionStatisticConfig;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import org.springframework.boot.context.properties.bind.Bindable;
 import org.springframework.boot.context.properties.bind.Binder;
@@ -31,6 +33,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
  * @author Jon Schneider
  * @author Artsiom Yudovin
  * @author Leo Li
+ * @author Fu Dian
  */
 class PropertiesMeterFilterTests {
 
@@ -209,6 +212,19 @@ class PropertiesMeterFilterTests {
 		assertThat(filter
 			.configure(createMeterId("spring.boot", Meter.Type.LONG_TASK_TIMER), DistributionStatisticConfig.DEFAULT)
 			.getServiceLevelObjectiveBoundaries()).containsExactly(1000000, 2000000, 3000000);
+	}
+
+	@ParameterizedTest
+	@EnumSource(names = { "TIMER", "LONG_TASK_TIMER" })
+	void configureWhenTimerHasFractionalMillisecondsShouldPreservePrecision(Type type) {
+		PropertiesMeterFilter filter = new PropertiesMeterFilter(createProperties(
+				"distribution.slo.spring.boot=0.5,1.001,2.5", "distribution.minimum-expected-value.spring.boot=0.25",
+				"distribution.maximum-expected-value.spring.boot=7.5"));
+		DistributionStatisticConfig config = filter.configure(createMeterId("spring.boot", type),
+				DistributionStatisticConfig.DEFAULT);
+		assertThat(config.getServiceLevelObjectiveBoundaries()).containsExactly(500000, 1001000, 2500000);
+		assertThat(config.getMinimumExpectedValueAsDouble()).isEqualTo(250000);
+		assertThat(config.getMaximumExpectedValueAsDouble()).isEqualTo(7500000);
 	}
 
 	@Test
