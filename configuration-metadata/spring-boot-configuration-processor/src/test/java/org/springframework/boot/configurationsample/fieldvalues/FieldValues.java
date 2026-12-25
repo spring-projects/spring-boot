@@ -10,6 +10,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Period;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.boot.configurationsample.TestConfigurationProperties;
 import org.springframework.util.MimeType;
@@ -112,6 +114,20 @@ public class FieldValues {
 	private int[] intArrayUnsupportedExpression = { 10 + 10 };
 
 	private UnknownElementType[] unknownArray = { new UnknownElementType() };
+
+	private List<String> stringList = List.of("FOO", "BAR");
+
+	private List<String> singleElementList = List.of("FOO");
+
+	private List<Integer> emptyList = List.of();
+
+	private List<String> mutableList = new ArrayList<>(List.of("messages"));
+
+	private List<Integer> qualifiedList = new java.util.ArrayList<>(java.util.List.of(42, 24));
+
+	private List<String> listWithUnsupportedExpression = List.of("FOO", System.lineSeparator());
+
+	private List<String> listWithCapacity = new ArrayList<>(10);
 
 	private Duration durationNone;
 

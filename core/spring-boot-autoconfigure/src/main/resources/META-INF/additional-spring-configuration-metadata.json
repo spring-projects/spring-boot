@@ -49,12 +49,6 @@
       "defaultValue": "classpath:git.properties"
     },
     {
-      "name": "spring.messages.basename",
-      "defaultValue": [
-        "messages"
-      ]
-    },
-    {
       "name": "spring.resources.add-mappings",
       "type": "java.lang.Boolean",
       "deprecation": {

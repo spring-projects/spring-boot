@@ -145,6 +145,10 @@ public class JavaCompilerFieldValuesParser implements FieldValuesParser {
 			if (literalValue != null) {
 				return literalValue;
 			}
+			Object[] listValues = expression.getListValues();
+			if (listValues != null) {
+				return listValues;
+			}
 			Object factoryValue = expression.getFactoryValue();
 			if (factoryValue != null) {
 				return getFactoryValue(expression, factoryValue);
