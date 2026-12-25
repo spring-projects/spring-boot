@@ -57,6 +57,25 @@ class WebClientObservationAutoConfigurationTests {
 	}
 
 	@Test
+	void backsOffWhenObservationRegistryIsMissing() {
+		new ApplicationContextRunner()
+			.withConfiguration(AutoConfigurations.of(WebClientAutoConfiguration.class,
+					WebClientObservationAutoConfiguration.class))
+			.run((context) -> {
+				assertThat(context).hasNotFailed();
+				assertThat(context).doesNotHaveBean(ObservationWebClientCustomizer.class);
+			});
+	}
+
+	@Test
+	void contributesCustomizerWhenObservationAutoConfigurationIsPresent() {
+		new ApplicationContextRunner()
+			.withConfiguration(AutoConfigurations.of(ObservationAutoConfiguration.class,
+					WebClientAutoConfiguration.class, WebClientObservationAutoConfiguration.class))
+			.run((context) -> assertThat(context).hasSingleBean(ObservationWebClientCustomizer.class));
+	}
+
+	@Test
 	void webClientCreatedWithBuilderIsInstrumented() {
 		this.contextRunner.run((context) -> {
 			TestObservationRegistry registry = context.getBean(TestObservationRegistry.class);
