@@ -91,7 +91,7 @@ TIP: Spring Boot can deduce the JDBC driver class for most databases from the UR
 If you need to specify a specific class, you can use the configprop:spring.datasource.driver-class-name[] property.
 
 NOTE: For a pooling javadoc:javax.sql.DataSource[] to be created, we need to be able to verify that a valid javadoc:java.sql.Driver[] class is available, so we check for that before doing anything.
-In other words, if you set `spring.datasource.driver-class-name=com.mysql.jdbc.Driver`, then that class has to be loadable.
+In other words, if you set `spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver`, then that class has to be loadable.
 
 See javadoc:org.springframework.boot.jdbc.autoconfigure.DataSourceProperties[] API documentation for more of the supported options.
 These are the standard options that work regardless of xref:data/sql.adoc#data.sql.datasource.connection-pool[the actual implementation].
