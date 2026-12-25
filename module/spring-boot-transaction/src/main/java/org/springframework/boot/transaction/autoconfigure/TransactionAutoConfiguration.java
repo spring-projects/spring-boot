@@ -27,6 +27,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * {@link org.springframework.boot.autoconfigure.EnableAutoConfiguration
  * Auto-configuration} for Spring transaction.
+ * <p>
+ * This auto-configuration enables annotation-driven transaction management only if a
+ * {@link TransactionManager} bean is available. If no such bean is available and
+ * transaction management has not been explicitly enabled, methods annotated with
+ * {@link org.springframework.transaction.annotation.Transactional @Transactional} can run
+ * without a transaction.
  *
  * @author Stephane Nicoll
  * @since 4.0.0
