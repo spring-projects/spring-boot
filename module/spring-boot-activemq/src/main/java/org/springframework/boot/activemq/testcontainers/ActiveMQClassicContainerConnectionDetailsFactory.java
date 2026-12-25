@@ -38,7 +38,8 @@ class ActiveMQClassicContainerConnectionDetailsFactory
 
 		@Override
 		public String getBrokerUrl() {
-			return getContainer().getBrokerUrl();
+			String brokerUrl = getContainer().getBrokerUrl();
+			return (getSslBundle() != null) ? brokerUrl.replaceFirst("^tcp://", "ssl://") : brokerUrl;
 		}
 
 		@Override

@@ -239,6 +239,7 @@ The `SecureRedisContainer` in this example is a custom subclass of `RedisContain
 
 The SSL annotations are supported for the following service connections:
 
+* ActiveMQ
 * Cassandra
 * Couchbase
 * Elasticsearch

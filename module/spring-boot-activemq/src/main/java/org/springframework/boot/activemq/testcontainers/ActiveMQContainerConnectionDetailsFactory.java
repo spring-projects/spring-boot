@@ -42,7 +42,8 @@ class ActiveMQContainerConnectionDetailsFactory
 
 		@Override
 		public String getBrokerUrl() {
-			return "tcp://" + getContainer().getHost() + ":" + getContainer().getFirstMappedPort();
+			String scheme = (getSslBundle() != null) ? "ssl" : "tcp";
+			return scheme + "://" + getContainer().getHost() + ":" + getContainer().getFirstMappedPort();
 		}
 
 		@Override
