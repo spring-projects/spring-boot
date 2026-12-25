@@ -33,7 +33,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
  * @author Jon Schneider
  * @author Artsiom Yudovin
  * @author Leo Li
- * @author Fu Dian
+ * @author Dian Fu
  */
 class PropertiesMeterFilterTests {
 

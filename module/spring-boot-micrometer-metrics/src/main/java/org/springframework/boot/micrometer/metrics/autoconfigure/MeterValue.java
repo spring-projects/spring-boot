@@ -21,7 +21,7 @@ import org.springframework.util.StringUtils;
  *
  * @author Phillip Webb
  * @author Stephane Nicoll
- * @author Fu Dian
+ * @author Dian Fu
  * @since 4.0.0
  */
 public final class MeterValue {
