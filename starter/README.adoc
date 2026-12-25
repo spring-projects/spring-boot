@@ -269,6 +269,9 @@ do as they were designed before this was clarified.
 | https://www.torproject.org/[Tor]
 | https://github.com/theborakompanioni/tor-spring-boot-starter
 
+|https://ezmanish.github.io/spring-boot-rate-limiting-framework/[TrafficControl] (Declarative rate limiting)
+|https://github.com/ezManish/spring-boot-rate-limiting-framework
+
 | https://vaadin.com/[Vaadin]
 | https://github.com/vaadin/platform/tree/master/vaadin-spring-boot-starter
 
