@@ -252,7 +252,7 @@ class TypeUtils {
 	}
 
 	private Pattern paramJavadocPattern(String paramName) {
-		String pattern = String.format("(?<=@param +%s).*?(?=([\r\n]+ *@)|$)", paramName);
+		String pattern = String.format("(?<=@param +%s)(?=\\s|$).*?(?=([\r\n]+ *@)|$)", Pattern.quote(paramName));
 		return Pattern.compile(pattern, Pattern.DOTALL);
 	}
 
