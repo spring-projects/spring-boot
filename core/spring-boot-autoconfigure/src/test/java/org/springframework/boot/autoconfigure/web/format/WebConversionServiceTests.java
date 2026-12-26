@@ -17,6 +17,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -54,6 +55,11 @@ class WebConversionServiceTests {
 	@Test
 	void customDateFormatWithJavaUtilDate() {
 		customDateFormat(Date.from(ZonedDateTime.of(2018, 1, 1, 20, 30, 0, 0, ZoneId.systemDefault()).toInstant()));
+	}
+
+	@Test
+	void customDateFormatWithCalendar() {
+		customDateFormat(new GregorianCalendar(2018, Calendar.JANUARY, 1));
 	}
 
 	@Test
@@ -169,6 +175,20 @@ class WebConversionServiceTests {
 		assertThat(calendar.get(Calendar.YEAR)).isEqualTo(2018);
 		assertThat(calendar.get(Calendar.MONTH)).isZero();
 		assertThat(calendar.get(Calendar.DAY_OF_MONTH)).isOne();
+	}
+
+	@Test
+	void customizedDateFormatRegistersLegacyDateConvertersOnlyOnce() {
+		WebConversionService conversionService = new WebConversionService(
+				new DateTimeFormatters().dateFormat("yyyy-MM-dd"));
+		String converters = conversionService.toString();
+
+		assertThat(converters).containsOnlyOnce("DateFormatterRegistrar$DateToLongConverter");
+		assertThat(converters).containsOnlyOnce("DateFormatterRegistrar$DateToCalendarConverter");
+		assertThat(converters).containsOnlyOnce("DateFormatterRegistrar$CalendarToDateConverter");
+		assertThat(converters).containsOnlyOnce("DateFormatterRegistrar$CalendarToLongConverter");
+		assertThat(converters).containsOnlyOnce("DateFormatterRegistrar$LongToDateConverter");
+		assertThat(converters).containsOnlyOnce("DateFormatterRegistrar$LongToCalendarConverter");
 	}
 
 	@Test
