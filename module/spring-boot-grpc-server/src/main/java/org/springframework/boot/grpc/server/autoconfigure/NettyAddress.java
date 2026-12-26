@@ -72,7 +72,8 @@ record NettyAddress(@Nullable Transport transport, @Nullable InetAddress address
 
 	private static String toString(InetAddress address) {
 		String hostName = address.getHostName();
-		return (hostName != null) ? hostName : address.getHostAddress();
+		String host = (hostName != null) ? hostName : address.getHostAddress();
+		return (host.indexOf(':') != -1) ? "[" + host + "]" : host;
 	}
 
 	static NettyAddress fromProperties(GrpcServerProperties properties) {
