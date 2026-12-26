@@ -5,7 +5,7 @@
 
 package org.springframework.boot.testcontainers.context;
 
-import java.util.Set;
+import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
 import org.testcontainers.lifecycle.Startable;
@@ -54,7 +54,7 @@ class ImportTestcontainersRegistrar implements ImportBeanDefinitionRegistrar {
 
 	private void registerBeanDefinitions(BeanDefinitionRegistry registry, Class<?>[] definitionClasses) {
 		for (Class<?> definitionClass : definitionClasses) {
-			Set<Startable> importedContainers = this.containerFieldsImporter.registerBeanDefinitions(registry,
+			Map<String, Startable> importedContainers = this.containerFieldsImporter.registerBeanDefinitions(registry,
 					definitionClass);
 			if (this.dynamicPropertySourceMethodsImporter != null) {
 				this.dynamicPropertySourceMethodsImporter.registerDynamicPropertySources(registry, definitionClass,

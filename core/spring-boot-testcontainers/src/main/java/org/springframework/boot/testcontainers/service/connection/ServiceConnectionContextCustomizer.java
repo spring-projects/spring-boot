@@ -10,7 +10,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
-import org.testcontainers.containers.Container;
 
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
@@ -30,17 +29,17 @@ import org.springframework.test.context.MergedContextConfiguration;
  */
 class ServiceConnectionContextCustomizer implements ContextCustomizer {
 
-	private final List<ContainerConnectionSource<?>> sources;
+	private final List<AbstractContainerConnectionSource<?>> sources;
 
 	private final Set<CacheKey> keys;
 
 	private final ConnectionDetailsFactories connectionDetailsFactories;
 
-	ServiceConnectionContextCustomizer(List<ContainerConnectionSource<?>> sources) {
+	ServiceConnectionContextCustomizer(List<AbstractContainerConnectionSource<?>> sources) {
 		this(sources, new ConnectionDetailsFactories(null));
 	}
 
-	ServiceConnectionContextCustomizer(List<ContainerConnectionSource<?>> sources,
+	ServiceConnectionContextCustomizer(List<AbstractContainerConnectionSource<?>> sources,
 			ConnectionDetailsFactories connectionDetailsFactories) {
 		this.sources = sources;
 		this.keys = sources.stream().map(CacheKey::new).collect(Collectors.toUnmodifiableSet());
@@ -73,7 +72,7 @@ class ServiceConnectionContextCustomizer implements ContextCustomizer {
 		return this.keys.hashCode();
 	}
 
-	List<ContainerConnectionSource<?>> getSources() {
+	List<AbstractContainerConnectionSource<?>> getSources() {
 		return this.sources;
 	}
 
@@ -81,10 +80,10 @@ class ServiceConnectionContextCustomizer implements ContextCustomizer {
 	 * Relevant details from {@link ContainerConnectionSource} used as a
 	 * MergedContextConfiguration cache key.
 	 */
-	private record CacheKey(@Nullable String connectionName, Set<Class<?>> connectionDetailsTypes,
-			Container<?> container, @Nullable SslBundleSource sslBundleSource) {
+	private record CacheKey(@Nullable String connectionName, Set<Class<?>> connectionDetailsTypes, Object container,
+			@Nullable SslBundleSource sslBundleSource) {
 
-		CacheKey(ContainerConnectionSource<?> source) {
+		CacheKey(AbstractContainerConnectionSource<?> source) {
 			this(source.getConnectionName(), source.getConnectionDetailsTypes(), source.getContainerSupplier().get(),
 					source.getSslBundleSource());
 		}

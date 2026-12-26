@@ -5,11 +5,15 @@
 
 package org.springframework.boot.testcontainers.service.connection;
 
+import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
+import org.testcontainers.containers.ComposeContainer;
 import org.testcontainers.containers.Container;
+import org.testcontainers.containers.DockerComposeContainer;
 
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
@@ -33,6 +37,7 @@ import org.springframework.util.Assert;
  *
  * @author Phillip Webb
  * @author Daeho Kwon
+ * @author Shashwat Singh
  */
 class ServiceConnectionAutoConfigurationRegistrar implements ImportBeanDefinitionRegistrar {
 
@@ -52,12 +57,16 @@ class ServiceConnectionAutoConfigurationRegistrar implements ImportBeanDefinitio
 	private void registerBeanDefinitions(ConfigurableListableBeanFactory beanFactory, BeanDefinitionRegistry registry) {
 		ConnectionDetailsRegistrar registrar = new ConnectionDetailsRegistrar(beanFactory,
 				new ConnectionDetailsFactories(null));
-		for (String beanName : beanFactory.getBeanNamesForType(Container.class)) {
+		Set<String> beanNames = new LinkedHashSet<>();
+		for (Class<?> type : List.of(Container.class, ComposeContainer.class, DockerComposeContainer.class)) {
+			Collections.addAll(beanNames, beanFactory.getBeanNamesForType(type));
+		}
+		for (String beanName : beanNames) {
 			BeanDefinition beanDefinition = getBeanDefinition(beanFactory, beanName);
 			MergedAnnotations annotations = getAnnotations(beanDefinition);
 			for (ServiceConnection serviceConnection : getServiceConnections(beanFactory, beanName, annotations)) {
-				ContainerConnectionSource<?> source = createSource(beanFactory, beanName, beanDefinition, annotations,
-						serviceConnection);
+				AbstractContainerConnectionSource<?> source = createSource(beanFactory, beanName, beanDefinition,
+						annotations, serviceConnection);
 				registrar.registerBeanDefinitions(registry, source);
 			}
 		}
@@ -96,17 +105,16 @@ class ServiceConnectionAutoConfigurationRegistrar implements ImportBeanDefinitio
 		return null;
 	}
 
-	@SuppressWarnings("unchecked")
-	private <C extends Container<?>> ContainerConnectionSource<C> createSource(
-			ConfigurableListableBeanFactory beanFactory, String beanName, @Nullable BeanDefinition beanDefinition,
-			@Nullable MergedAnnotations annotations, ServiceConnection serviceConnection) {
+	private AbstractContainerConnectionSource<?> createSource(ConfigurableListableBeanFactory beanFactory,
+			String beanName, @Nullable BeanDefinition beanDefinition, @Nullable MergedAnnotations annotations,
+			ServiceConnection serviceConnection) {
 		Origin origin = new BeanOrigin(beanName, beanDefinition);
-		Class<C> containerType = (Class<C>) beanFactory.getType(beanName, false);
+		Class<?> containerType = beanFactory.getType(beanName, false);
 		String containerImageName = (beanDefinition instanceof TestcontainerBeanDefinition testcontainerBeanDefinition)
 				? testcontainerBeanDefinition.getContainerImageName() : null;
 		Assert.state(containerType != null, "'containerType' must not be null");
-		return new ContainerConnectionSource<>(beanName, origin, containerType, containerImageName, serviceConnection,
-				() -> beanFactory.getBean(beanName, containerType),
+		return AbstractContainerConnectionSource.create(beanName, origin, containerType, containerImageName,
+				serviceConnection, () -> beanFactory.getBean(beanName, containerType),
 				SslBundleSource.get(beanFactory, beanName, annotations), annotations);
 	}
 

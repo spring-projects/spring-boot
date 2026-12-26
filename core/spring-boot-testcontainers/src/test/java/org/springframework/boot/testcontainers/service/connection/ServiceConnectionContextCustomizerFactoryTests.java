@@ -107,14 +107,14 @@ class ServiceConnectionContextCustomizerFactoryTests {
 			.isThrownBy(() -> this.factory.createContextCustomizer(ServiceConnectionOnWrongFieldType.class,
 					Collections.emptyList()))
 			.withMessage("Field 'service2' in " + ServiceConnectionOnWrongFieldType.class.getName()
-					+ " must be a org.testcontainers.containers.Container");
+					+ " must be a Testcontainers container or Compose environment");
 	}
 
 	@Test
 	void createContextCustomizerCreatesCustomizerSourceWithSensibleBeanNameSuffix() {
 		ServiceConnectionContextCustomizer customizer = (ServiceConnectionContextCustomizer) this.factory
 			.createContextCustomizer(SingleServiceConnection.class, Collections.emptyList());
-		ContainerConnectionSource<?> source = customizer.getSources().get(0);
+		AbstractContainerConnectionSource<?> source = customizer.getSources().get(0);
 		assertThat(source.getBeanNameSuffix()).isEqualTo("test");
 	}
 
@@ -122,7 +122,7 @@ class ServiceConnectionContextCustomizerFactoryTests {
 	void createContextCustomizerCreatesCustomizerSourceWithSensibleOrigin() {
 		ServiceConnectionContextCustomizer customizer = (ServiceConnectionContextCustomizer) this.factory
 			.createContextCustomizer(SingleServiceConnection.class, Collections.emptyList());
-		ContainerConnectionSource<?> source = customizer.getSources().get(0);
+		AbstractContainerConnectionSource<?> source = customizer.getSources().get(0);
 		assertThat(source.getOrigin())
 			.hasToString("ServiceConnectionContextCustomizerFactoryTests.SingleServiceConnection.service1");
 	}
@@ -131,7 +131,7 @@ class ServiceConnectionContextCustomizerFactoryTests {
 	void createContextCustomizerCreatesCustomizerSourceWithSensibleToString() {
 		ServiceConnectionContextCustomizer customizer = (ServiceConnectionContextCustomizer) this.factory
 			.createContextCustomizer(SingleServiceConnection.class, Collections.emptyList());
-		ContainerConnectionSource<?> source = customizer.getSources().get(0);
+		AbstractContainerConnectionSource<?> source = customizer.getSources().get(0);
 		assertThat(source).hasToString(
 				"@ServiceConnection source for ServiceConnectionContextCustomizerFactoryTests.SingleServiceConnection.service1");
 	}

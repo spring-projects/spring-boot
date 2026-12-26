@@ -11,7 +11,9 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+import org.testcontainers.containers.ComposeContainer;
 import org.testcontainers.containers.Container;
+import org.testcontainers.containers.DockerComposeContainer;
 
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.testcontainers.properties.TestcontainersPropertySourceAutoConfiguration;
@@ -23,7 +25,8 @@ import org.springframework.context.annotation.Import;
  * {@link ApplicationContext}. The following elements will be considered from the imported
  * classes:
  * <ul>
- * <li>All static fields that declare {@link Container} values.</li>
+ * <li>All static fields that declare {@link Container}, {@link ComposeContainer}, or
+ * {@link DockerComposeContainer} values.</li>
  * <li>All {@code @DynamicPropertySource} annotated methods.</li>
  * </ul>
  *
