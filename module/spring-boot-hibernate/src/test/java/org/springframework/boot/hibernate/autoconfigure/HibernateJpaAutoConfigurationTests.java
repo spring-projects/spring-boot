@@ -127,6 +127,7 @@ import static org.mockito.Mockito.mock;
  * @author Kazuki Shimizu
  * @author Chris Bono
  * @author Moritz Halbritter
+ * @author alvin61401-byte (GitHub)
  */
 class HibernateJpaAutoConfigurationTests {
 
@@ -875,8 +876,9 @@ class HibernateJpaAutoConfigurationTests {
 	@Test
 	void vendorPropertiesWhenDdlAutoPropertyIsSetToNone() {
 		this.contextRunner.withPropertyValues("spring.jpa.hibernate.ddl-auto=none")
-			.run(vendorProperties((vendorProperties) -> assertThat(vendorProperties).doesNotContainKeys(
-					SchemaToolingSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, SchemaToolingSettings.HBM2DDL_AUTO)));
+			.run(vendorProperties((vendorProperties) -> assertThat(vendorProperties)
+				.doesNotContainKey(SchemaToolingSettings.JAKARTA_HBM2DDL_DATABASE_ACTION)
+				.containsEntry(SchemaToolingSettings.HBM2DDL_AUTO, "none")));
 	}
 
 	@Test
@@ -1014,11 +1016,7 @@ class HibernateJpaAutoConfigurationTests {
 	}
 
 	@Test
-	@Disabled("gh-40177")
 	void whenSpringJpaGenerateDdlIsTrueAndSpringJpaHibernateDdlAutoIsNoneThenTableIsNotCreated() {
-		// This test fails because when ddl-auto is set to none, we remove
-		// hibernate.hbm2ddl.auto from Hibernate properties. This then allows
-		// spring.jpa.generate-ddl to set it to create-drop
 		this.contextRunner.withPropertyValues("spring.jpa.generate-ddl=true", "spring.jpa.hibernate.ddl-auto=none")
 			.run((context) -> assertThat(tablesFrom(context)).doesNotContain("CITY"));
 	}

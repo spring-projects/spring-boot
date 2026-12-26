@@ -28,6 +28,7 @@ import org.springframework.context.annotation.Configuration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.entry;
+import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
 
@@ -37,6 +38,7 @@ import static org.mockito.Mockito.never;
  * @author Stephane Nicoll
  * @author Artsiom Yudovin
  * @author Chris Bono
+ * @author alvin61401-byte (GitHub)
  */
 @ExtendWith(MockitoExtension.class)
 class HibernatePropertiesTests {
@@ -106,9 +108,28 @@ class HibernatePropertiesTests {
 	}
 
 	@Test
+	void defaultDdlAutoIsNotInvokedIfPropertyIsSetToNone() {
+		this.contextRunner.withPropertyValues("spring.jpa.hibernate.ddl-auto=none")
+			.run(assertDefaultDdlAutoNotInvoked("none"));
+	}
+
+	@Test
 	void defaultDdlAutoIsNotInvokedIfHibernateSpecificPropertyIsSet() {
 		this.contextRunner.withPropertyValues("spring.jpa.properties.hibernate.hbm2ddl.auto=create")
 			.run(assertDefaultDdlAutoNotInvoked("create"));
+	}
+
+	@Test
+	void defaultDdlAutoIsNotInvokedIfHibernateSpecificPropertyIsSetToNone() {
+		this.contextRunner.withPropertyValues("spring.jpa.properties.hibernate.hbm2ddl.auto=none")
+			.run(assertDefaultDdlAutoNotInvoked("none"));
+	}
+
+	@Test
+	void defaultDdlAutoIsNotAddedIfDefaultIsNone() {
+		given(this.ddlAutoSupplier.get()).willReturn("none");
+		this.contextRunner.run(assertHibernateProperties((hibernateProperties) -> assertThat(hibernateProperties)
+			.doesNotContainKey(SchemaToolingSettings.HBM2DDL_AUTO)));
 	}
 
 	@Test

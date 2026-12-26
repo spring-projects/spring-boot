@@ -29,6 +29,7 @@ import org.springframework.util.StringUtils;
  *
  * @author Stephane Nicoll
  * @author Chris Bono
+ * @author alvin61401-byte (GitHub)
  * @since 4.0.0
  * @see JpaProperties
  */
@@ -78,7 +79,7 @@ public class HibernateProperties {
 		applyScanner(result);
 		getNaming().applyNamingStrategies(result);
 		String ddlAuto = determineDdlAuto(existing, settings::getDdlAuto);
-		if (StringUtils.hasText(ddlAuto) && !"none".equals(ddlAuto)) {
+		if (StringUtils.hasText(ddlAuto)) {
 			result.put(SchemaToolingSettings.HBM2DDL_AUTO, ddlAuto);
 		}
 		else {
@@ -108,7 +109,8 @@ public class HibernateProperties {
 		if (existing.get(SchemaToolingSettings.JAKARTA_HBM2DDL_DATABASE_ACTION) != null) {
 			return null;
 		}
-		return defaultDdlAuto.get();
+		ddlAuto = defaultDdlAuto.get();
+		return "none".equals(ddlAuto) ? null : ddlAuto;
 	}
 
 	public static class Naming {
