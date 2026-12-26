@@ -15,7 +15,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -24,7 +23,6 @@ import org.apache.commons.logging.LogFactory;
 import org.jspecify.annotations.Nullable;
 
 import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.Aware;
 import org.springframework.beans.factory.BeanClassLoaderAware;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.BeanFactoryAware;
@@ -316,20 +314,8 @@ public class AutoConfigurationImportSelector implements DeferredImportSelector, 
 	}
 
 	private void invokeAwareMethods(Object instance) {
-		if (instance instanceof Aware) {
-			if (instance instanceof BeanClassLoaderAware beanClassLoaderAwareInstance) {
-				beanClassLoaderAwareInstance.setBeanClassLoader(this.beanClassLoader);
-			}
-			if (instance instanceof BeanFactoryAware beanFactoryAwareInstance) {
-				beanFactoryAwareInstance.setBeanFactory(this.beanFactory);
-			}
-			if (instance instanceof EnvironmentAware environmentAwareInstance) {
-				environmentAwareInstance.setEnvironment(this.environment);
-			}
-			if (instance instanceof ResourceLoaderAware resourceLoaderAwareInstance) {
-				resourceLoaderAwareInstance.setResourceLoader(this.resourceLoader);
-			}
-		}
+		ConfigurationClassFilter.invokeAwareMethods(instance, this.beanClassLoader, this.beanFactory, this.environment,
+				this.resourceLoader);
 	}
 
 	@Override
@@ -372,49 +358,6 @@ public class AutoConfigurationImportSelector implements DeferredImportSelector, 
 	@Override
 	public int getOrder() {
 		return ORDER;
-	}
-
-	private static class ConfigurationClassFilter {
-
-		private final AutoConfigurationMetadata autoConfigurationMetadata;
-
-		private final List<AutoConfigurationImportFilter> filters;
-
-		ConfigurationClassFilter(ClassLoader classLoader, List<AutoConfigurationImportFilter> filters) {
-			this.autoConfigurationMetadata = AutoConfigurationMetadataLoader.loadMetadata(classLoader);
-			this.filters = filters;
-		}
-
-		List<String> filter(List<String> configurations) {
-			long startTime = System.nanoTime();
-			@Nullable String[] candidates = StringUtils.toStringArray(configurations);
-			boolean skipped = false;
-			for (AutoConfigurationImportFilter filter : this.filters) {
-				boolean[] match = filter.match(candidates, this.autoConfigurationMetadata);
-				for (int i = 0; i < match.length; i++) {
-					if (!match[i]) {
-						candidates[i] = null;
-						skipped = true;
-					}
-				}
-			}
-			if (!skipped) {
-				return configurations;
-			}
-			List<String> result = new ArrayList<>(candidates.length);
-			for (String candidate : candidates) {
-				if (candidate != null) {
-					result.add(candidate);
-				}
-			}
-			if (logger.isTraceEnabled()) {
-				int numberFiltered = configurations.size() - result.size();
-				logger.trace("Filtered " + numberFiltered + " auto configuration class in "
-						+ TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime) + " ms");
-			}
-			return result;
-		}
-
 	}
 
 	private static final class AutoConfigurationGroup
