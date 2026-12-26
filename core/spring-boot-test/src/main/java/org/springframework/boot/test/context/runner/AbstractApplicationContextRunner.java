@@ -7,7 +7,9 @@ package org.springframework.boot.test.context.runner;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -35,7 +37,13 @@ import org.springframework.context.annotation.AnnotatedBeanDefinitionReader;
 import org.springframework.context.annotation.AnnotationConfigRegistry;
 import org.springframework.context.support.GenericApplicationContext;
 import org.springframework.core.ResolvableType;
+import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.Environment;
+import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.MutablePropertySources;
+import org.springframework.core.env.PropertySource;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.env.SystemEnvironmentPropertySource;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
@@ -92,6 +100,7 @@ import org.springframework.util.CollectionUtils;
  * @author Stephane Nicoll
  * @author Andy Wilkinson
  * @author Phillip Webb
+ * @author alvin61401-byte (GitHub)
  * @since 2.0.0
  * @see ApplicationContextRunner
  * @see WebApplicationContextRunner
@@ -194,6 +203,23 @@ public abstract class AbstractApplicationContextRunner<SELF extends AbstractAppl
 	 */
 	public SELF withSystemProperties(String... pairs) {
 		return newInstance(this.runnerConfiguration.withSystemProperties(pairs));
+	}
+
+	/**
+	 * Add the specified system environment property pairs to the context's
+	 * {@link Environment}. Key-value pairs can be specified with colon (":") or equals
+	 * ("=") separators. Override matching keys that might have been specified previously.
+	 * The properties are available to context initializers and to conditions on user
+	 * configuration classes. This does not modify the process environment returned by
+	 * {@link System#getenv()} or {@link ConfigurableEnvironment#getSystemEnvironment()}.
+	 * @param pairs the key-value pairs to add to the context's system environment
+	 * @return a new instance with the updated system environment
+	 * @since 4.3.0
+	 * @see #withPropertyValues(String...)
+	 * @see #withSystemProperties(String...)
+	 */
+	public SELF withSystemEnvironment(String... pairs) {
+		return newInstance(this.runnerConfiguration.withSystemEnvironment(pairs));
 	}
 
 	/**
@@ -416,6 +442,7 @@ public abstract class AbstractApplicationContextRunner<SELF extends AbstractAppl
 			Assert.isInstanceOf(DefaultResourceLoader.class, context);
 			((DefaultResourceLoader) context).setClassLoader(this.runnerConfiguration.classLoader);
 		}
+		configureSystemEnvironment(context.getEnvironment());
 		this.runnerConfiguration.environmentProperties.applyTo(context);
 		this.runnerConfiguration.beanRegistrations.forEach((registration) -> registration.apply(context));
 		this.runnerConfiguration.initializers.forEach((initializer) -> initializer.initialize(context));
@@ -431,6 +458,27 @@ public abstract class AbstractApplicationContextRunner<SELF extends AbstractAppl
 		if (refresh) {
 			context.refresh();
 		}
+	}
+
+	private void configureSystemEnvironment(ConfigurableEnvironment environment) {
+		TestPropertyValues values = this.runnerConfiguration.systemEnvironment;
+		if (values == null) {
+			return;
+		}
+		String name = StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME;
+		MutablePropertySources sources = environment.getPropertySources();
+		PropertySource<?> existing = sources.get(name);
+		Map<String, Object> existingValues = (existing instanceof MapPropertySource mapSource) ? mapSource.getSource()
+				: environment.getSystemEnvironment();
+		SystemEnvironmentPropertySource source = new SystemEnvironmentPropertySource(name,
+				new LinkedHashMap<>(existingValues));
+		if (sources.contains(name)) {
+			sources.replace(name, source);
+		}
+		else {
+			sources.addLast(source);
+		}
+		values.applyTo(environment, TestPropertyValues.Type.SYSTEM_ENVIRONMENT, name);
 	}
 
 	private BiConsumer<Class<?>, @Nullable String> getRegistrar(C context) {
@@ -495,6 +543,8 @@ public abstract class AbstractApplicationContextRunner<SELF extends AbstractAppl
 
 		private TestPropertyValues systemProperties = TestPropertyValues.empty();
 
+		private @Nullable TestPropertyValues systemEnvironment;
+
 		private @Nullable ClassLoader classLoader;
 
 		private @Nullable ApplicationContext parent;
@@ -516,6 +566,7 @@ public abstract class AbstractApplicationContextRunner<SELF extends AbstractAppl
 			this.initializers = source.initializers;
 			this.environmentProperties = source.environmentProperties;
 			this.systemProperties = source.systemProperties;
+			this.systemEnvironment = source.systemEnvironment;
 			this.classLoader = source.classLoader;
 			this.parent = source.parent;
 			this.beanRegistrations = source.beanRegistrations;
@@ -550,6 +601,13 @@ public abstract class AbstractApplicationContextRunner<SELF extends AbstractAppl
 		private RunnerConfiguration<C> withSystemProperties(String... pairs) {
 			RunnerConfiguration<C> config = new RunnerConfiguration<>(this);
 			config.systemProperties = config.systemProperties.and(pairs);
+			return config;
+		}
+
+		private RunnerConfiguration<C> withSystemEnvironment(String... pairs) {
+			RunnerConfiguration<C> config = new RunnerConfiguration<>(this);
+			config.systemEnvironment = (this.systemEnvironment != null) ? this.systemEnvironment.and(pairs)
+					: TestPropertyValues.of(pairs);
 			return config;
 		}
 

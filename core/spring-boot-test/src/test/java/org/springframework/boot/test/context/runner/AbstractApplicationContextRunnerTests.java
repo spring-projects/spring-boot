@@ -8,6 +8,8 @@ package org.springframework.boot.test.context.runner;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -20,6 +22,7 @@ import org.springframework.beans.factory.BeanDefinitionStoreException;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.support.BeanDefinitionOverrideException;
+import org.springframework.boot.cloud.CloudPlatform;
 import org.springframework.boot.context.annotation.Configurations;
 import org.springframework.boot.context.annotation.UserConfigurations;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -35,6 +38,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.env.Environment;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.env.SystemEnvironmentPropertySource;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 import org.springframework.util.ClassUtils;
 
@@ -52,6 +57,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
  * @author Stephane Nicoll
  * @author Phillip Webb
  * @author Stefano Cordio
+ * @author alvin61401-byte (GitHub)
  */
 abstract class AbstractApplicationContextRunnerTests<T extends AbstractApplicationContextRunner<T, C, A>, C extends ConfigurableApplicationContext, A extends ApplicationContextAssertProvider<A, C>> {
 
@@ -119,6 +125,81 @@ abstract class AbstractApplicationContextRunnerTests<T extends AbstractApplicati
 			assertThat(environment.getProperty("test.foo")).isEqualTo("1");
 			assertThat(environment.getProperty("test.bar")).isEqualTo("2");
 		});
+	}
+
+	@Test
+	void runWithSystemEnvironmentShouldSupportEnvironmentVariableNames() {
+		String originalValue = System.getenv("TEST_FOO");
+		get().withSystemEnvironment("TEST_FOO=bar").run((context) -> {
+			assertThat(getSystemEnvironmentSource(context).get("TEST_FOO")).isEqualTo("bar");
+			assertThat(context.getEnvironment().getProperty("test.foo")).isEqualTo("bar");
+			assertThat(System.getenv("TEST_FOO")).isEqualTo(originalValue);
+		});
+		assertThat(System.getenv("TEST_FOO")).isEqualTo(originalValue);
+	}
+
+	@Test
+	void runWithSystemEnvironmentShouldRetainExistingVariables() {
+		get().withSystemEnvironment("TEST_FOO=bar")
+			.run((context) -> assertThat(getSystemEnvironmentSource(context).keySet())
+				.containsAll(System.getenv().keySet()));
+	}
+
+	@Test
+	void runWithMultipleSystemEnvironmentValuesShouldAddAndOverrideValues() {
+		T runner = get().withSystemEnvironment("TEST_FOO=first");
+		runner.withSystemEnvironment("TEST_FOO=second", "TEST_BAR:another").run((context) -> {
+			assertThat(context.getEnvironment().getProperty("test.foo")).isEqualTo("second");
+			assertThat(context.getEnvironment().getProperty("test.bar")).isEqualTo("another");
+		});
+		runner.run((context) -> assertThat(context.getEnvironment().getProperty("test.foo")).isEqualTo("first"));
+	}
+
+	@Test
+	void runWithSystemEnvironmentShouldNotShareChangesBetweenRuns() {
+		T runner = get().withSystemEnvironment("TEST_FOO=bar");
+		runner.run((context) -> getSystemEnvironmentSource(context).put("TEST_FOO", "changed"));
+		runner.run((context) -> assertThat(context.getEnvironment().getProperty("test.foo")).isEqualTo("bar"));
+	}
+
+	@Test
+	void runWithSystemEnvironmentShouldRetainPropertySourcePrecedence() {
+		get().withSystemEnvironment("TEST_FOO=environment", "TEST_BAR=environment")
+			.withSystemProperties("test.foo=system", "test.bar=system")
+			.withPropertyValues("test.foo=property")
+			.run((context) -> {
+				assertThat(context.getEnvironment().getProperty("test.foo")).isEqualTo("property");
+				assertThat(context.getEnvironment().getProperty("test.bar")).isEqualTo("system");
+			});
+	}
+
+	@Test
+	void runWithSystemEnvironmentShouldBeAvailableToInitializers() {
+		get()
+			.withInitializer((context) -> assertThat(context.getEnvironment().getProperty("test.foo")).isEqualTo("bar"))
+			.withSystemEnvironment("TEST_FOO=bar")
+			.run((context) -> {
+			});
+	}
+
+	@Test
+	void runWithSystemEnvironmentShouldBeAvailableToConfigurationConditions() {
+		get().withSystemEnvironment("KUBERNETES_SERVICE_HOST=k8s.example.com", "KUBERNETES_SERVICE_PORT=4567")
+			.withUserConfiguration(SystemEnvironmentConfig.class)
+			.run((context) -> assertThat(context).hasSingleBean(SystemEnvironmentConfig.class));
+	}
+
+	@Test
+	void prepareWithSystemEnvironmentShouldApplyValues() {
+		get().withSystemEnvironment("TEST_FOO=bar")
+			.prepare((context) -> assertThat(context.getEnvironment().getProperty("test.foo")).isEqualTo("bar"));
+	}
+
+	private Map<String, Object> getSystemEnvironmentSource(A context) {
+		return ((SystemEnvironmentPropertySource) Objects.requireNonNull(context.getSourceApplicationContext()
+			.getEnvironment()
+			.getPropertySources()
+			.get(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME))).getSource();
 	}
 
 	@Test
@@ -338,6 +419,21 @@ abstract class AbstractApplicationContextRunnerTests<T extends AbstractApplicati
 	@Configuration(proxyBeanMethods = false)
 	@Conditional(FilteredClassLoaderCondition.class)
 	static class ConditionalConfig {
+
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	@Conditional(SystemEnvironmentCondition.class)
+	static class SystemEnvironmentConfig {
+
+	}
+
+	static class SystemEnvironmentCondition implements Condition {
+
+		@Override
+		public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
+			return CloudPlatform.KUBERNETES.isDetected(context.getEnvironment());
+		}
 
 	}
 
