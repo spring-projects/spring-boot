@@ -51,6 +51,15 @@ class NettyAddressTests {
 	}
 
 	@Test
+	void whenAddressIsIpV6ProducesAddressThatCanBeParsed() throws Exception {
+		InetAddress inetAddress = InetAddress.getByName("::");
+		NettyAddress address = new NettyAddress(null, inetAddress, 1234, null);
+		assertThat(address).hasToString("[0:0:0:0:0:0:0:0]:1234");
+		assertThat(GrpcUtils.getHostName(address.toString())).isEqualTo("[0:0:0:0:0:0:0:0]");
+		assertThat(GrpcUtils.getPort(address.toString())).isEqualTo(1234);
+	}
+
+	@Test
 	void whenNoTransportAndOnlyDomainSocketPathBindsToDomainSocket() {
 		NettyAddress address = new NettyAddress(null, null, null, "/ds");
 		assertThat(address).hasToString("unix:/ds");
