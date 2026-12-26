@@ -114,6 +114,19 @@ class WebServerSslBundleTests {
 	}
 
 	@Test
+	void whenFromPkcs11PropertiesWithLowerCaseStoreType() {
+		Ssl ssl = new Ssl();
+		ssl.setKeyStoreType("pkcs11");
+		ssl.setKeyStoreProvider(MockPkcs11SecurityProvider.NAME);
+		ssl.setTrustStoreType("pkcs11");
+		ssl.setTrustStoreProvider(MockPkcs11SecurityProvider.NAME);
+		SslBundle bundle = WebServerSslBundle.get(ssl);
+		SslStoreBundle stores = bundle.getStores();
+		assertThat(stores.getKeyStore()).isNotNull();
+		assertThat(stores.getTrustStore()).isNotNull();
+	}
+
+	@Test
 	@WithPackageResources({ "test-cert.pem", "test-key.pem", "test-cert-chain.pem" })
 	void whenFromPemProperties() {
 		Ssl ssl = new Ssl();
