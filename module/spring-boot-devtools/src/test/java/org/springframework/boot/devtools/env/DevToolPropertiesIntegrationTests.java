@@ -19,10 +19,13 @@ import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.devtools.restart.RestartInitializer;
 import org.springframework.boot.devtools.restart.Restarter;
 import org.springframework.boot.testsupport.classpath.ForkedClassPath;
 import org.springframework.boot.testsupport.classpath.resources.WithResource;
+import org.springframework.boot.web.server.Shutdown;
+import org.springframework.boot.web.server.autoconfigure.ServerProperties;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -118,6 +121,14 @@ class DevToolPropertiesIntegrationTests {
 		assertThat(two).isEqualTo("bravo");
 	}
 
+	@Test
+	void postProcessDisablesGracefulShutdown() throws Exception {
+		SpringApplication application = new SpringApplication(ServerPropertiesConfiguration.class);
+		application.setWebApplicationType(WebApplicationType.NONE);
+		this.context = getContext(application::run);
+		assertThat(this.context.getBean(ServerProperties.class).getShutdown()).isEqualTo(Shutdown.IMMEDIATE);
+	}
+
 	protected ConfigurableApplicationContext getContext(Supplier<ConfigurableApplicationContext> supplier)
 			throws Exception {
 		AtomicReference<ConfigurableApplicationContext> atomicReference = new AtomicReference<>();
@@ -134,6 +145,12 @@ class DevToolPropertiesIntegrationTests {
 
 	@Configuration(proxyBeanMethods = false)
 	static class TestConfiguration {
+
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	@EnableConfigurationProperties(ServerProperties.class)
+	static class ServerPropertiesConfiguration {
 
 	}
 

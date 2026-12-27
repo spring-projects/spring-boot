@@ -16,6 +16,7 @@ spring:
 
 IMPORTANT: Shutdown in your IDE may be immediate rather than graceful if it does not send a proper `SIGTERM` signal.
 See the documentation of your IDE for more details.
+Shutdown is also immediate by default when using xref:using/devtools.adoc[`spring-boot-devtools`].
 
 
 

@@ -72,6 +72,9 @@ For example, Thymeleaf offers the configprop:spring.thymeleaf.cache[] property.
 
 The same applies for tracing probability that's set to 100% as the default may not log all traces used for testing.
 
+Similarly, xref:web/graceful-shutdown.adoc[graceful shutdown] is disabled because long-lived requests, such as event streams, would otherwise delay a restart until the grace period ends.
+If you want active requests to complete before a restart, set configprop:server.shutdown[] to `graceful`.
+
 Rather than needing to set these properties manually, the `spring-boot-devtools` module automatically applies sensible development-time configuration.
 
 The following table lists all the properties that are applied:
