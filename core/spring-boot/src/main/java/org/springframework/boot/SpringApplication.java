@@ -279,9 +279,17 @@ public class SpringApplication {
 	}
 
 	private Optional<Class<?>> findMainClass(Stream<StackFrame> stack) {
-		return stack.filter((frame) -> Objects.equals(frame.getMethodName(), "main"))
-			.findFirst()
-			.map(StackWalker.StackFrame::getDeclaringClass);
+		// A nested class, such as a Kotlin companion object, may be called by the main
+		// method of its enclosing class
+		return stack.dropWhile((frame) -> !isMainMethod(frame))
+			.limit(2)
+			.filter(this::isMainMethod)
+			.<Class<?>>map(StackFrame::getDeclaringClass)
+			.reduce((mainClass, caller) -> caller.equals(mainClass.getEnclosingClass()) ? caller : mainClass);
+	}
+
+	private boolean isMainMethod(StackFrame frame) {
+		return Objects.equals(frame.getMethodName(), "main");
 	}
 
 	/**

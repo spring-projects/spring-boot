@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import jakarta.annotation.PostConstruct;
@@ -1449,6 +1450,33 @@ class SpringApplicationTests {
 	}
 
 	@Test
+	void mainApplicationClassIsEnclosingClassWhenItsMainMethodCallsNestedClassMainMethod() {
+		assertThat(getMainApplicationClass(ExampleEnclosingMainClass::main)).isEqualTo(ExampleEnclosingMainClass.class);
+	}
+
+	@Test
+	void mainApplicationClassIsCalledClassWhenItsMainMethodIsCalledByUnrelatedMainMethod() {
+		assertThat(getMainApplicationClass(ExampleLauncherMainClass::main)).isEqualTo(ExampleFromMainMethod.class);
+	}
+
+	private @Nullable Class<?> getMainApplicationClass(Consumer<String[]> main) {
+		AtomicReference<SpringApplication> application = new AtomicReference<>();
+		SpringApplicationRunListener runListener = new SpringApplicationRunListener() {
+
+			@Override
+			public void contextPrepared(ConfigurableApplicationContext context) {
+				SpringApplicationTests.this.context = context;
+			}
+
+		};
+		SpringApplication.withHook((springApplication) -> {
+			application.set(springApplication);
+			return runListener;
+		}, () -> main.accept(new String[0]));
+		return application.get().getMainApplicationClass();
+	}
+
+	@Test
 	// gh-32555
 	void shouldUseAotInitializer() {
 		SpringApplication application = new SpringApplication(ExampleAotProcessedMainClass.class);
@@ -2173,6 +2201,32 @@ class SpringApplicationTests {
 			SpringApplication application = new SpringApplication(ExampleConfig.class);
 			application.setWebApplicationType(WebApplicationType.NONE);
 			application.run(args);
+		}
+
+	}
+
+	static class ExampleEnclosingMainClass {
+
+		static void main(String[] args) {
+			Nested.main(args);
+		}
+
+		static class Nested {
+
+			static void main(String[] args) {
+				SpringApplication application = new SpringApplication(ExampleConfig.class);
+				application.setWebApplicationType(WebApplicationType.NONE);
+				application.run(args);
+			}
+
+		}
+
+	}
+
+	static class ExampleLauncherMainClass {
+
+		static void main(String[] args) {
+			ExampleFromMainMethod.main(args);
 		}
 
 	}
