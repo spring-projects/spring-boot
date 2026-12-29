@@ -18,6 +18,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplicat
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication.Type;
 import org.springframework.boot.autoconfigure.condition.SearchStrategy;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.servlet.filter.FormContentFilterCustomizer;
 import org.springframework.boot.tomcat.TomcatConnectorCustomizer;
 import org.springframework.boot.tomcat.TomcatContextCustomizer;
 import org.springframework.boot.tomcat.TomcatProtocolHandlerCustomizer;
@@ -73,6 +74,12 @@ public final class TomcatServletWebServerAutoConfiguration {
 	TomcatServletWebServerFactoryCustomizer tomcatServletWebServerFactoryCustomizer(
 			TomcatServerProperties tomcatProperties) {
 		return new TomcatServletWebServerFactoryCustomizer(tomcatProperties);
+	}
+
+	@Bean
+	FormContentFilterCustomizer tomcatFormContentFilterCustomizer() {
+		return (filter) -> filter
+			.setMaxFormPostSize(this.tomcatProperties.getMaxHttpFormPostSize().toBytes());
 	}
 
 	@Bean

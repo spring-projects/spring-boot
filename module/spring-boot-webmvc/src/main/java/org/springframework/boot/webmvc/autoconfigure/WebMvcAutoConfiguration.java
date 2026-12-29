@@ -47,6 +47,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.context.properties.PropertyMapper;
 import org.springframework.boot.convert.ApplicationConversionService;
 import org.springframework.boot.http.converter.autoconfigure.ServerHttpMessageConvertersCustomizer;
+import org.springframework.boot.servlet.filter.FormContentFilterCustomizer;
 import org.springframework.boot.servlet.filter.OrderedFormContentFilter;
 import org.springframework.boot.servlet.filter.OrderedHiddenHttpMethodFilter;
 import org.springframework.boot.servlet.filter.OrderedRequestContextFilter;
@@ -171,8 +172,11 @@ public final class WebMvcAutoConfiguration {
 	@Bean
 	@ConditionalOnMissingBean(FormContentFilter.class)
 	@ConditionalOnBooleanProperty(name = "spring.mvc.formcontent.filter.enabled", matchIfMissing = true)
-	OrderedFormContentFilter formContentFilter() {
-		return new OrderedFormContentFilter();
+	OrderedFormContentFilter formContentFilter(
+			ObjectProvider<FormContentFilterCustomizer> formContentFilterCustomizers) {
+		OrderedFormContentFilter filter = new OrderedFormContentFilter();
+		formContentFilterCustomizers.orderedStream().forEach((customizer) -> customizer.customize(filter));
+		return filter;
 	}
 
 	// Defined as a nested config to ensure WebMvcConfigurer is not read when not
