@@ -8,6 +8,7 @@ package org.springframework.boot.test.json;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
  * Tests for {@link BasicJsonTester}.
  *
  * @author Phillip Webb
+ * @author <a href="https://github.com/zhoubiao188">zhoubiao188</a>
  */
 class BasicJsonTesterTests {
 
@@ -75,6 +77,14 @@ class BasicJsonTesterTests {
 	void fromResourceShouldReturnJsonContent() {
 		Resource resource = new ByteArrayResource(JSON.getBytes());
 		assertThat(this.json.from(resource)).isEqualToJson("source.json");
+	}
+
+	@Test
+	void fromResourceShouldUseConfiguredCharsetForExpectedResource() {
+		BasicJsonTester tester = new BasicJsonTester(getClass(), StandardCharsets.ISO_8859_1);
+		String json = "{\"name\":\"café\"}";
+		Resource resource = new ByteArrayResource(json.getBytes(StandardCharsets.ISO_8859_1));
+		assertThat(tester.from(resource)).isEqualToJson(json).isEqualToJson(resource);
 	}
 
 }

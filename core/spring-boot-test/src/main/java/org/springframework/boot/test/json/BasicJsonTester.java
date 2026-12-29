@@ -157,7 +157,7 @@ public class BasicJsonTester {
 	}
 
 	private JsonContent<Object> getJsonContent(JsonLoader loader, String json) {
-		return new JsonContent<>(loader.getResourceLoadClass(), null, json);
+		return new JsonContent<>(loader, json);
 	}
 
 }

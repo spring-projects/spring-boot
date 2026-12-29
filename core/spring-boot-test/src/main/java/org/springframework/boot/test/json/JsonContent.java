@@ -5,6 +5,8 @@
 
 package org.springframework.boot.test.json;
 
+import java.nio.charset.Charset;
+
 import com.jayway.jsonpath.Configuration;
 import org.assertj.core.api.AssertProvider;
 import org.jspecify.annotations.Nullable;
@@ -20,11 +22,14 @@ import org.springframework.util.Assert;
  * @param <T> the source type that created the content
  * @author Phillip Webb
  * @author Diego Berrueta
+ * @author <a href="https://github.com/zhoubiao188">zhoubiao188</a>
  * @since 1.4.0
  */
 public final class JsonContent<T> implements AssertProvider<JsonContentAssert> {
 
 	private final Class<?> resourceLoadClass;
+
+	private final @Nullable Charset charset;
 
 	private final @Nullable ResolvableType type;
 
@@ -50,10 +55,20 @@ public final class JsonContent<T> implements AssertProvider<JsonContentAssert> {
 	 * @param configuration the JsonPath configuration
 	 */
 	JsonContent(Class<?> resourceLoadClass, @Nullable ResolvableType type, String json, Configuration configuration) {
+		this(resourceLoadClass, null, type, json, configuration);
+	}
+
+	JsonContent(JsonLoader loader, String json) {
+		this(loader.getResourceLoadClass(), loader.getCharset(), null, json, Configuration.defaultConfiguration());
+	}
+
+	private JsonContent(Class<?> resourceLoadClass, @Nullable Charset charset, @Nullable ResolvableType type,
+			String json, Configuration configuration) {
 		Assert.notNull(resourceLoadClass, "'resourceLoadClass' must not be null");
 		Assert.notNull(json, "'json' must not be null");
 		Assert.notNull(configuration, "'configuration' must not be null");
 		this.resourceLoadClass = resourceLoadClass;
+		this.charset = charset;
 		this.type = type;
 		this.json = json;
 		this.configuration = configuration;
@@ -68,7 +83,7 @@ public final class JsonContent<T> implements AssertProvider<JsonContentAssert> {
 	@Override
 	@Deprecated(since = "1.5.7", forRemoval = false)
 	public JsonContentAssert assertThat() {
-		return new JsonContentAssert(this.resourceLoadClass, null, this.json, this.configuration);
+		return new JsonContentAssert(this.resourceLoadClass, this.charset, this.json, this.configuration);
 	}
 
 	/**

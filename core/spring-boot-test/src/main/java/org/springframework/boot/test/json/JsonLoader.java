@@ -42,6 +42,10 @@ class JsonLoader {
 		return this.resourceLoadClass;
 	}
 
+	Charset getCharset() {
+		return this.charset;
+	}
+
 	@Contract("!null -> !null")
 	@Nullable String getJson(@Nullable CharSequence source) {
 		if (source == null) {
