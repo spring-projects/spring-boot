@@ -7,6 +7,7 @@ package org.springframework.boot.support;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 
 import javax.lang.model.element.Modifier;
@@ -30,8 +31,10 @@ import org.springframework.boot.bootstrap.ConfigurableBootstrapContext;
 import org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent;
 import org.springframework.boot.context.event.ApplicationFailedEvent;
 import org.springframework.boot.context.event.ApplicationPreparedEvent;
+import org.springframework.boot.context.logging.LoggingApplicationListener;
 import org.springframework.boot.logging.DeferredLogs;
 import org.springframework.context.ApplicationEvent;
+import org.springframework.context.ApplicationListener;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.event.SmartApplicationListener;
 import org.springframework.core.Ordered;
@@ -111,8 +114,8 @@ public class EnvironmentPostProcessorApplicationListener implements SmartApplica
 		if (event instanceof ApplicationPreparedEvent) {
 			onApplicationPreparedEvent();
 		}
-		if (event instanceof ApplicationFailedEvent) {
-			onApplicationFailedEvent();
+		if (event instanceof ApplicationFailedEvent applicationFailedEvent) {
+			onApplicationFailedEvent(applicationFailedEvent);
 		}
 	}
 
@@ -131,11 +134,19 @@ public class EnvironmentPostProcessorApplicationListener implements SmartApplica
 		finish();
 	}
 
-	private void onApplicationFailedEvent() {
-		finish();
+	private void onApplicationFailedEvent(ApplicationFailedEvent event) {
+		if (!hasDeferredLogsSwitchOverListener(event)) {
+			finish();
+		}
 	}
 
-	private void finish() {
+	private boolean hasDeferredLogsSwitchOverListener(ApplicationFailedEvent event) {
+		Set<ApplicationListener<?>> listeners = event.getSpringApplication().getListeners();
+		return listeners.contains(this)
+				&& listeners.stream().anyMatch(DeferredLogsSwitchOverListener.class::isInstance);
+	}
+
+	void finish() {
 		this.deferredLogs.switchOverAll();
 	}
 
@@ -180,6 +191,25 @@ public class EnvironmentPostProcessorApplicationListener implements SmartApplica
 
 	public void setOrder(int order) {
 		this.order = order;
+	}
+
+	static class DeferredLogsSwitchOverListener implements ApplicationListener<ApplicationFailedEvent>, Ordered {
+
+		@Override
+		public void onApplicationEvent(ApplicationFailedEvent event) {
+			for (ApplicationListener<?> listener : event.getSpringApplication().getListeners()) {
+				if (listener instanceof EnvironmentPostProcessorApplicationListener environmentPostProcessorListener) {
+					environmentPostProcessorListener.finish();
+				}
+			}
+		}
+
+		@Override
+		public int getOrder() {
+			// Apply after LoggingApplicationListener
+			return LoggingApplicationListener.DEFAULT_ORDER + 1;
+		}
+
 	}
 
 	/**

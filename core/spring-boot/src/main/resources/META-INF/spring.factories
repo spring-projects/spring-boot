@@ -42,7 +42,8 @@ org.springframework.boot.builder.ParentContextCloserApplicationListener,\
 org.springframework.boot.context.FileEncodingApplicationListener,\
 org.springframework.boot.context.logging.LoggingApplicationListener,\
 org.springframework.boot.support.AnsiOutputApplicationListener,\
-org.springframework.boot.support.EnvironmentPostProcessorApplicationListener
+org.springframework.boot.support.EnvironmentPostProcessorApplicationListener,\
+org.springframework.boot.support.EnvironmentPostProcessorApplicationListener$DeferredLogsSwitchOverListener
 
 # Environment Post Processors
 org.springframework.boot.EnvironmentPostProcessor=\
