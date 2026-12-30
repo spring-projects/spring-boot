@@ -8,6 +8,7 @@ package org.springframework.boot.test.util;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
@@ -52,6 +53,19 @@ class TestPropertyValuesTests {
 		TestPropertyValues.of(Stream.of("spring:boot", "version:latest")).applyTo(this.environment);
 		assertThat(this.environment.getProperty("spring")).isEqualTo("boot");
 		assertThat(this.environment.getProperty("version")).isEqualTo("latest");
+	}
+
+	@Test
+	void ofParallelStreamCreatesValuesInEncounterOrder() {
+		Stream<String> values = IntStream.range(0, 100)
+			.boxed()
+			.flatMap((index) -> Stream.of("example.key" + index + "=" + index, "example.last=" + index))
+			.parallel();
+		TestPropertyValues.of(values).applyTo(this.environment);
+		assertThat(this.environment.getProperty("example.last")).isEqualTo("99");
+		for (int i = 0; i < 100; i++) {
+			assertThat(this.environment.getProperty("example.key" + i)).isEqualTo(Integer.toString(i));
+		}
 	}
 
 	@Test

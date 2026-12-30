@@ -106,7 +106,7 @@ public final class TestPropertyValues {
 			return this;
 		}
 		Map<String, @Nullable Object> properties = new LinkedHashMap<>(this.properties);
-		stream.map(mapper).filter(Objects::nonNull).forEach((pair) -> pair.addTo(properties));
+		stream.map(mapper).filter(Objects::nonNull).forEachOrdered((pair) -> pair.addTo(properties));
 		return new TestPropertyValues(properties);
 	}
 
