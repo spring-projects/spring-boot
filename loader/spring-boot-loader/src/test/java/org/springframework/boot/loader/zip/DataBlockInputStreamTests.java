@@ -65,6 +65,19 @@ class DataBlockInputStreamTests {
 	}
 
 	@Test
+	void readByteArrayWhenAtEndOfStreamReturnsMinusOne() throws Exception {
+		byte[] bytes = new byte[3];
+		assertThat(this.inputStream.read(bytes)).isEqualTo(3);
+		assertThat(this.inputStream.read(bytes)).isEqualTo(-1);
+	}
+
+	@Test
+	void readByteArrayWithZeroLengthAtEndOfStreamReturnsZero() throws Exception {
+		this.inputStream.skip(3);
+		assertThat(this.inputStream.read(new byte[1], 0, 0)).isZero();
+	}
+
+	@Test
 	void skipSkipsBytes() throws Exception {
 		assertThat(this.inputStream.skip(2)).isEqualTo(2);
 		assertThat(this.inputStream.read()).isEqualTo(2);

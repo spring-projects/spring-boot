@@ -40,6 +40,12 @@ class DataBlockInputStream extends InputStream {
 	public int read(byte[] b, int off, int len) throws IOException {
 		ensureOpen();
 		ByteBuffer dst = ByteBuffer.wrap(b, off, len);
+		if (len == 0) {
+			return 0;
+		}
+		if (this.remaining == 0) {
+			return -1;
+		}
 		int count = this.dataBlock.read(dst, this.pos);
 		if (count > 0) {
 			this.pos += count;
