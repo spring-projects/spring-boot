@@ -33,8 +33,9 @@ class ZipHeaderPeekInputStream extends FilterInputStream {
 	protected ZipHeaderPeekInputStream(InputStream in) throws IOException {
 		super(in);
 		this.header = new byte[4];
-		this.headerLength = in.read(this.header);
-		this.headerStream = new ByteArrayInputStream(this.header, 0, this.headerLength);
+		this.headerLength = in.readNBytes(this.header, 0, this.header.length);
+		this.headerStream = (this.headerLength > 0) ? new ByteArrayInputStream(this.header, 0, this.headerLength)
+				: null;
 	}
 
 	@Override
@@ -58,7 +59,11 @@ class ZipHeaderPeekInputStream extends FilterInputStream {
 	@Override
 	public int read(byte[] b, int off, int len) throws IOException {
 		int read = (this.headerStream != null) ? this.headerStream.read(b, off, len) : -1;
-		if (read <= 0) {
+		if (read == 0) {
+			return 0;
+		}
+		if (read < 0) {
+			this.headerStream = null;
 			return readRemainder(b, off, len);
 		}
 		this.position += read;
