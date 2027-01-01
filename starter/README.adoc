@@ -239,6 +239,9 @@ do as they were designed before this was clarified.
 | https://sentry.io[Sentry]
 | https://github.com/getsentry/sentry-java/tree/master/sentry-spring-boot-starter
 
+| https://docs.slack.dev/tools/java-slack-sdk/[Slack] (Bolt for Java)
+| https://github.com/jwcarman/bolt-spring-boot
+
 | SOAP Web Services support with Apache CXF
 | https://github.com/codecentric/cxf-spring-boot-starter
 
