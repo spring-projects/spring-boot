@@ -31,6 +31,7 @@ import org.springframework.validation.beanvalidation.SpringValidatorAdapter;
  * @author Stephane Nicoll
  * @author Phillip Webb
  * @author Zisis Pavloudis
+ * @author Kanaiya Thacker
  * @since 4.0.0
  */
 public class ValidatorAdapter implements SmartValidator, ApplicationContextAware, InitializingBean, DisposableBean {
@@ -61,6 +62,12 @@ public class ValidatorAdapter implements SmartValidator, ApplicationContextAware
 	@Override
 	public void validate(Object target, Errors errors, Object... validationHints) {
 		this.target.validate(target, errors, validationHints);
+	}
+
+	@Override
+	public void validateValue(Class<?> targetType, @Nullable String fieldName, @Nullable Object value, Errors errors,
+			Object... validationHints) {
+		this.target.validateValue(targetType, fieldName, value, errors, validationHints);
 	}
 
 	@Override
