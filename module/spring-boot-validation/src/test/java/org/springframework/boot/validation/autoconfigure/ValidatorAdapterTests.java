@@ -6,9 +6,12 @@
 package org.springframework.boot.validation.autoconfigure;
 
 import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
 
 import jakarta.validation.Validator;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import org.hibernate.validator.HibernateValidator;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -18,10 +21,14 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.MethodParameter;
+import org.springframework.core.ResolvableType;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.validation.DataBinder;
 import org.springframework.validation.Errors;
 import org.springframework.validation.MapBindingResult;
 import org.springframework.validation.SmartValidator;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -36,6 +43,7 @@ import static org.mockito.Mockito.never;
  *
  * @author Stephane Nicoll
  * @author Madhura Bhave
+ * @author Kanaiya Thacker
  */
 class ValidatorAdapterTests {
 
@@ -49,6 +57,50 @@ class ValidatorAdapterTests {
 			MapBindingResult errors = new MapBindingResult(new HashMap<>(), "test");
 			wrapper.validate(new SampleData(40), errors);
 			assertThat(errors.getErrorCount()).isOne();
+		});
+	}
+
+	@Test
+	void validateValueIsForwardedToTarget() {
+		this.contextRunner.withUserConfiguration(LocalValidatorFactoryBeanConfig.class).run((context) -> {
+			ValidatorAdapter wrapper = context.getBean(ValidatorAdapter.class);
+			MapBindingResult errors = new MapBindingResult(new HashMap<>(), "test");
+			wrapper.validateValue(SampleData.class, "counter", 40, errors);
+			assertThat(errors.getFieldErrorCount("counter")).isOne();
+		});
+	}
+
+	@Test
+	void validateValueForwardsValidationHints() {
+		SmartValidator target = mock(SmartValidator.class);
+		MapBindingResult errors = new MapBindingResult(new HashMap<>(), "test");
+		new ValidatorAdapter(target, true).validateValue(SampleData.class, "counter", 40, errors, Group.class);
+		then(target).should().validateValue(SampleData.class, "counter", 40, errors, Group.class);
+	}
+
+	@Test
+	void constructorBindingReportsTypeMismatchAndConstraintViolation() {
+		this.contextRunner.withUserConfiguration(LocalValidatorFactoryBeanConfig.class).run((context) -> {
+			DataBinder binder = new DataBinder(null, "order");
+			binder.setTargetType(ResolvableType.forMethodParameter(
+					new MethodParameter(ValidatorAdapterTests.class.getDeclaredMethod("handle", Order.class), 0)));
+			binder.setValidator(context.getBean(ValidatorAdapter.class));
+			Map<String, Object> values = Map.of("name", "", "quantity", "abc");
+			binder.construct(new DataBinder.ValueResolver() {
+
+				@Override
+				public @Nullable Object resolveValue(String name, Class<?> type) {
+					return values.get(name);
+				}
+
+				@Override
+				public Set<String> getNames() {
+					return values.keySet();
+				}
+
+			});
+			assertThat(binder.getBindingResult().getFieldError("quantity")).isNotNull();
+			assertThat(binder.getBindingResult().getFieldError("name")).isNotNull();
 		});
 	}
 
@@ -108,6 +160,9 @@ class ValidatorAdapterTests {
 			ValidatorAdapter wrapper = context.getBean(ValidatorAdapter.class);
 			assertThatRuntimeException().isThrownBy(() -> wrapper.unwrap(HibernateValidator.class));
 		});
+	}
+
+	void handle(@Validated Order order) {
 	}
 
 	@Configuration(proxyBeanMethods = false)
@@ -195,6 +250,14 @@ class ValidatorAdapterTests {
 		ValidatorAdapter wrapper() {
 			return new ValidatorAdapter(this.validator, true);
 		}
+
+	}
+
+	record Order(@NotBlank String name, Integer quantity) {
+
+	}
+
+	interface Group {
 
 	}
 
