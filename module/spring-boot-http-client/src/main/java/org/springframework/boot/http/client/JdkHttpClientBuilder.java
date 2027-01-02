@@ -6,6 +6,7 @@
 package org.springframework.boot.http.client;
 
 import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.net.CookieHandler;
@@ -125,19 +126,24 @@ public final class JdkHttpClientBuilder {
 		HttpClient.Builder delegate = HttpClient.newBuilder();
 		UrlHostFilter urlHostFilter = new UrlHostFilter(inetAddressFilter);
 		InvocationHandler invocationHandler = (proxy, method, args) -> {
-			if (builderProxyMethod.equals(method)) {
+			if (builderProxyMethod.equals(method) && args[0] != null) {
 				args[0] = new JdkFilteredProxySelector((ProxySelector) args[0], urlHostFilter);
 			}
-			if (builderCookieHandlerMethod.equals(method)) {
+			if (builderCookieHandlerMethod.equals(method) && args[0] != null) {
 				args[0] = new JdkFilteredCookieHandler((CookieHandler) args[0], urlHostFilter);
 			}
-			return method.invoke(delegate, args);
+			try {
+				Object result = method.invoke(delegate, args);
+				return (result == delegate) ? proxy : result;
+			}
+			catch (InvocationTargetException ex) {
+				throw ex.getTargetException();
+			}
 		};
-		HttpClient.Builder builder = (HttpClient.Builder) Proxy.newProxyInstance(getClass().getClassLoader(),
+		delegate.proxy(new JdkFilteredProxySelector(ProxySelector.getDefault(), urlHostFilter));
+		delegate.cookieHandler(new JdkFilteredCookieHandler(null, urlHostFilter));
+		return (HttpClient.Builder) Proxy.newProxyInstance(getClass().getClassLoader(),
 				new Class<?>[] { HttpClient.Builder.class }, invocationHandler);
-		builder.proxy(ProxySelector.getDefault());
-		builder.cookieHandler(CookieHandler.getDefault());
-		return builder;
 	}
 
 	private SSLParameters asSslParameters(SslBundle sslBundle) {

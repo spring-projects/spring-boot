@@ -12,6 +12,8 @@ import java.net.SocketAddress;
 import java.net.URI;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * JDK {@link ProxySelector} to check a URL is not filtered by a
  * {@link InetAddressFilter}.
@@ -20,11 +22,11 @@ import java.util.List;
  */
 class JdkFilteredProxySelector extends ProxySelector {
 
-	private final ProxySelector delegate;
+	private final @Nullable ProxySelector delegate;
 
 	private final UrlHostFilter urlHostFilter;
 
-	JdkFilteredProxySelector(ProxySelector delegate, UrlHostFilter urlHostFilter) {
+	JdkFilteredProxySelector(@Nullable ProxySelector delegate, UrlHostFilter urlHostFilter) {
 		this.delegate = delegate;
 		this.urlHostFilter = urlHostFilter;
 	}
@@ -32,12 +34,14 @@ class JdkFilteredProxySelector extends ProxySelector {
 	@Override
 	public List<Proxy> select(URI uri) {
 		this.urlHostFilter.throwIfFiltered(uri);
-		return this.delegate.select(uri);
+		return (this.delegate != null) ? this.delegate.select(uri) : List.of(Proxy.NO_PROXY);
 	}
 
 	@Override
 	public void connectFailed(URI uri, SocketAddress address, IOException ex) {
-		this.delegate.connectFailed(uri, address, ex);
+		if (this.delegate != null) {
+			this.delegate.connectFailed(uri, address, ex);
+		}
 	}
 
 }
