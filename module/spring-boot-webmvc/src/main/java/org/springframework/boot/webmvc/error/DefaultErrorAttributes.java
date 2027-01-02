@@ -57,6 +57,7 @@ import org.springframework.web.servlet.ModelAndView;
  * @author Moritz Halbritter
  * @author Yanming Zhou
  * @author Yongjun Hong
+ * @author Jashanpreet Singh
  * @since 4.0.0
  * @see ErrorAttributes
  */
@@ -86,7 +87,7 @@ public class DefaultErrorAttributes implements ErrorAttributes, HandlerException
 		Map<String, @Nullable Object> errorAttributes = getErrorAttributes(webRequest,
 				options.isIncluded(Include.STACK_TRACE));
 		options.retainIncluded(errorAttributes);
-		return errorAttributes;
+		return options.formatKeys(errorAttributes);
 	}
 
 	private Map<String, @Nullable Object> getErrorAttributes(WebRequest webRequest, boolean includeStackTrace) {

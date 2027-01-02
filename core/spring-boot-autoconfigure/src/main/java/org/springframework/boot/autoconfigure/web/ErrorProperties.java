@@ -6,6 +6,7 @@
 package org.springframework.boot.autoconfigure.web;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.error.ErrorAttributeOptions.KeyFormat;
 
 /**
  * Configuration properties for web error handling.
@@ -14,6 +15,7 @@ import org.springframework.beans.factory.annotation.Value;
  * @author Stephane Nicoll
  * @author Vedran Pavic
  * @author Scott Frederick
+ * @author Jashanpreet Singh
  * @since 1.3.0
  */
 public class ErrorProperties {
@@ -48,6 +50,11 @@ public class ErrorProperties {
 	 * When to include "path" attribute.
 	 */
 	private IncludeAttribute includePath = IncludeAttribute.ALWAYS;
+
+	/**
+	 * Format of the keys in the error response.
+	 */
+	private KeyFormat keyFormat = KeyFormat.CAMEL_CASE;
 
 	private final Whitelabel whitelabel = new Whitelabel();
 
@@ -97,6 +104,14 @@ public class ErrorProperties {
 
 	public void setIncludePath(IncludeAttribute includePath) {
 		this.includePath = includePath;
+	}
+
+	public KeyFormat getKeyFormat() {
+		return this.keyFormat;
+	}
+
+	public void setKeyFormat(KeyFormat keyFormat) {
+		this.keyFormat = keyFormat;
 	}
 
 	public Whitelabel getWhitelabel() {

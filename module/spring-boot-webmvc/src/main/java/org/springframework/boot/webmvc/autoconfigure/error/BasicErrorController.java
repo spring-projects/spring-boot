@@ -41,6 +41,7 @@ import org.springframework.web.servlet.ModelAndView;
  * @author Stephane Nicoll
  * @author Scott Frederick
  * @author Moritz Halbritter
+ * @author Jashanpreet Singh
  * @since 4.0.0
  * @see ErrorAttributes
  * @see ErrorProperties
@@ -115,7 +116,7 @@ public class BasicErrorController extends AbstractErrorController {
 			options = options.including(Include.BINDING_ERRORS);
 		}
 		options = isIncludePath(request, mediaType) ? options.including(Include.PATH) : options.excluding(Include.PATH);
-		return options;
+		return options.withKeyFormat(this.errorProperties.getKeyFormat());
 	}
 
 	/**

@@ -68,6 +68,7 @@ import static org.springframework.web.reactive.function.server.RouterFunctions.r
  * @author Brian Clozel
  * @author Scott Frederick
  * @author Moritz Halbritter
+ * @author Jashanpreet Singh
  * @since 4.0.0
  */
 public class DefaultErrorWebExceptionHandler extends AbstractErrorWebExceptionHandler {
@@ -171,7 +172,7 @@ public class DefaultErrorWebExceptionHandler extends AbstractErrorWebExceptionHa
 			options = options.including(Include.BINDING_ERRORS);
 		}
 		options = isIncludePath(request, mediaType) ? options.including(Include.PATH) : options.excluding(Include.PATH);
-		return options;
+		return options.withKeyFormat(this.errorProperties.getKeyFormat());
 	}
 
 	/**
@@ -231,8 +232,9 @@ public class DefaultErrorWebExceptionHandler extends AbstractErrorWebExceptionHa
 	}
 
 	private int getHttpStatus(ServerRequest request, Map<String, @Nullable Object> errorAttributes) {
-		return getHttpStatus(errorAttributes.containsKey("status") ? errorAttributes
-				: defaultErrorAttributes.getErrorAttributes(request, ONLY_STATUS));
+		String statusKey = this.errorProperties.getKeyFormat().format("status");
+		return getHttpStatus(errorAttributes.containsKey(statusKey) ? errorAttributes : defaultErrorAttributes
+			.getErrorAttributes(request, ONLY_STATUS.withKeyFormat(this.errorProperties.getKeyFormat())));
 	}
 
 	/**
@@ -241,7 +243,7 @@ public class DefaultErrorWebExceptionHandler extends AbstractErrorWebExceptionHa
 	 * @return the error HTTP status
 	 */
 	protected int getHttpStatus(Map<String, @Nullable Object> errorAttributes) {
-		Object status = errorAttributes.get("status");
+		Object status = errorAttributes.get(this.errorProperties.getKeyFormat().format("status"));
 		Assert.state(status instanceof Integer, "ErrorAttributes must contain a status integer");
 		return (int) status;
 	}

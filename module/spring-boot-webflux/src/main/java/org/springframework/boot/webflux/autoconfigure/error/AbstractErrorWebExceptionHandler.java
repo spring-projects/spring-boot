@@ -44,6 +44,7 @@ import org.springframework.web.util.HtmlUtils;
  * @author Brian Clozel
  * @author Scott Frederick
  * @author Moritz Halbritter
+ * @author Jashanpreet Singh
  * @since 4.0.0
  * @see ErrorAttributes
  */
@@ -227,7 +228,7 @@ public abstract class AbstractErrorWebExceptionHandler implements ErrorWebExcept
 		Object timestamp = error.get("timestamp");
 		Object message = error.get("message");
 		Object trace = error.get("trace");
-		Object requestId = error.get("requestId");
+		Object requestId = getRequestId(error);
 		builder.append("<html><body><h1>Whitelabel Error Page</h1>")
 			.append("<p>This application has no configured error view, so you are seeing this as a fallback.</p>")
 			.append("<div id='created'>")
@@ -248,6 +249,17 @@ public abstract class AbstractErrorWebExceptionHandler implements ErrorWebExcept
 		}
 		builder.append("</body></html>");
 		return responseBody.bodyValue(builder.toString());
+	}
+
+	private @Nullable Object getRequestId(Map<String, @Nullable Object> error) {
+		Object requestId = error.get("requestId");
+		if (requestId == null) {
+			requestId = error.get("request_id");
+		}
+		if (requestId == null) {
+			requestId = error.get("request-id");
+		}
+		return requestId;
 	}
 
 	private @Nullable String htmlEscape(@Nullable Object input) {

@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -19,14 +20,22 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Scott Frederick
  * @author Phillip Webb
+ * @author Jashanpreet Singh
  * @since 2.3.0
  */
 public final class ErrorAttributeOptions {
 
 	private final Set<Include> includes;
 
+	private final KeyFormat keyFormat;
+
 	private ErrorAttributeOptions(Set<Include> includes) {
+		this(includes, KeyFormat.CAMEL_CASE);
+	}
+
+	private ErrorAttributeOptions(Set<Include> includes, KeyFormat keyFormat) {
 		this.includes = includes;
+		this.keyFormat = keyFormat;
 	}
 
 	/**
@@ -48,6 +57,15 @@ public final class ErrorAttributeOptions {
 	}
 
 	/**
+	 * Get the format used for error attribute keys.
+	 * @return the key format
+	 * @since 4.3.0
+	 */
+	public KeyFormat getKeyFormat() {
+		return this.keyFormat;
+	}
+
+	/**
 	 * Return an {@code ErrorAttributeOptions} that includes the specified attribute
 	 * {@link Include} options.
 	 * @param includes error attributes to include
@@ -56,7 +74,7 @@ public final class ErrorAttributeOptions {
 	public ErrorAttributeOptions including(Include... includes) {
 		EnumSet<Include> updated = copyIncludes();
 		updated.addAll(Arrays.asList(includes));
-		return new ErrorAttributeOptions(Collections.unmodifiableSet(updated));
+		return new ErrorAttributeOptions(Collections.unmodifiableSet(updated), this.keyFormat);
 	}
 
 	/**
@@ -68,7 +86,17 @@ public final class ErrorAttributeOptions {
 	public ErrorAttributeOptions excluding(Include... excludes) {
 		EnumSet<Include> updated = copyIncludes();
 		Arrays.stream(excludes).forEach(updated::remove);
-		return new ErrorAttributeOptions(Collections.unmodifiableSet(updated));
+		return new ErrorAttributeOptions(Collections.unmodifiableSet(updated), this.keyFormat);
+	}
+
+	/**
+	 * Return an {@code ErrorAttributeOptions} that uses the given key format.
+	 * @param keyFormat the key format
+	 * @return an {@code ErrorAttributeOptions}
+	 * @since 4.3.0
+	 */
+	public ErrorAttributeOptions withKeyFormat(KeyFormat keyFormat) {
+		return new ErrorAttributeOptions(this.includes, keyFormat);
 	}
 
 	/**
@@ -82,6 +110,23 @@ public final class ErrorAttributeOptions {
 				map.remove(candidate.key);
 			}
 		}
+	}
+
+	/**
+	 * Format the top-level keys of the given map according to {@link #getKeyFormat()}.
+	 * Nested maps and collections are left unchanged. When the key format is
+	 * {@link KeyFormat#CAMEL_CASE}, the given map is returned as-is.
+	 * @param errorAttributes the error attributes
+	 * @return a map with formatted keys
+	 * @since 4.3.0
+	 */
+	public Map<String, @Nullable Object> formatKeys(Map<String, @Nullable Object> errorAttributes) {
+		if (this.keyFormat == KeyFormat.CAMEL_CASE) {
+			return errorAttributes;
+		}
+		Map<String, @Nullable Object> formattedErrorAttributes = new LinkedHashMap<>();
+		errorAttributes.forEach((key, value) -> formattedErrorAttributes.put(this.keyFormat.format(key), value));
+		return formattedErrorAttributes;
 	}
 
 	private EnumSet<Include> copyIncludes() {
@@ -164,6 +209,60 @@ public final class ErrorAttributeOptions {
 
 		Include(String key) {
 			this.key = key;
+		}
+
+	}
+
+	/**
+	 * Format used for error attribute keys.
+	 *
+	 * @since 4.3.0
+	 */
+	public enum KeyFormat {
+
+		/**
+		 * Camel case keys, for example {@code requestId}.
+		 */
+		CAMEL_CASE,
+
+		/**
+		 * Snake case keys, for example {@code request_id}.
+		 */
+		SNAKE_CASE,
+
+		/**
+		 * Kebab case keys, for example {@code request-id}.
+		 */
+		KEBAB_CASE;
+
+		/**
+		 * Format the given key.
+		 * @param key the key to format
+		 * @return the formatted key
+		 */
+		public String format(String key) {
+			return switch (this) {
+				case CAMEL_CASE -> key;
+				case SNAKE_CASE -> separateCamelCase(key, '_');
+				case KEBAB_CASE -> separateCamelCase(key, '-');
+			};
+		}
+
+		private static String separateCamelCase(String key, char separator) {
+			StringBuilder formatted = new StringBuilder(key.length() + 4);
+			for (int i = 0; i < key.length(); i++) {
+				char character = key.charAt(i);
+				if (Character.isUpperCase(character)) {
+					if (i > 0) {
+						formatted.append(separator);
+					}
+					formatted.append(Character.toLowerCase(character));
+				}
+				else {
+					formatted.append(character);
+				}
+			}
+			return formatted.toString();
 		}
 
 	}
