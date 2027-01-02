@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import org.springframework.boot.web.error.ErrorAttributeOptions;
 import org.springframework.boot.web.error.ErrorAttributeOptions.Include;
+import org.springframework.boot.web.error.ErrorAttributeOptions.KeyFormat;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.HttpStatus;
@@ -46,6 +47,7 @@ import static org.mockito.Mockito.mock;
  * @author Scott Frederick
  * @author Moritz Halbritter
  * @author Yanming Zhou
+ * @author Jashanpreet Singh
  */
 class DefaultErrorAttributesTests {
 
@@ -326,6 +328,29 @@ class DefaultErrorAttributesTests {
 		Map<String, @Nullable Object> attributes = this.errorAttributes.getErrorAttributes(this.webRequest,
 				ErrorAttributeOptions.defaults().excluding(Include.ERROR));
 		assertThat(attributes).doesNotContainKey("error");
+	}
+
+	@Test
+	void snakeCaseKeyFormatKeepsSingleWordKeysAndHonoursIncludes() {
+		this.request.setAttribute("jakarta.servlet.error.status_code", 404);
+		this.request.setAttribute("jakarta.servlet.error.request_uri", "path");
+		Map<String, @Nullable Object> attributes = this.errorAttributes.getErrorAttributes(this.webRequest,
+				ErrorAttributeOptions.defaults().withKeyFormat(KeyFormat.SNAKE_CASE).excluding(Include.PATH));
+		assertThat(attributes).containsEntry("status", 404);
+		assertThat(attributes).containsEntry("error", HttpStatus.NOT_FOUND.getReasonPhrase());
+		assertThat(attributes).doesNotContainKey("path");
+		assertThat(attributes.get("timestamp")).isInstanceOf(Date.class);
+	}
+
+	@Test
+	void kebabCaseKeyFormatKeepsSingleWordKeys() {
+		this.request.setAttribute("jakarta.servlet.error.status_code", 404);
+		this.request.setAttribute("jakarta.servlet.error.request_uri", "path");
+		Map<String, @Nullable Object> attributes = this.errorAttributes.getErrorAttributes(this.webRequest,
+				ErrorAttributeOptions.defaults().withKeyFormat(KeyFormat.KEBAB_CASE));
+		assertThat(attributes).containsEntry("status", 404);
+		assertThat(attributes).containsEntry("error", HttpStatus.NOT_FOUND.getReasonPhrase());
+		assertThat(attributes).containsEntry("path", "path");
 	}
 
 }

@@ -28,6 +28,7 @@ import org.springframework.web.context.request.ServletWebRequest;
  * @author Dave Syer
  * @author Scott Frederick
  * @author Moritz Halbritter
+ * @author Jashanpreet Singh
  * @since 4.0.0
  */
 @Controller
@@ -65,7 +66,7 @@ public class ManagementErrorEndpoint {
 			options = options.including(Include.BINDING_ERRORS);
 		}
 		options = includePath(request) ? options.including(Include.PATH) : options.excluding(Include.PATH);
-		return options;
+		return options.withKeyFormat(this.errorProperties.getKeyFormat());
 	}
 
 	private boolean includeStackTrace(ServletWebRequest request) {

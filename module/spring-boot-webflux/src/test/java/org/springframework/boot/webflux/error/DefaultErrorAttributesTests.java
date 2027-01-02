@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import org.springframework.boot.web.error.ErrorAttributeOptions;
 import org.springframework.boot.web.error.ErrorAttributeOptions.Include;
+import org.springframework.boot.web.error.ErrorAttributeOptions.KeyFormat;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.codec.HttpMessageReader;
@@ -46,6 +47,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
  * @author Moritz Halbritter
  * @author Yanming Zhou
  * @author Yongjun Hong
+ * @author Jashanpreet Singh
  */
 class DefaultErrorAttributesTests {
 
@@ -367,6 +369,40 @@ class DefaultErrorAttributesTests {
 		Map<String, @Nullable Object> attributes = this.errorAttributes.getErrorAttributes(serverRequest,
 				ErrorAttributeOptions.defaults().excluding(Include.ERROR));
 		assertThat(attributes).doesNotContainKey("error");
+	}
+
+	@Test
+	void snakeCaseKeyFormatRenamesRequestId() {
+		MockServerHttpRequest request = MockServerHttpRequest.get("/test").build();
+		ServerRequest serverRequest = buildServerRequest(request, NOT_FOUND);
+		Map<String, @Nullable Object> attributes = this.errorAttributes.getErrorAttributes(serverRequest,
+				ErrorAttributeOptions.defaults().withKeyFormat(KeyFormat.SNAKE_CASE));
+		assertThat(attributes).containsEntry("request_id", serverRequest.exchange().getRequest().getId());
+		assertThat(attributes).doesNotContainKey("requestId");
+		assertThat(attributes).containsEntry("status", 404);
+		assertThat(attributes).containsEntry("path", "/test");
+	}
+
+	@Test
+	void kebabCaseKeyFormatRenamesRequestId() {
+		MockServerHttpRequest request = MockServerHttpRequest.get("/test").build();
+		ServerRequest serverRequest = buildServerRequest(request, NOT_FOUND);
+		Map<String, @Nullable Object> attributes = this.errorAttributes.getErrorAttributes(serverRequest,
+				ErrorAttributeOptions.defaults().withKeyFormat(KeyFormat.KEBAB_CASE));
+		assertThat(attributes).containsEntry("request-id", serverRequest.exchange().getRequest().getId());
+		assertThat(attributes).doesNotContainKey("requestId");
+		assertThat(attributes).containsEntry("status", 404);
+	}
+
+	@Test
+	void snakeCaseKeyFormatHonoursIncludes() {
+		MockServerHttpRequest request = MockServerHttpRequest.get("/test").build();
+		Map<String, @Nullable Object> attributes = this.errorAttributes.getErrorAttributes(
+				buildServerRequest(request, NOT_FOUND),
+				ErrorAttributeOptions.defaults().withKeyFormat(KeyFormat.SNAKE_CASE).excluding(Include.PATH));
+		assertThat(attributes).doesNotContainKey("path");
+		assertThat(attributes).containsKey("request_id");
+		assertThat(attributes).containsEntry("status", 404);
 	}
 
 	private ServerRequest buildServerRequest(MockServerHttpRequest request, Throwable error) {

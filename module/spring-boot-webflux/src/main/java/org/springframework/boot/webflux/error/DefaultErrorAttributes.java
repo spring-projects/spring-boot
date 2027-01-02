@@ -54,6 +54,7 @@ import org.springframework.web.server.ServerWebExchange;
  * @author Moritz Halbritter
  * @author Yanming Zhou
  * @author Yongjun Hong
+ * @author Jashanpreet Singh
  * @since 4.0.0
  * @see ErrorAttributes
  */
@@ -66,7 +67,7 @@ public class DefaultErrorAttributes implements ErrorAttributes {
 		Map<String, @Nullable Object> errorAttributes = getErrorAttributes(request,
 				options.isIncluded(Include.STACK_TRACE));
 		options.retainIncluded(errorAttributes);
-		return errorAttributes;
+		return options.formatKeys(errorAttributes);
 	}
 
 	private Map<String, @Nullable Object> getErrorAttributes(ServerRequest request, boolean includeStackTrace) {

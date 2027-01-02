@@ -67,6 +67,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author Dave Syer
  * @author Stephane Nicoll
  * @author Scott Frederick
+ * @author Jashanpreet Singh
  */
 class BasicErrorControllerIntegrationTests {
 
@@ -85,6 +86,13 @@ class BasicErrorControllerIntegrationTests {
 		Map<String, ?> response = getResponseMap("?trace=true");
 		assertErrorAttributes(response, "500", "Internal Server Error", null, null, "/");
 		assertThat(response).doesNotContainKey("exception").doesNotContainKey("trace");
+	}
+
+	@Test
+	void testErrorForMachineClientWithSnakeCaseKeyFormat() {
+		load("--spring.web.error.key-format=snake_case");
+		Map<String, ?> response = getResponseMap("/");
+		assertErrorAttributes(response, "500", "Internal Server Error", null, null, "/");
 	}
 
 	@Test

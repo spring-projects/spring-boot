@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import org.springframework.boot.autoconfigure.web.ErrorProperties;
 import org.springframework.boot.web.error.ErrorAttributeOptions;
+import org.springframework.boot.web.error.ErrorAttributeOptions.KeyFormat;
 import org.springframework.boot.webmvc.error.DefaultErrorAttributes;
 import org.springframework.boot.webmvc.error.ErrorAttributes;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -27,6 +28,7 @@ import static org.assertj.core.api.Assertions.entry;
  * Tests for {@link ManagementErrorEndpoint}.
  *
  * @author Scott Frederick
+ * @author Jashanpreet Singh
  */
 class ManagementErrorEndpointTests {
 
@@ -47,6 +49,16 @@ class ManagementErrorEndpointTests {
 		Map<String, @Nullable Object> response = endpoint.invoke(new ServletWebRequest(new MockHttpServletRequest()));
 		assertThat(response).doesNotContainKey("message");
 		assertThat(response).doesNotContainKey("trace");
+	}
+
+	@Test
+	void errorResponseUsesConfiguredKeyFormat() {
+		this.errorProperties.setKeyFormat(KeyFormat.SNAKE_CASE);
+		this.request.setAttribute("jakarta.servlet.error.status_code", 500);
+		ManagementErrorEndpoint endpoint = new ManagementErrorEndpoint(this.errorAttributes, this.errorProperties);
+		Map<String, @Nullable Object> response = endpoint.invoke(new ServletWebRequest(this.request));
+		assertThat(response).containsEntry("status", 500);
+		assertThat(response).containsKey("timestamp");
 	}
 
 	@Test

@@ -64,6 +64,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
  *
  * @author Brian Clozel
  * @author Scott Frederick
+ * @author Jashanpreet Singh
  */
 @ExtendWith(OutputCaptureExtension.class)
 class DefaultErrorWebExceptionHandlerIntegrationTests {
@@ -111,6 +112,48 @@ class DefaultErrorWebExceptionHandlerIntegrationTests {
 				.isEqualTo(this.logIdFilter.getLogId());
 			assertThat(output).contains("500 Server Error for HTTP GET \"/\"")
 				.contains("java.lang.IllegalStateException: Expected!");
+		});
+	}
+
+	@Test
+	void jsonErrorWithSnakeCaseKeyFormat() {
+		this.contextRunner.withPropertyValues("spring.web.error.key-format=snake_case").run((context) -> {
+			WebTestClient client = getWebClient(context);
+			client.get()
+				.uri("/")
+				.exchange()
+				.expectStatus()
+				.isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR)
+				.expectBody()
+				.jsonPath("status")
+				.isEqualTo("500")
+				.jsonPath("error")
+				.isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase())
+				.jsonPath("path")
+				.isEqualTo(("/"))
+				.jsonPath("request_id")
+				.isEqualTo(this.logIdFilter.getLogId())
+				.jsonPath("requestId")
+				.doesNotExist();
+		});
+	}
+
+	@Test
+	void jsonErrorWithKebabCaseKeyFormat() {
+		this.contextRunner.withPropertyValues("spring.web.error.key-format=kebab-case").run((context) -> {
+			WebTestClient client = getWebClient(context);
+			client.get()
+				.uri("/")
+				.exchange()
+				.expectStatus()
+				.isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR)
+				.expectBody()
+				.jsonPath("status")
+				.isEqualTo("500")
+				.jsonPath("request-id")
+				.isEqualTo(this.logIdFilter.getLogId())
+				.jsonPath("requestId")
+				.doesNotExist();
 		});
 	}
 
@@ -392,6 +435,29 @@ class DefaultErrorWebExceptionHandlerIntegrationTests {
 					.contains(this.logIdFilter.getLogId())
 					.contains("<div>Expected!</div>")
 					.contains("<div style='white-space:pre-wrap;'>java.lang.IllegalStateException");
+			});
+	}
+
+	@Test
+	void defaultErrorViewWithSnakeCaseKeyFormat() {
+		this.contextRunner
+			.withPropertyValues("spring.mustache.prefix=classpath:/unknown/",
+					"spring.web.error.include-stacktrace=always", "spring.web.error.include-message=always",
+					"spring.web.error.key-format=snake_case")
+			.run((context) -> {
+				WebTestClient client = getWebClient(context);
+				String body = client.get()
+					.uri("/")
+					.accept(MediaType.TEXT_HTML)
+					.exchange()
+					.expectStatus()
+					.isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR)
+					.expectHeader()
+					.contentType(TEXT_HTML_UTF8)
+					.expectBody(String.class)
+					.returnResult()
+					.getResponseBody();
+				assertThat(body).contains("Whitelabel Error Page").contains(this.logIdFilter.getLogId());
 			});
 	}
 
