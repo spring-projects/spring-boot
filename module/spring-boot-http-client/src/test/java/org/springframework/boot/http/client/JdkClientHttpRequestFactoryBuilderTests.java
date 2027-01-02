@@ -5,8 +5,11 @@
 
 package org.springframework.boot.http.client;
 
+import java.net.CookieHandler;
+import java.net.CookieManager;
 import java.net.ProxySelector;
 import java.net.http.HttpClient;
+import java.net.http.HttpClient.Version;
 import java.time.Duration;
 import java.util.concurrent.Executor;
 
@@ -19,6 +22,7 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.mockito.Mockito.mock;
 
 /**
@@ -83,6 +87,69 @@ class JdkClientHttpRequestFactoryBuilderTests
 		ProxySelector actual = httpClient.proxy().get();
 		assertThat(actual).matches((proxy) -> proxy.getClass().getName().contains("JdkFiltered"));
 		assertThat(actual).extracting("delegate").isEqualTo(proxySelector);
+	}
+
+	@Test
+	void withChainedHttpClientCustomizerWhenHasInetAddressFilter() {
+		ProxySelector proxySelector = mock();
+		CookieHandler cookieHandler = mock();
+		JdkClientHttpRequestFactory factory = ClientHttpRequestFactoryBuilder.jdk()
+			.withHttpClientCustomizer(
+					(builder) -> builder.version(Version.HTTP_1_1).proxy(proxySelector).cookieHandler(cookieHandler))
+			.build(HttpClientSettings.defaults().withInetAddressFilter(InetAddressFilter.externalAddresses()));
+		HttpClient httpClient = (HttpClient) ReflectionTestUtils.getField(factory, "httpClient");
+		assertThat(httpClient).isNotNull();
+		assertThat(httpClient.proxy().get()).isInstanceOf(JdkFilteredProxySelector.class)
+			.extracting("delegate")
+			.isSameAs(proxySelector);
+		assertThat(httpClient.cookieHandler().get()).isInstanceOf(JdkFilteredCookieHandler.class)
+			.extracting("delegate")
+			.isSameAs(cookieHandler);
+	}
+
+	@Test
+	void withHttpClientCustomizerThrowingExceptionWhenHasInetAddressFilterUnwrapsException() {
+		assertThatIllegalArgumentException().isThrownBy(() -> ClientHttpRequestFactoryBuilder.jdk()
+			.withHttpClientCustomizer((builder) -> builder.priority(0))
+			.build(HttpClientSettings.defaults().withInetAddressFilter(InetAddressFilter.externalAddresses())));
+	}
+
+	@Test
+	void defaultCookieHandlingWithInetAddressFilterDoesNotUseDefaultCookieHandler() {
+		CookieHandler previous = CookieHandler.getDefault();
+		CookieHandler.setDefault(new CookieManager());
+		try {
+			JdkClientHttpRequestFactory factory = ClientHttpRequestFactoryBuilder.jdk()
+				.build(HttpClientSettings.defaults().withInetAddressFilter(InetAddressFilter.externalAddresses()));
+			HttpClient httpClient = (HttpClient) ReflectionTestUtils.getField(factory, "httpClient");
+			assertThat(httpClient).isNotNull();
+			assertThat(httpClient.cookieHandler().get()).isInstanceOf(JdkFilteredCookieHandler.class)
+				.extracting("delegate")
+				.isNull();
+		}
+		finally {
+			CookieHandler.setDefault(previous);
+		}
+	}
+
+	@Test
+	void cookieHandlingDisabledWithInetAddressFilterDoesNotUseDefaultCookieHandler() {
+		CookieHandler previous = CookieHandler.getDefault();
+		CookieHandler.setDefault(new CookieManager());
+		try {
+			JdkClientHttpRequestFactory factory = ClientHttpRequestFactoryBuilder.jdk()
+				.build(HttpClientSettings.defaults()
+					.withCookieHandling(HttpCookieHandling.DISABLE)
+					.withInetAddressFilter(InetAddressFilter.externalAddresses()));
+			HttpClient httpClient = (HttpClient) ReflectionTestUtils.getField(factory, "httpClient");
+			assertThat(httpClient).isNotNull();
+			assertThat(httpClient.cookieHandler().get()).isInstanceOf(JdkFilteredCookieHandler.class)
+				.extracting("delegate")
+				.isNull();
+		}
+		finally {
+			CookieHandler.setDefault(previous);
+		}
 	}
 
 	@Test

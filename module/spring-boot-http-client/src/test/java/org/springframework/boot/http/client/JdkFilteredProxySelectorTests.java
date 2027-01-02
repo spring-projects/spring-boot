@@ -50,6 +50,22 @@ class JdkFilteredProxySelectorTests {
 	}
 
 	@Test
+	void selectWhenMatchesResolvedHostAndNoDelegate() throws Exception {
+		URI localhost = new URI("http://localhost");
+		JdkFilteredProxySelector proxySelector = new JdkFilteredProxySelector(null,
+				new UrlHostFilter(InetAddressFilter.internalAddresses()));
+		assertThat(proxySelector.select(localhost)).containsExactly(Proxy.NO_PROXY);
+	}
+
+	@Test
+	void selectWhenDoesNotMatchResolvedHostAndNoDelegate() throws Exception {
+		URI localhost = new URI("http://localhost");
+		JdkFilteredProxySelector proxySelector = new JdkFilteredProxySelector(null,
+				new UrlHostFilter(InetAddressFilter.externalAddresses()));
+		assertThatExceptionOfType(FilteredHostException.class).isThrownBy(() -> proxySelector.select(localhost));
+	}
+
+	@Test
 	void connectFailDelegates() throws Exception {
 		URI localhost = new URI("http://localhost");
 		ProxySelector delegate = mock(ProxySelector.class);
@@ -59,6 +75,16 @@ class JdkFilteredProxySelectorTests {
 		IOException ex = new IOException();
 		proxySelector.connectFailed(localhost, address, ex);
 		then(delegate).should().connectFailed(localhost, address, ex);
+	}
+
+	@Test
+	void connectFailWhenNoDelegateDoesNotThrow() throws Exception {
+		URI localhost = new URI("http://localhost");
+		JdkFilteredProxySelector proxySelector = new JdkFilteredProxySelector(null,
+				new UrlHostFilter(InetAddressFilter.externalAddresses()));
+		SocketAddress address = mock();
+		IOException ex = new IOException();
+		proxySelector.connectFailed(localhost, address, ex);
 	}
 
 }
